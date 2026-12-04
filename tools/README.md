@@ -1,6 +1,6 @@
 # Validation harnesses
 
-Every script here opens the built `../index.html` in headless Chromium, drives
+Every script here opens the built film, `../film/index.html`, in headless Chromium, drives
 the interactive module through `window.__cin(beat)` / real pointer input, and
 asserts something about what the page actually does. They are the reason a
 change can be made to this project without re-watching the whole film.

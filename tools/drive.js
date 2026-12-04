@@ -28,7 +28,7 @@ async function launch() {
 }
 
 async function reach(p) {
-  await p.goto((process.env.TARGET || "file://" + require("path").resolve(__dirname, "..", "index.html")));
+  await p.goto((process.env.TARGET || "file://" + require("path").resolve(__dirname, "..", "film", "index.html")));
   await p.waitForFunction(() => !!window.__go);
   await p.evaluate(() => window.__go(2, 0, []));
   await p.waitForFunction(() => window.__tape && window.__tape.gate);
@@ -55,7 +55,7 @@ const LABEL_SUB = { mixAout: [[3360, "3c"]], mixB: [[3360, "3e"]], exchange: [[2
    first moment showing that label is found by stepping the tape. */
 async function gotoRef(p, label) {
   if (/^0[a-z]$/.test(label)) {
-    await p.goto((process.env.TARGET || "file://" + require("path").resolve(__dirname, "..", "index.html")));
+    await p.goto((process.env.TARGET || "file://" + require("path").resolve(__dirname, "..", "film", "index.html")));
     await p.waitForFunction(() => !!window.__go);
     await p.evaluate(() => window.__go(1, 0, []));
     await p.waitForFunction(() => window.__tape && window.__tape.dur);

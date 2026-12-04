@@ -6,7 +6,7 @@ const { launch } = require("./drive");
   const b = await launch();
   let bad = 0;
   const reach = async (p) => {
-    await p.goto((process.env.TARGET || "file://" + require("path").resolve(__dirname, "..", "index.html")));
+    await p.goto((process.env.TARGET || "file://" + require("path").resolve(__dirname, "..", "film", "index.html")));
     await p.waitForFunction(() => !!window.__go);
     await p.evaluate(() => window.__go(2, 0, []));
     await p.waitForFunction(() => window.__tape && window.__tape.gate);

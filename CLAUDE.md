@@ -19,15 +19,25 @@ it, and served by GitHub Pages as a static file.
 
 ## Architecture
 
+> **Dec 4 2026 — the site root is now the guided story.** `index.html` at the
+> root is a copy of `three/index.html` (a single hand-written file, no build of
+> its own); `make.sh` copies it. The film described in the rest of this file is
+> built to **`film/index.html`** and served at `/film/`; every harness in
+> `tools/` now opens `film/index.html` by default. Edit the story in
+> `three/index.html`, the film in `src/`, and never edit either generated
+> `index.html` by hand.
+
 ```
 /                       GitHub Pages serves the repo root of `main`
-  index.html            THE DEPLOYED ARTEFACT — GENERATED, DO NOT EDIT
+  index.html            THE SITE ROOT — a copy of three/index.html, made by make.sh; DO NOT EDIT
+  three/index.html      the guided story (Mix → Seal → Send), the source of the root page
+  film/index.html       the film — GENERATED from src/, DO NOT EDIT; served at /film/
   classic.html          an older standalone variant, kept for reference
   src/                  the sources the deployed file is built from
     app.tsx             the whole application (~300 KB, one file)
     styles.css          the whole stylesheet (~355 KB, one file)
     shell.html          the HTML skeleton with @@STYLES@@ / @@REACT@@ / @@APP@@
-    assemble.py         inlines everything into index.html
+    assemble.py         inlines everything into film/index.html
     make.sh             the build: esbuild app.tsx, then assemble.py
     vendor-react.js     pinned React, inlined at build time
     vendor-react-dom.js pinned ReactDOM, inlined at build time
@@ -66,7 +76,7 @@ earlier ones; read from the bottom when debugging.
 
 ```bash
 # build  (from the repo root)
-cd src && ./make.sh          # esbuild app.tsx -> app.js (pinned 0.28.2), then inline -> ../index.html
+cd src && ./make.sh          # esbuild app.tsx -> app.js (pinned 0.28.2), inline -> ../film/index.html, copy ../three/index.html -> ../index.html
 
 # preview
 open index.html              # macOS; it is a static file with no server needed
@@ -139,10 +149,10 @@ When I say **ship it**:
    Anything unrelated, stop and ask.
 2. **`./ship.sh check`**, which:
    - refuses to run off `main`, behind `origin/main`, with untracked files,
-     or with changes outside `src/`, `tools/`, `index.html`, `ship.sh`,
-     `.gitignore` and `*.md`
-   - rebuilds from source, and refuses if `index.html` differs from HEAD with
-     no change in `src/`
+     or with changes outside `src/`, `tools/`, `three/`, `film/`, `index.html`,
+     `ship.sh`, `.gitignore` and `*.md`
+   - rebuilds from source, and refuses if `film/index.html` differs from HEAD
+     with no change in `src/`, or if `index.html` is not a copy of `three/index.html`
    - runs the smoke suite and stops on any regression
 3. **Read the source diff**: `git diff HEAD -- . ':!index.html'`. Anything
    outside the request, stop and ask.

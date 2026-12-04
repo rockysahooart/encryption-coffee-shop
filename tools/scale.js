@@ -32,7 +32,7 @@ const probe = () => {
   let bad = 0;
   for (const [w, h] of [[393, 852], [1440, 900]]) {
     const p = await b.newPage({ viewport: { width: w, height: h } });
-    await p.goto((process.env.TARGET || "file://" + require("path").resolve(__dirname, "..", "index.html")));
+    await p.goto((process.env.TARGET || "file://" + require("path").resolve(__dirname, "..", "film", "index.html")));
     await p.waitForFunction(() => !!window.__go);
     await p.evaluate(() => window.__go(2, 0, []));
     await p.waitForFunction(() => window.__tape && window.__tape.gate);

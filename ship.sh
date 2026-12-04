@@ -6,7 +6,8 @@
 #   ./ship.sh push "message"   commit exactly what passed check, push, confirm the deploy
 #
 # Both refuse to run off main, behind origin/main, with untracked files, or with
-# changes outside src/, tools/, index.html, ship.sh, .gitignore and *.md.
+# changes outside src/, tools/, three/, film/, index.html, ship.sh, .gitignore and *.md.
+# The site root index.html is the guided story (three/index.html); the film is film/index.html.
 # Set SHIP_ALLOW_OTHER=1 to allow a change elsewhere on purpose.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -20,16 +21,17 @@ preflight() {
   [[ "$(git rev-list --count HEAD..origin/main)" == 0 ]] || die "behind origin/main; pull first"
   local untracked; untracked="$(git ls-files --others --exclude-standard)"
   [[ -z "$untracked" ]] || die "untracked files (git add them, or ignore them):"$'\n'"$untracked"
-  local other; other="$(git diff HEAD --name-only | grep -vE '^(src/|tools/|index\.html$|ship\.sh$|\.gitignore$|[^/]*\.md$)' || true)"
+  local other; other="$(git diff HEAD --name-only | grep -vE '^(src/|tools/|three/|film/|index\.html$|ship\.sh$|\.gitignore$|[^/]*\.md$)' || true)"
   [[ -z "$other" || "${SHIP_ALLOW_OTHER:-}" == 1 ]] || die "changes outside the usual scope:"$'\n'"$other"
 }
 
 build() {
   (cd src && ./make.sh)
   # the deployed file must come from source: a change to it alone means drift
-  if ! git diff HEAD --quiet -- index.html && git diff HEAD --quiet -- src; then
-    die "index.html differs from HEAD but src/ does not; the build is not reproducing the committed file"
+  if ! git diff HEAD --quiet -- film/index.html && git diff HEAD --quiet -- src; then
+    die "film/index.html differs from HEAD but src/ does not; the build is not reproducing the committed file"
   fi
+  cmp -s index.html three/index.html || die "index.html is not a copy of three/index.html"
 }
 
 case "${1:-}" in

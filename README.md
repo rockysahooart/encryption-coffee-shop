@@ -3,10 +3,67 @@
 An animated, interactive explanation of **Diffie–Hellman key agreement (ECDH)**,
 told through the familiar story of Alice, Bob and Eve.
 
-**Live:** https://rockysahooart.github.io/encryption-coffee-shop/
+**Live:** https://rockysahooart.github.io/encryption-coffee-shop/ — the guided story (Mix → Seal → Send).
+The earlier film is still live at https://rockysahooart.github.io/encryption-coffee-shop/film/.
 
 This page belongs to the **[Buffer Crypto Playground](https://ditchoom.github.io/buffer/playground)**
 learning experience. It isn't a standalone cryptography product.
+
+## Direction change — Dec 3, 2026 (in progress)
+
+The live page (pass 63, `e575777`) is a long timed film: 27 beats, frame labels
+`0a`–`10c`, and a paint analogy that runs for about two-thirds of it before the
+first real value appears (6a). The Dec 3 audit concluded it is **correct but
+too long and too indirect**. The steer: take the Buffer Crypto Playground's
+short shape and make it **one guided story in three chapters**, not three tools.
+
+**Story first → interaction second → technical detail third.** Every beat has
+one idea, one obvious action, one visible consequence, and a reason to go on:
+
+| chapter | story question | what you do | resolution |
+|---|---|---|---|
+| **Prologue** | Alice wants to send Bob something private — but Eve is on the café Wi‑Fi | send a plain note; watch Eve copy it; see that a key would be copied too | *they need the same secret without sending it* |
+| **1 · Mix** | how can they agree on a secret in the open? | pick your private colour; drag the public yellow onto it; send your mixture; drag Bob's mixture onto your colour | **Same secret. Never sent.** Eve mixes her copies and gets the wrong colour (with an honest caveat: paint can be unmixed; P‑256 can't) |
+| **2 · Seal** | they share a secret — what can they do with it? | the secret becomes key K; write Bob a message, annotated as you type | sealed: unreadable without K |
+| **3 · Send** | what happens on a connection Eve watches? | tap Send | Eve copies every byte, the packet carries on, Bob opens it, Eve's guessed keys fail |
+| **Recap + epilogue** | can you tell the story back? | read the four-line recap; then try "no seal" or "one flipped bit" | the experiments come after the story, not before it |
+
+Rules of the new direction:
+
+- **One world, never replaced**: Alice — café Wi‑Fi — Eve listening at the
+  midpoint — Bob, on every beat. The camera reframes (on portrait phones it
+  zooms toward whoever acts; on landscape stages focus is dimming, so nobody is
+  ever cropped). People dim, they never leave.
+- **Anything that crosses the wire passes Eve at the midpoint**; a copy rises
+  to her and the original keeps going.
+- **Blending is real-time direct contact**: no contact, no blend; the overlap
+  is the mixture; edges aligned, one circle. The card narrates it live.
+- **Progressive disclosure**: real values (`d`, `Q`, `Z`, `K`, nonce, tag, the
+  letter → byte → sealed-byte ruler) sit behind optional disclosures, offered
+  only once the story has made them matter.
+- Every value is real WebCrypto (ECDH P‑256, HKDF‑SHA256, AES‑256‑GCM).
+- **Mobile first, 2026 standards**: the story card lives in the thumb zone with
+  one primary action pinned in it; 44pt+ targets; text in the scene stays
+  11–16px at any scale; nothing re-lays out under a drag; the on-screen
+  keyboard resizes the layout instead of covering the card.
+- Review labels in the build (`.ref`): `P1`–`P3`, `M1`–`M7`, `S1`–`S3`,
+  `D1`–`D3`, `R`, `X1`–`X2`.
+
+**Carried over from the film:** Alice / Bob / Eve and the viewer as Alice; real
+values from this visit; only public values cross; the same `Z` on both sides;
+the tag check; the plain note Eve can read; the passive-Eve caveat; one accent
+for "yours to act"; byte colours kept off the accent and failure-red bands;
+reduced motion. **Gone:** the 27-beat clock, sprites and phones in the scene,
+overlays and Formula Lab, the `0a`–`10c` labels.
+
+The guided story is [`three/index.html`](three/index.html): one file with no
+dependencies. Since Dec 4 2026 it is **the site's root page**; the build copies
+it to `index.html`. The film is built to `film/index.html` and stays live at
+`/film/`. An earlier draft,
+[`orbit/index.html`](orbit/index.html), is kept for reference. Figma pages:
+**"Audit — Dec 3 2026"**, **"Redesign — Dec 3 2026"** (the superseded
+three-tool layout) and **"Guided story — Dec 3 2026 (review)"** (production
+frames of this build at 393×852 and 1920×1080).
 
 ## Where this page fits
 
@@ -143,7 +200,9 @@ The page is an authored interactive story, not a technical dashboard:
 | `src/app.tsx` | experience logic and scenes (café opening, the interactive, real WebCrypto) |
 | `src/styles.css` | visual presentation and animation |
 | `src/make.sh` | the build |
-| `index.html` | **generated** deployed artefact: one self-contained file. Never edit it by hand |
+| `index.html` | the site root: a copy of `three/index.html` made by the build. Never edit it by hand |
+| `three/index.html` | the guided story (source of the root page) |
+| `film/index.html` | **generated** film: one self-contained file built from `src/`, served at `/film/` |
 | `tools/` | Playwright validation harnesses and the deployment smoke suite |
 | `ship.sh` | validated deployment: rebuild, smoke-test, commit, push, confirm Pages |
 | `CLAUDE.md` | detailed operating instructions for Claude Code |

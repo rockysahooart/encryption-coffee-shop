@@ -23,7 +23,7 @@ const SHOWN = (hex6) => {
 (async () => {
   const b = await launch();
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
-  await p.goto((process.env.TARGET || "file://" + require("path").resolve(__dirname, "..", "index.html")));
+  await p.goto((process.env.TARGET || "file://" + require("path").resolve(__dirname, "..", "film", "index.html")));
   await p.waitForFunction(() => !!window.__kit, null, { timeout: 20000 });
   await p.waitForTimeout(600);
   let bad = 0;

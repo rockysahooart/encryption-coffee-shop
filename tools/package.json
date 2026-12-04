@@ -1,7 +1,7 @@
 {
   "name": "encryption-coffee-shop-tools",
   "private": true,
-  "description": "Headless validation harnesses for the explainer. Each script drives the built index.html in Chromium and asserts something about the running page.",
+  "description": "Headless validation harnesses for the explainer. Each script drives the built film (../film/index.html) in Chromium and asserts something about the running page.",
   "scripts": {
     "fit": "node fit.js",
     "hands": "node hands.js",

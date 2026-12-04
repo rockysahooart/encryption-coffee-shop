@@ -37,7 +37,7 @@ const probe = () => {
     console.log(`\n--- ${w}x${h} ---`);
     const p = await b.newPage({ viewport: { width: w, height: h } });
     /* the café, then the hand-off into the film */
-    await p.goto("file://" + require("path").resolve(__dirname, "..", "index.html"));
+    await p.goto("file://" + require("path").resolve(__dirname, "..", "film", "index.html"));
     await p.waitForFunction(() => !!window.__go);
     await p.evaluate(() => window.__go(1, 0, []));
     await p.waitForFunction(() => window.__tape && window.__tape.dur);

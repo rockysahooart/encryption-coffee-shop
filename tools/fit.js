@@ -67,7 +67,7 @@ const probe = () => {
   let bad = 0;
   for (const [w, h] of [[1440, 900], [1024, 800], [393, 852], [360, 780], [320, 700]]) {
     const p = await b.newPage({ viewport: { width: w, height: h } });
-    await p.goto((process.env.TARGET || "file://" + require("path").resolve(__dirname, "..", "index.html")));
+    await p.goto((process.env.TARGET || "file://" + require("path").resolve(__dirname, "..", "film", "index.html")));
     /* the film lives in the second act; the café has to be played past first */
     await p.waitForFunction(() => !!window.__go);
     await p.evaluate(() => window.__go(2, 0, []));
