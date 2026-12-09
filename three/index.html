@@ -91,6 +91,10 @@ details[open] summary::before{transform:rotate(90deg)}
 .cable{stroke-width:1.6}
 .nm{paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
 .fig{transform-box:fill-box;transform-origin:50% 100%}
+.ios text{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,sans-serif}
+.caret{animation:caret 1s steps(2) infinite}@keyframes caret{50%{opacity:0}}
+.rec{animation:rec 1.4s steps(2) infinite}@keyframes rec{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.caret,.rec{animation:none}}
 .fig.hop{animation:hop .55s ease}
 @keyframes hop{35%{transform:translateY(-7px)}70%{transform:translateY(0)}85%{transform:translateY(-2px)}}
 .who.off{opacity:.42}
@@ -216,10 +220,17 @@ async function openWith(key, bytes) {
 const NS = "http://www.w3.org/2000/svg";
 function E(tag, at, p) { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); p && p.appendChild(n); return n; }
 const VW = 360, VH = 334;
-const X = { A: 62, E: 180, B: 298 }, ROW = [30, 92, 154], R = 22, WY = 312;
-/* each person's device: a panel above them in their colour — whatever sits in it is theirs.
-   Its cable runs down beside them to the café Wi‑Fi; Eve's dashed tap rises from the wire's midpoint into hers. */
-const PANEL = { top: 6, bot: 198, hw: { A: 47, E: 54, B: 47 } };
+const X = { A: 62, E: 180, B: 298 }, R = 17, WY = 312;
+/* Alice's and Bob's iPhones (drawn in iPhone points, scaled into the world), Eve's capture laptop between them */
+const PH = { w: 92, h: 192, top: 4 };
+const PT = (PH.w - 6) / 390;
+const SCR = (k) => ({ x: X[k] - PH.w / 2 + 3, y: PH.top + 3, w: PH.w - 6, h: PH.h - 6 });
+const wy = (pt) => PH.top + 3 + pt * PT;
+const wx = (k, pt) => SCR(k).x + pt * PT;
+const ROW = [wy(372), wy(537), wy(702)];
+const EVS = { x: X.E - 62, y: 26, w: 124, h: 158 };
+const EROW = [EVS.y + 50, EVS.y + 82, EVS.y + 122];
+const BOT = { A: PH.top + PH.h, B: PH.top + PH.h, E: EVS.y + EVS.h + 11 };
 const CABLE = { A: X.A + 36, E: X.E, B: X.B - 36 };
 /* the characters are the film's own sprites (src/app.tsx SPRITE): each sized by height alone so its proportions never change,
    heights normalised to Alice's (Bob ×0.880, Eve ×0.887), standing on one line above their names */
@@ -233,10 +244,176 @@ const COL = { A: "#e8b36a", B: "#7fb0e8", E: "#d28fb0" };
 /* the camera reframes the same world; it never replaces it */
 /* close-ups keep each person whole — figure and name — and pan the focus to the middle; the others stay in frame, dimmed */
 /* one shot: the whole model — Alice, the Wi‑Fi, Eve, Bob — is always in frame. Focus is light, not a crop. */
-const CAM = { wide: [0, 0, 360, 334] };
+const CAM = { wide: [0, 0, 360, 334], A: [X.A - 58, -2, 116, 268], E: [X.E - 66, -2, 132, 268], B: [X.B - 58, -2, 116, 268] };
 const ease = (q) => q * q * (3 - 2 * q), lin = (q) => q, inout = (q) => (q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2);
 function overlapFrac(d, r) { if (d >= 2 * r) return 0; if (d <= 0) return 1; const a = 2 * r * r * Math.acos(d / (2 * r)) - (d / 2) * Math.sqrt(4 * r * r - d * d); return a / (Math.PI * r * r); }
 const short = (s, n = 10) => "“" + ([...s].length > n ? [...s].slice(0, n - 1).join("") + "…" : s) + "”";
+
+/* ───────── the devices ─────────
+   Alice and Bob hold iPhones; what they do happens in iMessage. Their screens are drawn in iPhone points (390 × 844)
+   and scaled into the world, so the same picture holds at every size. Message type is set large (like iOS's
+   larger text settings) because it is a phone shown inside a screen. Eve is not in the conversation: she has a
+   capture laptop tapped into the café Wi‑Fi, and it shows only what an observer can actually see. */
+const MONO = "ui-monospace,SFMono-Regular,Menlo,monospace";
+const IOS = { blue: "#0A84FF", grey: "#2C2C2E", sub: "#8E8E93", sep: "#38383A", head: "#121214" };
+const FS = 34, LH = 41;
+function T(p, x, y, s, size, at = {}) { const t = E("text", { x, y, "font-size": size, fill: "#fff", ...at }, p); t.textContent = s; return t; }
+function wrapText(s, maxW, fs = FS) {
+  const cpl = Math.max(6, Math.floor(maxW / (fs * 0.53))), out = []; let cur = "";
+  for (const w of s.split(" ")) { const nx = cur ? cur + " " + w : w; if (nx.length > cpl && cur) { out.push(cur); cur = w; } else cur = nx; }
+  if (cur) out.push(cur);
+  return out.length ? out.slice(0, 3) : [""];
+}
+function keyboard(u, top, pressed) {
+  E("rect", { x: 0, y: top, width: 390, height: 844 - top, fill: "#1D1D1F" }, u);
+  const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"], kw = 33.6, kh = 46, gap = 5.4;
+  rows.forEach((r, ri) => {
+    const n = r.length, x0 = (390 - (n * kw + (n - 1) * gap)) / 2, y = top + 10 + ri * (kh + 12);
+    [...r].forEach((c, ci) => {
+      const x = x0 + ci * (kw + gap), on = pressed === c;
+      E("rect", { x, y: on ? y - 8 : y, width: kw, height: on ? kh + 8 : kh, rx: 6, fill: on ? "#9A9AA0" : "#5D5D62" }, u);
+      T(u, x + kw / 2, y + 31, c, 24, { "text-anchor": "middle" });
+    });
+  });
+  const y3 = top + 10 + 2 * (kh + 12), y4 = top + 10 + 3 * (kh + 12);
+  E("rect", { x: 4, y: y3, width: 44, height: kh, rx: 6, fill: "#3A3A3D" }, u);
+  E("path", { d: `M26 ${y3 + 12} l-10 11 h6 v10 h8 v-10 h6 z`, fill: "#fff" }, u);
+  E("rect", { x: 342, y: y3, width: 44, height: kh, rx: 6, fill: "#3A3A3D" }, u);
+  E("path", { d: `M356 ${y3 + 23} l7 -8 h15 v16 h-15 z`, fill: "none", stroke: "#fff", "stroke-width": 2 }, u);
+  E("rect", { x: 4, y: y4, width: 88, height: kh, rx: 6, fill: "#3A3A3D" }, u); T(u, 48, y4 + 30, "123", 20, { "text-anchor": "middle" });
+  E("rect", { x: 98, y: y4, width: 194, height: kh, rx: 6, fill: pressed === " " ? "#9A9AA0" : "#5D5D62" }, u); T(u, 195, y4 + 30, "space", 20, { "text-anchor": "middle" });
+  E("rect", { x: 298, y: y4, width: 88, height: kh, rx: 6, fill: "#3A3A3D" }, u); T(u, 342, y4 + 30, "return", 20, { "text-anchor": "middle" });
+}
+class Phone {
+  constructor(k, parent, defs) {
+    this.k = k; this.peer = k === "A" ? "Bob" : "Alice";
+    const s = SCR(k);
+    this.g = E("g", { class: "phone" }, parent);
+    E("rect", { x: X[k] - PH.w / 2 - 1.6, y: PH.top + 30, width: 1.6, height: 12, rx: 0.8, fill: "#4d5366" }, this.g);
+    E("rect", { x: X[k] + PH.w / 2, y: PH.top + 42, width: 1.6, height: 22, rx: 0.8, fill: "#4d5366" }, this.g);
+    E("rect", { x: X[k] - PH.w / 2, y: PH.top, width: PH.w, height: PH.h, rx: 14, fill: "#16181f", stroke: "#5b6276", "stroke-width": 1 }, this.g);
+    const cp = E("clipPath", { id: "scr" + k }, defs); E("rect", { x: s.x, y: s.y, width: s.w, height: s.h, rx: 11 }, cp);
+    const clip = E("g", { "clip-path": `url(#scr${k})` }, this.g);
+    this.ui = E("g", { transform: `translate(${s.x} ${s.y}) scale(${PT})`, class: "ios" }, clip);
+    this.st = { msgs: [], draft: "", kb: false, sheet: null, key: null, pressed: "", sealedDraft: null };
+    this.at = [];
+    this.render();
+  }
+  set(p) { Object.assign(this.st, p); this.render(); }
+  push(m) { this.st.msgs = [...this.st.msgs, m]; this.render(); }
+  get compY() { return this.st.kb ? 548 - 62 : 844 - 34 - 58; }
+  render() {
+    const u = this.ui, st = this.st; u.replaceChildren(); this.at = [];
+    E("rect", { x: 0, y: 0, width: 390, height: 844, fill: "#000" }, u);
+    /* the conversation, newest at the bottom, just above the composer */
+    let y = (st.sheet ? 196 : this.compY) - 20;
+    for (let i = st.msgs.length - 1; i >= 0 && y > 170; i--) {
+      const m = st.msgs[i];
+      if (m.sys) { const L = wrapText(m.sys, 360, 21); L.forEach((l, j) => T(u, 195, y - (L.length - 1 - j) * 26, l, 21, { "text-anchor": "middle", fill: m.col || IOS.sub })); y -= 26 * L.length + 20; continue; }
+      if (m.me && m.status) { T(u, 370, y, m.status, 21, { "text-anchor": "end", fill: m.statusCol || IOS.sub }); y -= 30; }
+      let w, h, lines = null;
+      if (m.sealed) { w = 300; h = 104; }
+      else { lines = wrapText(m.text, 300); w = Math.min(340, Math.max(...lines.map((l) => l.length)) * FS * 0.53 + 44); h = lines.length * LH + 22; }
+      const x = m.me ? 372 - w : 18, top = y - h, g = E("g", {}, u);
+      if (m.sealed) {
+        E("rect", { x, y: top, width: w, height: h, rx: 24, fill: "#121726", stroke: "#4a5577", "stroke-width": 2.5, "stroke-dasharray": "9 6" }, g);
+        for (let j = 0; j < 14 && j < m.sealed.length; j++) {
+          const cx = x + 17 + (j % 7) * 39, cy = top + 14 + Math.floor(j / 7) * 40;
+          E("rect", { x: cx, y: cy, width: 35, height: 35, rx: 6, fill: byteCol(m.sealed[j]) }, g);
+          T(g, cx + 17.5, cy + 24, hx(m.sealed[j]), 18, { "text-anchor": "middle", "font-family": MONO, fill: "#eef1f8" });
+        }
+      } else {
+        const fill = m.me ? IOS.blue : IOS.grey, tx = m.me ? x + w : x, d = m.me ? 1 : -1;
+        E("path", { d: `M${tx - 18 * d},${y - 24} Q${tx - 2 * d},${y - 3} ${tx + 9 * d},${y} Q${tx - 9 * d},${y + 3} ${tx - 26 * d},${y - 9} Z`, fill }, g);
+        E("rect", { x, y: top, width: w, height: h, rx: 24, fill }, g);
+        lines.forEach((l, j) => T(g, x + 22, top + 11 + LH * (j + 1) - 9, l, FS));
+      }
+      this.at[i] = { x: x + w / 2, y: top + h / 2 };
+      y = top - 16;
+    }
+    /* nav bar and status bar: messages scroll under them */
+    E("rect", { x: 0, y: 0, width: 390, height: 178, fill: IOS.head }, u);
+    E("line", { x1: 0, y1: 178, x2: 390, y2: 178, stroke: IOS.sep, "stroke-width": 1.5 }, u);
+    T(u, 52, 42, "9:41", 20, { "font-weight": 600 });
+    for (let i = 0; i < 4; i++) E("rect", { x: 284 + i * 7, y: 38 - 4 - i * 3, width: 5, height: 4 + i * 3, rx: 1, fill: "#fff" }, u);
+    E("path", { d: "M314 30 a14 14 0 0 1 20 0 M318 34 a8 8 0 0 1 12 0", fill: "none", stroke: "#fff", "stroke-width": 2.6, "stroke-linecap": "round" }, u);
+    E("circle", { cx: 324, cy: 38, r: 2, fill: "#fff" }, u);
+    E("rect", { x: 342, y: 28, width: 28, height: 14, rx: 4, fill: "none", stroke: "#fff", "stroke-opacity": 0.45, "stroke-width": 1.6 }, u);
+    E("rect", { x: 344.5, y: 30.5, width: 20, height: 9, rx: 2, fill: "#fff" }, u);
+    E("path", { d: "M32 86 l-12 13 l12 13", fill: "none", stroke: IOS.blue, "stroke-width": 4.5, "stroke-linecap": "round", "stroke-linejoin": "round" }, u);
+    E("circle", { cx: 195, cy: 98, r: 31, fill: "#5f5f66" }, u);
+    T(u, 195, 109, this.peer[0], 30, { "text-anchor": "middle", "font-weight": 600 });
+    T(u, 195, 160, this.peer + " ›", 22, { "text-anchor": "middle" });
+    if (st.key) {
+      E("rect", { x: 280, y: 82, width: 98, height: 34, rx: 17, fill: byteCol(st.key[0]) }, u);
+      T(u, 329, 106, "K " + hexs(st.key, 2), 19, { "text-anchor": "middle", "font-family": MONO });
+    } else {
+      E("rect", { x: 324, y: 89, width: 28, height: 20, rx: 5, fill: "none", stroke: IOS.blue, "stroke-width": 3 }, u);
+      E("path", { d: "M352 99 l12 -8 v16 z", fill: IOS.blue }, u);
+    }
+    /* the composer, and the keyboard when Alice is typing */
+    if (!st.sheet) {
+      const cy = this.compY;
+      E("circle", { cx: 38, cy: cy + 23, r: 21, fill: "#2C2C2E" }, u);
+      E("path", { d: `M38 ${cy + 13} v20 M28 ${cy + 23} h20`, stroke: "#B0B0B5", "stroke-width": 3.2, "stroke-linecap": "round" }, u);
+      E("rect", { x: 68, y: cy, width: 306, height: 46, rx: 23, fill: "none", stroke: "#3A3A3C", "stroke-width": 2 }, u);
+      if (st.sealedDraft) {
+        for (let j = 0; j < 7; j++) { const cx = 84 + j * 33; E("rect", { x: cx, y: cy + 8, width: 29, height: 30, rx: 5, fill: byteCol(st.sealedDraft[j]) }, u); T(u, cx + 14.5, cy + 29, hx(st.sealedDraft[j]), 15, { "text-anchor": "middle", "font-family": MONO, fill: "#eef1f8" }); }
+      } else if (st.draft) {
+        const chars = [...st.draft], d = chars.length > 15 ? "…" + chars.slice(-14).join("") : st.draft;
+        const t = T(u, 86, cy + 32, d, 26);
+        if (st.kb) E("rect", { x: 88 + [...d].length * 13.6, y: cy + 10, width: 3, height: 27, rx: 1.5, fill: IOS.blue, class: "caret" }, u);
+        void t;
+      } else {
+        T(u, 86, cy + 32, "iMessage", 26, { fill: "#5A5A5F" });
+        if (st.kb) E("rect", { x: 84, y: cy + 10, width: 3, height: 27, rx: 1.5, fill: IOS.blue, class: "caret" }, u);
+      }
+      if (st.draft || st.sealedDraft) {
+        const on = st.pressed === "send";
+        E("circle", { cx: 352, cy: cy + 23, r: on ? 21 : 18, fill: IOS.blue }, u);
+        E("path", { d: `M352 ${cy + 33} V${cy + 13} M343 ${cy + 21} L352 ${cy + 12} L361 ${cy + 21}`, fill: "none", stroke: "#fff", "stroke-width": 3.6, "stroke-linecap": "round", "stroke-linejoin": "round" }, u);
+      }
+      if (st.kb) keyboard(u, 548, st.pressed);
+    } else {
+      /* under the hood: before this chat can be private, the phones agree a secret — a sheet over the conversation */
+      E("rect", { x: 0, y: 196, width: 390, height: 700, rx: 30, fill: "#1C1C1E" }, u);
+      E("rect", { x: 177, y: 206, width: 36, height: 5, rx: 2.5, fill: "#4A4A4E" }, u);
+      T(u, 26, 250, st.sheet.title, 27, { "font-weight": 650 });
+      T(u, 26, 282, st.sheet.sub, 21, { fill: st.sheet.col || IOS.sub });
+    }
+    E("rect", { x: 128, y: 829, width: 134, height: 5, rx: 2.5, fill: "#fff", opacity: 0.85 }, u);
+  }
+}
+class Capture {
+  constructor(parent) {
+    const s = EVS;
+    this.g = E("g", { class: "capture" }, parent);
+    E("path", { d: `M${s.x - 14},${s.y + s.h + 5} L${s.x + s.w + 14},${s.y + s.h + 5} L${s.x + s.w + 6},${s.y + s.h + 11} L${s.x - 6},${s.y + s.h + 11} Z`, fill: "#272b37" }, this.g);
+    E("rect", { x: s.x - 5, y: s.y - 5, width: s.w + 10, height: s.h + 10, rx: 7, fill: "#14161d", stroke: COL.E, "stroke-opacity": 0.6, "stroke-dasharray": "4 3" }, this.g);
+    E("rect", { x: s.x, y: s.y, width: s.w, height: s.h, rx: 3, fill: "#07080c" }, this.g);
+    this.c = E("g", {}, this.g);
+    this.st = { rows: [], status: null, rec: false };
+    this.render();
+  }
+  set(p) { Object.assign(this.st, p); this.render(); }
+  log(r) { this.st.rows = [...this.st.rows, r].slice(-4); this.render(); }
+  render() {
+    const c = this.c, s = EVS, st = this.st; c.replaceChildren();
+    E("rect", { x: s.x, y: s.y, width: s.w, height: 12, rx: 3, fill: "#1a1c26" }, c);
+    E("circle", { cx: s.x + 7, cy: s.y + 6, r: 2.4, fill: FAILC, class: st.rec ? "rec" : "", opacity: st.rec ? 1 : 0.35 }, c);
+    T(c, s.x + 13, s.y + 8.6, "capture · café Wi‑Fi", 6.2, { fill: "#d9c6d2", "font-family": MONO });
+    st.rows.forEach((r, i) => {
+      const y = s.y + 23 + i * 9.5;
+      if (r.sw) E("rect", { x: s.x + s.w - 13, y: y - 6.5, width: 8, height: 8, rx: 2, fill: r.sw }, c);
+      T(c, s.x + 5, y, r.t, 6, { fill: r.col || "#b9bfd0", "font-family": MONO });
+    });
+    if (st.status) {
+      const f = st.status.fail, y = s.y + s.h - 16;
+      E("rect", { x: s.x + 4, y, width: s.w - 8, height: 12, rx: 2, fill: f ? "rgba(224,104,107,.12)" : "#151925", stroke: f ? FAILC : "#3a4156", "stroke-width": 0.7 }, c);
+      T(c, X.E, y + 8.3, st.status.t, 5.9, { fill: f ? FAILC : "#d3d7e2", "text-anchor": "middle", "font-family": MONO, "letter-spacing": 0.3 }, c);
+    }
+  }
+}
 
 class Scene {
   constructor(svg) {
@@ -248,15 +425,15 @@ class Scene {
     for (const k of ["A", "B", "E"]) { const m = E("marker", { id: "arw-" + k, viewBox: "0 0 10 10", refX: 7, refY: 5, markerWidth: 4.2, markerHeight: 4.2, orient: "auto", markerUnits: "strokeWidth" }, this.mk); E("path", { d: "M0,1 L9,5 L0,9 z", fill: COL[k] }, m); }
     /* the connection: one wire from Alice's cable to Bob's; Eve taps it in the middle */
     this.wire = E("line", { x1: CABLE.A, y1: WY, x2: CABLE.B, y2: WY, stroke: "#8c97b8", "stroke-width": 1.6 }, w);
-    this.who = {}; this.panel = {}; this.fig = {};
+    this.who = {}; this.fig = {}; this.dev = {};
     for (const k of ["A", "E", "B"]) {
       const g = (this.who[k] = E("g", { class: "who" }, w));
-      const x = X[k], hw = PANEL.hw[k];
-      this.panel[k] = E("rect", { x: x - hw, y: PANEL.top, width: hw * 2, height: PANEL.bot - PANEL.top, rx: 12, class: "panel", fill: COL[k], "fill-opacity": 0.045, stroke: COL[k], "stroke-dasharray": k === "E" ? "4 3" : "none" }, g);
-      E("line", { x1: CABLE[k], y1: PANEL.bot, x2: CABLE[k], y2: WY, class: "cable", stroke: k === "E" ? COL.E : "#8c97b8", "stroke-dasharray": k === "E" ? "3 2.5" : "none" }, g);
+      const x = X[k];
+      E("line", { x1: CABLE[k], y1: BOT[k] - 2, x2: CABLE[k], y2: WY, class: "cable", stroke: k === "E" ? COL.E : "#8c97b8", "stroke-dasharray": k === "E" ? "3 2.5" : "none" }, g);
       E("circle", { cx: CABLE[k], cy: WY, r: k === "E" ? 3.4 : 2.8, fill: k === "E" ? COL.E : "#8c97b8" }, g);
       const sp = SPR[k], fh = FIG_H * sp.k, fw = (fh * sp.w) / sp.h;
       this.fig[k] = E("image", { href: sp.src, x: x - fw / 2, y: FIG_BASE - fh, width: fw, height: fh, preserveAspectRatio: "xMidYMax meet", class: "fig" }, g);
+      this.dev[k] = k === "E" ? new Capture(g) : new Phone(k, g, this.mk);
       g.nm = E("text", { x, y: NY, "text-anchor": "middle", class: "nm", fill: COL[k] }, g);
       g.nm.textContent = k === "A" ? "Alice · you" : k === "B" ? "Bob" : "Eve";
     }
@@ -265,7 +442,7 @@ class Scene {
     /* what crossed stays drawn: the route each thing took, in its sender's colour */
     this.gTrail = E("g", {}, svg);
     this.gObj = E("g", {}, svg); this.gLens = E("g", {}, svg);
-    new ResizeObserver(() => this.fit()).observe(svg);
+    new ResizeObserver(() => { if (!this.camT) { this.vb = this.shot(this.camName); svg.setAttribute("viewBox", this.vb.join(" ")); } this.fit(); }).observe(svg);
     requestAnimationFrame((t) => this.frame(t));
   }
   /* text stays 11–16px on screen whatever the scale; geometry scales freely */
@@ -274,11 +451,24 @@ class Scene {
     const a = m.a, k = Math.min(1.4, Math.max(11, Math.min(16, 11 * a)) / (11 * a));
     if (Math.abs(k - this.k) > 0.005) { this.k = k; this.svg.style.setProperty("--k", k.toFixed(3)); for (const id in this.o) this.place(this.o[id]); }
   }
-  shot() { return CAM.wide.slice(); }
-  /* whoever acts is lit — their device brightens; the others stay in place, dimmed. Nobody leaves the frame. */
-  cam(name) {
-    this.camName = name;
+  /* the camera reframes the same world: a close-up frames the active phone (or Eve's laptop) and the person holding it */
+  shot(name) {
+    if (!name || name === "wide") return CAM.wide.slice();
+    const r = this.svg.getBoundingClientRect(), asp = r.width && r.height ? r.width / r.height : 1;
+    let [x, y, w, h] = CAM[name];
+    if (w / h < asp) { const nw = Math.min(VW + 120, h * asp); x -= (nw - w) / 2; w = nw; }
+    else { const nh = Math.min(VH, w / asp); y -= (nh - h) / 2; h = nh; }
+    x = Math.max(-60, Math.min(VW + 60 - w, x)); y = Math.max(-6, Math.min(VH - h, y));
+    return [x, y, w, h];
+  }
+  /* whoever acts is framed and lit; the others stay where they are, dimmed */
+  cam(name, dur = 1000) {
+    this.camName = name; this.focus = name;
+    const to = this.shot(name);
+    if (FAST || RM || !dur) { this.vb = to; this.camT = null; this.svg.setAttribute("viewBox", to.join(" ")); this.fit(); }
+    else this.camT = { from: this.vb.slice(), to, t0: performance.now(), dur };
     for (const k in this.who) { this.who[k].classList.toggle("off", name !== "wide" && k !== name); this.who[k].classList.toggle("on", k === name); }
+    for (const id in this.o) this.place(this.o[id]);
   }
   /* the actor moves: a small lift of the figure whenever they do something */
   hop(k) { if (FAST || RM) return; const f = this.fig[k]; f.classList.remove("hop"); f.getBoundingClientRect(); f.classList.add("hop"); }
@@ -341,7 +531,8 @@ class Scene {
   set(id, props) { const o = this.o[id]; if (!o) return; Object.assign(o, props); this.paint(o); this.place(o); }
   place(o) {
     const k = this.k;
-    o.g.setAttribute("opacity", o.op);
+    const side = o.x < 113 ? "A" : o.x > 247 ? "B" : "E";
+    o.g.setAttribute("opacity", o.op * (this.focus && this.focus !== "wide" && side !== this.focus ? 0.45 : 1));
     if (o.kind === "paint" || o.kind === "slot") {
       o.shape.setAttribute("cx", o.x); o.shape.setAttribute("cy", o.y); o.shape.setAttribute("r", R * o.s);
       o.capEl.setAttribute("x", o.x); o.capEl.setAttribute("y", o.y + R * o.s + 13 * k);
@@ -363,6 +554,13 @@ class Scene {
     return new Promise((res) => this.tw.push({ o, from: { x: o.x, y: o.y, s: o.s, op: o.op }, to, t0: performance.now(), dur, fn, res }));
   }
   frame(now) {
+    if (this.camT) {
+      const c = this.camT, q = Math.min(1, (now - c.t0) / c.dur), e = inout(q);
+      this.vb = c.from.map((v, i) => v + (c.to[i] - v) * e);
+      this.svg.setAttribute("viewBox", this.vb.join(" "));
+      this.fit();
+      if (q >= 1) this.camT = null;
+    }
     this.tw = this.tw.filter((t) => {
       const q = Math.min(1, (now - t.t0) / t.dur), k = t.fn(q);
       if (t.step) t.step(k); else for (const p in t.to) t.o[p] = t.from[p] + (t.to[p] - t.from[p]) * k;
@@ -446,7 +644,7 @@ async function bobPicks(tok) {
   const pick = ids[tray.findIndex(([n]) => n === S.bobName)];
   await Promise.all(ids.map((id) => (id === pick ? sc.tween(id, { x: X.B, s: 1 }, 520) : sc.tween(id, { op: 0 }, 300)))); sc.ck(tok);
   ids.forEach((id) => sc.remove(id));
-  sc.add("Bpriv", { kind: "paint", ing: { B: 1 }, x: X.B, y: ROW[1], cap: "private" });
+  sc.add("Bpriv", { kind: "paint", ing: { B: 1 }, x: X.B, y: ROW[1] });
 }
 /* a key does its work by touching: down onto the thing, a pulse, and back (a wrong key shakes the thing and drops) */
 async function keyTouch(tok, kId, tId, fail = false) {
@@ -475,17 +673,17 @@ async function cross(tok, id, to, toY, copy, atEve) {
   sc.hop(from);
   sc.tween(id, { s: 0.62 }, 400);
   /* inside a device nothing is drawn: the route starts where it leaves the device and ends where it enters one */
-  await sc.travel(id, [[CABLE[from] + L, PANEL.bot - 4]], 0.22); sc.ck(tok);
+  await sc.travel(id, [[CABLE[from] + L, BOT[from] - 4]], 0.22); sc.ck(tok);
   await sc.travel(id, [[CABLE[from] + L, WY + L], [X.E + L, WY + L]], 0.22, tr); sc.ck(tok);
   if (copy) {
     const spec = { kind: o.kind, ing: o.ing, text: o.text, fill: o.fill, plain: o.plain, strip: o.strip };
     sc.add(copy.id, { ...spec, x: o.x, y: o.y, s: o.s, copy: true, cap: "" });
     sc.hop("E");
     const ctr = sc.trail("E", true);
-    sc.travel(copy.id, [[X.E + L, PANEL.bot - 4]], 0.2, ctr).then(() => sc.travel(copy.id, [[copy.x ?? X.E, copy.y]], 0.2)).then(() => { sc.settleTrail(ctr); sc.tween(copy.id, { s: 1 }, 260).then(() => sc.set(copy.id, { cap: copy.cap || "" })); });
+    sc.travel(copy.id, [[X.E + L, BOT.E - 4]], 0.2, ctr).then(() => sc.travel(copy.id, [[copy.x ?? X.E, copy.y]], 0.2)).then(() => { sc.settleTrail(ctr); sc.tween(copy.id, { s: 1 }, 260).then(() => sc.set(copy.id, { cap: copy.cap || "" })); });
   }
   if (atEve) await atEve();
-  await sc.travel(id, [[CABLE[to] + L, WY + L], [CABLE[to] + L, PANEL.bot - 4]], 0.22, tr); sc.ck(tok);
+  await sc.travel(id, [[CABLE[to] + L, WY + L], [CABLE[to] + L, BOT[to] - 4]], 0.22, tr); sc.ck(tok);
   sc.settleTrail(tr); sc.hop(to);
   await sc.travel(id, [[X[to], toY]], 0.22); sc.ck(tok);
   await sc.tween(id, { s: 1 }, 260); sc.ck(tok);
@@ -547,148 +745,189 @@ function realValues(level) {
 }
 const details = (summary, inner) => `<details><summary>${summary}</summary>${inner}</details>`;
 
-/* ═════════ THE STORY ═════════ */
+/* ═════════ THE STORY ═════════
+   familiar messaging → the cryptography underneath it → familiar messaging again */
+const THREAD_A = () => [{ sys: "Today 9:38" }, { me: false, text: "Are you at the café?" }, { me: true, text: "Yes, by the window", status: "Read 9:38" }];
+const THREAD_B = () => [{ sys: "Today 9:38" }, { me: true, text: "Are you at the café?" }, { me: false, text: "Yes, by the window" }];
+const clearStatus = (ph) => ph.st.msgs.forEach((m) => delete m.status);
+function worldOf(ph, i) { const a = ph.at[i], s = SCR(ph.k); return a ? { x: s.x + a.x * PT, y: s.y + a.y * PT } : { x: X[ph.k], y: wy(560) }; }
+const keyPos = (k) => ({ x: wx(k, 329), y: wy(99) });
+const composerPos = (ph) => ({ x: wx(ph.k, 200), y: wy(ph.compY + 23) });
+async function typeOn(tok, ph, text) {
+  const cs = [...text];
+  for (let i = 1; i <= cs.length; i++) { ph.set({ draft: cs.slice(0, i).join(""), pressed: cs[i - 1].toLowerCase() }); await wait(70); sc.ck(tok); }
+  ph.set({ pressed: "" });
+}
+/* a phone's key K leaves the chat header, touches what it works on, and goes back (a wrong key shakes) */
+async function keyTo(tok, k, to, fail = false) {
+  const key = k === "A" ? S.KA : S.KB, p = keyPos(k), id = "kt" + k;
+  sc.add(id, { kind: "chip", text: "K " + hexs(key, 2), fill: byteCol(key[0]), x: p.x, y: p.y, s: 0.8 });
+  await sc.tween(id, { x: to.x, y: to.y }, 420); sc.ck(tok);
+  if (fail) { for (const dx of [5, -5, 4, -3, 0]) await sc.tween(id, { x: to.x + dx }, 55); sc.set(id, { fail: true }); }
+  else { await sc.tween(id, { s: 1.15 }, 130); await sc.tween(id, { s: 1 }, 160); }
+  sc.ck(tok);
+  await sc.tween(id, { x: p.x, y: p.y, s: 0.8, op: 0 }, 360); sc.remove(id);
+}
+const sheet = (peer, sub, col) => ({ title: "Private chat with " + peer, sub, col });
+
 async function story(start = 0) {
   sc.clear(); const tok = sc.token; const ck = () => sc.ck(tok);
   FAST = start > 0;
   const at = (ch) => { if (ch === start) FAST = false; setChapter(ch); };
   document.body.classList.remove("typing");
+  const A = sc.dev.A, B = sc.dev.B, V = sc.dev.E;
   try {
-    /* ── PROLOGUE: the problem ── */
+    /* ── PROLOGUE: Alice wants to message Bob; the café Wi‑Fi is not private ── */
     at(0);
-    sc.cam("wide", 0); sc.showEve(false);
-    sc.add("note", { kind: "chip", plain: true, text: short(S.msg), x: X.A, y: ROW[1], cap: "" });
-    say({ ref: "P1", title: "Alice wants to send Bob something private.", body: "You’re Alice, on the café Wi‑Fi. Bob is on it too — he could be a friend, or the website you’re logging into." });
+    sc.cam("A", 0); sc.showEve(false);
+    A.set({ msgs: THREAD_A(), draft: "", kb: true, sheet: null, key: null, sealedDraft: null, pressed: "" });
+    B.set({ msgs: THREAD_B(), draft: "", kb: false, sheet: null, key: null, sealedDraft: null, pressed: "" });
+    V.set({ rows: [], status: null, rec: false });
+    say({ ref: "P1", title: "Alice wants to send Bob something private.", body: "You’re Alice, chatting with Bob over the café Wi‑Fi. Bob could be a friend — or the website you’re logging into." });
+    await wait(600); ck();
+    await typeOn(tok, A, S.msg); ck();
     await button("Send it to Bob"); ck();
-    sc.set("note", { cap: "" });
-    await cross(tok, "note", "B", ROW[1], { id: "noteE", y: ROW[1], cap: "copy" }, async () => {
-      sc.showEve(true);
-      say({ ref: "P2", title: "But Eve is on the same Wi‑Fi.", body: "Everything that crosses passes her. She <b>copies</b> it — and the original carries on, so nobody notices." });
-      await wait(1300);
+    clearStatus(A); A.set({ pressed: "send" }); await wait(150);
+    A.set({ pressed: "", draft: "", msgs: [...A.st.msgs, { me: true, text: S.msg, status: "Sending…" }] });
+    const p0 = worldOf(A, A.st.msgs.length - 1);
+    sc.add("note", { kind: "chip", plain: true, text: short(S.msg), x: p0.x, y: p0.y });
+    await wait(300); ck(); sc.cam("wide");
+    await cross(tok, "note", "B", wy(560), { id: "noteE", y: EROW[1] }, async () => {
+      sc.showEve(true); V.set({ rec: true }); V.log({ t: "Alice → Bob  " + short(S.msg, 15), col: "#efe7d4" });
+      say({ ref: "P2", title: "But Eve is on the same Wi‑Fi.", body: "Everything that crosses passes her laptop. She <b>copies</b> it — the original carries on." });
+      await wait(1100);
     });
-    sc.set("noteE", { capCol: FAILC, cap: "she reads it" });
-    await wait(500); ck();
-    await button("So lock it?"); ck();
-    sc.clearTrails(); await fadeOut(tok, ["note", "noteE"]);
-    sc.add("key", { kind: "chip", text: "a key", fill: "#2a3046", x: X.A, y: ROW[1], cap: "" });
-    say({ ref: "P3", title: "A lock needs a key — and Bob doesn’t have it.", body: "If Alice sends the key, Eve copies that too…" });
-    await wait(700); ck();
-    await cross(tok, "key", "B", ROW[1], { id: "keyE", y: ROW[1], cap: "copy" });
-    say({ ref: "P3", title: "So Alice and Bob need the same secret — <b>without ever sending it</b>.", body: "Sounds impossible — yet your browser does it on every https site. Let’s do it by hand, with paint." });
+    sc.remove("note"); B.push({ me: false, text: S.msg }); A.st.msgs.at(-1).status = "Delivered"; A.render();
+    V.set({ status: { t: "PLAINTEXT CAPTURED" } });
+    say({ ref: "P2", title: "Bob got it — and Eve read every word.", body: "Nothing on the way protected it." });
+    await button("Rewind"); ck();
+    sc.clearTrails(); await fadeOut(tok, ["noteE"]);
+    B.set({ msgs: THREAD_B() }); A.set({ msgs: THREAD_A(), draft: S.msg }); V.set({ rows: [], status: null });
+    sc.cam("A");
+    say({ ref: "P3", title: "Lock it with a key? Bob doesn’t have the key.", body: "And if Alice sends the key, Eve copies that too…" });
+    const fk = crypto.getRandomValues(new Uint8Array(2));
+    sc.add("key", { kind: "chip", text: "key " + hexs(fk), fill: "#2a3046", x: wx("A", 250), y: wy(420) });
+    await wait(900); ck(); sc.cam("wide");
+    await cross(tok, "key", "B", wy(420), { id: "keyE", y: EROW[1] }, async () => V.log({ t: "Alice → Bob  key " + hexs(fk) + " …" }));
+    V.set({ status: { t: "KEY CAPTURED" } });
+    say({ ref: "P3", title: "So Alice and Bob need the same secret — <b>without ever sending it</b>.", body: "Sounds impossible — yet your phone does it before every private chat. Let’s do it by hand, with paint." });
     await button("Show me how"); ck();
     sc.clearTrails(); await fadeOut(tok, ["key", "keyE"]);
 
-    /* ── CHAPTER 1 · MIX ── */
+    /* ── CHAPTER 1 · MIX: under the hood, the phones agree a secret ── */
     at(1);
     sc.cam("wide"); sc.showEve(true);
-    for (const k of ["A", "E", "B"]) sc.add(k + "pub", { kind: "paint", ing: { P: 1 }, x: X[k], y: ROW[0], cap: k === "E" ? "" : "public" });
-    say({ ref: "M1", title: "Start with something <b>public</b>: yellow paint.", body: "Paint stands in for the numbers a device uses. Everyone has this yellow — Eve too. Now choose a colour only <b>you</b> will ever hold." });
+    A.set({ msgs: THREAD_A(), kb: false, draft: S.msg, sheet: sheet("Bob", "agreeing a secret before sending") });
+    B.set({ sheet: sheet("Alice", "agreeing a secret") });
+    V.set({ rows: [{ t: "public  yellow", sw: css(PUB) }], status: null, rec: true });
+    for (const k of ["A", "B"]) sc.add(k + "pub", { kind: "paint", ing: { P: 1 }, x: X[k], y: ROW[0] });
+    say({ ref: "M1", title: "Start with something <b>public</b>: yellow paint.", body: "Paint stands in for the numbers a phone uses. Both phones have this yellow — Eve too. Now choose a colour only <b>you</b> will ever hold." });
     await pickColour(); ck();
     sc.cam("A");
-    sc.add("Apriv", { kind: "paint", ing: { A: 1 }, x: X.A, y: ROW[1], s: 0.3, cap: "private" }); sc.hop("A");
+    sc.add("Apriv", { kind: "paint", ing: { A: 1 }, x: X.A, y: ROW[1], s: 0.3 }); sc.hop("A");
     await sc.tween("Apriv", { s: 1 }, 320); ck();
-    say({ ref: "M1", title: `You chose ${S.aliceName}. Bob chooses too.`, body: "He picks his own private colour, on his side. Eve sees neither." });
+    say({ ref: "M1", title: `You chose ${S.aliceName}. Bob chooses too.`, body: "On his own phone. Eve sees neither choice." });
     await wait(500); ck();
     await bobPicks(tok); ck();
-    await wait(900); ck();
+    await wait(800); ck();
     sc.cam("A");
-    say({ ref: "M2", title: `Mix: drag the yellow onto your ${S.aliceName}.`, body: "Neither private colour will ever leave its owner." });
+    say({ ref: "M2", title: `Mix: drag the yellow onto your ${S.aliceName}.`, body: "Neither private colour will ever leave its phone." });
     const live1 = (f) => {
       if (tok !== sc.token) return; const pct = Math.round(f * 100);
-      if (pct <= 0) live("Neither private colour will ever leave its owner.");
+      if (pct <= 0) live("Neither private colour will ever leave its phone.");
       else if (pct < 96) live(`Touching — where they overlap is <b>already mixed</b>. <span class="pct">${pct}%</span>${pct > 65 ? " — line the edges up." : ""}`);
       else live("Edges aligned…");
     };
     await dragMix(tok, "Apub", "Apriv", "Drag the public yellow onto your private colour", live1);
     await becomeOne(tok, "Apub", "Apriv", "Amix");
-    await sc.tween("Amix", { y: ROW[2] }, 800); ck(); sc.set("Amix", { cap: "mixture" });
-    say({ ref: "M3", title: "That’s your <b>mixture</b>: yellow + yours.", body: "Your private colour is still there, untouched. Bob mixes his the same way…" });
-    await wait(1300); ck();
+    await sc.tween("Amix", { y: ROW[2] }, 800); ck();
+    A.set({ sheet: sheet("Bob", "your mixture is ready") });
+    say({ ref: "M3", title: "That’s your <b>mixture</b>: yellow + yours.", body: "Your private colour is still there, untouched. Bob mixes his on his phone…" });
+    await wait(1200); ck();
     sc.cam("B"); sc.hop("B");
     await slideMix(tok, "Bpub", "Bpriv", 1600);
     await becomeOne(tok, "Bpub", "Bpriv", "Bmix");
-    await sc.tween("Bmix", { y: ROW[2] }, 800); ck(); sc.set("Bmix", { cap: "mixture" });
+    await sc.tween("Bmix", { y: ROW[2] }, 800); ck();
+    B.set({ sheet: sheet("Alice", "his mixture is ready") });
     sc.cam("wide");
     say({ ref: "M4", title: "Now swap mixtures. Eve will copy both.", body: "Let her. You’ll see why her copies don’t help." });
     await button("Send my mixture"); ck();
     say({ ref: "M4", title: "Now swap mixtures. Eve will copy both.", body: "Both pass Eve at the midpoint. She copies each one; the originals keep going." });
     await Promise.all([
-      cross(tok, "Amix", "B", ROW[0], { id: "EcA", x: X.E - 25, y: ROW[1], cap: "" }),
-      wait(380).then(() => cross(tok, "Bmix", "A", ROW[0], { id: "EcB", x: X.E + 25, y: ROW[1], cap: "" })),
+      cross(tok, "Amix", "B", ROW[0], { id: "EcA", x: X.E - 22, y: EROW[1] }, async () => V.log({ t: "Alice → Bob  mixture", sw: mixCol({ P: 1, A: 1 }) })),
+      wait(380).then(() => cross(tok, "Bmix", "A", ROW[0], { id: "EcB", x: X.E + 22, y: EROW[1] }, async () => V.log({ t: "Bob → Alice  mixture", sw: mixCol({ P: 1, B: 1 }) }))),
     ]);
-    sc.set("Amix", { cap: "mixture" }); sc.set("Bmix", { cap: "mixture" }); sc.set("EcB", { cap: "copies" });
+    A.set({ sheet: sheet("Bob", "Bob’s mixture arrived") }); B.set({ sheet: sheet("Alice", "Alice’s mixture arrived") });
     say({ ref: "M5", title: "You each hold the other’s mixture. Eve holds copies of both.", body: "One step left, and only you can do it." });
     await button("Take the last step"); ck();
     sc.cam("A");
     say({ ref: "M5", title: "Add your private colour: drag Bob’s mixture onto it.", body: "" });
     const live2 = (f) => {
       if (tok !== sc.token) return; const pct = Math.round(f * 100);
-      if (pct <= 0) live("Only you can make this mix — it needs your private colour.");
+      if (pct <= 0) live("Only your phone can make this mix — it needs your private colour.");
       else if (pct < 96) live(`The overlap is <b>yellow + Bob’s + yours</b>. <span class="pct">${pct}%</span>`);
       else live("Edges aligned…");
     };
     live2(0);
     await dragMix(tok, "Bmix", "Apriv", "Drag Bob's mixture onto your private colour", live2);
     await becomeOne(tok, "Bmix", "Apriv", "Ashared", { pips: true });
-    await sc.tween("Ashared", { y: ROW[2] }, 800); ck(); sc.set("Ashared", { cap: "secret" });
+    await sc.tween("Ashared", { y: ROW[2] }, 800); ck();
+    A.set({ sheet: sheet("Bob", "secret made on this phone") });
     sc.cam("B"); sc.hop("B");
     say({ ref: "M6", title: "Bob does the same with your mixture…", body: "Yellow + yours + his." });
     await slideMix(tok, "Amix", "Bpriv", 1600);
     await becomeOne(tok, "Amix", "Bpriv", "Bshared", { pips: true });
     await sc.tween("Bshared", { y: ROW[2] }, 800); ck();
     sc.cam("wide");
-    sc.set("Bshared", { cap: "secret" }); sc.set("Ashared", { cap: "secret" });
+    A.set({ sheet: sheet("Bob", "secret ready · it never left", "#e9ecf5") }); B.set({ sheet: sheet("Alice", "secret ready · it never left", "#e9ecf5") });
     say({ ref: "M6", title: "Same secret. Never sent.", big: true, body: "The same three paints — yellow, yours, his — mixed in a different order. Only the mixtures crossed the wire." });
     await button("But Eve copied both mixtures…"); ck();
     sc.cam("E"); sc.hop("E");
     say({ ref: "M7", title: "Eve mixes her two copies…", body: "It’s the best she can do with what crossed." });
     await slideMix(tok, "EcA", "EcB", 1600);
     await becomeOne(tok, "EcA", "EcB", "Etry", { copy: true, pips: true });
-    await sc.tween("Etry", { x: X.E, y: ROW[2] }, 800); ck();
-    sc.set("Etry", { cap: "wrong", capCol: FAILC, fail: true });
+    await sc.tween("Etry", { x: X.E, y: EROW[2] }, 800); ck();
+    sc.set("Etry", { fail: true }); V.set({ status: { t: "SECRET NOT RECOVERED", fail: true } });
     say({
       ref: "M7", title: "…and gets the wrong colour.",
-      body: "Hers has the public yellow twice. The secret needs a <b>private</b> colour, and those never left home.",
-      aside: "Honest caveat: real paint could be un‑averaged. Devices use elliptic‑curve maths (P‑256) instead, which can’t feasibly be undone.",
+      body: "Hers has the public yellow twice. The secret needs a <b>private</b> colour, and those never left their phones.",
+      aside: "Honest caveat: real paint could be un‑averaged. Phones use elliptic‑curve maths (P‑256) instead, which can’t feasibly be undone.",
       more: details("The real numbers behind the paint", `<div class="vals">${realValues(1)}</div>`),
     });
     await button("They share a secret. Now what?"); ck();
 
-    /* ── CHAPTER 2 · SEAL ── */
+    /* ── CHAPTER 2 · SEAL: back to the chat; the secret becomes the key K in each phone ── */
     at(2);
     sc.cam("wide"); sc.clearTrails();
-    await fadeOut(tok, ["Apriv", "Bpriv", "Epub", "EcB"].filter((id) => sc.o[id]));
-    /* the shared colour becomes the key — the same on both sides */
-    const kSpec = (k) => ({ kind: "chip", text: "K " + hexs(k, 2), fill: byteCol(k[0]), strip: mixCol({ P: 1, A: 1, B: 1 }), op: 0 });
-    sc.add("AK", { ...kSpec(S.KA), x: X.A, y: ROW[2], cap: "" }); sc.add("BK", { ...kSpec(S.KB), x: X.B, y: ROW[2], cap: "" });
-    await Promise.all([sc.tween("Ashared", { op: 0 }, 500), sc.tween("Bshared", { op: 0 }, 500), sc.tween("AK", { op: 1 }, 500), sc.tween("BK", { op: 1 }, 500), sc.tween("Etry", { y: ROW[0] }, 700)]); ck();
+    await fadeOut(tok, ["Apriv", "Bpriv", "EcB"].filter((id) => sc.o[id]));
+    const ka = keyPos("A"), kb = keyPos("B");
+    A.set({ sheet: sheet("Bob", "turning the secret into a key") }); B.set({ sheet: sheet("Alice", "turning the secret into a key") });
+    await Promise.all([sc.tween("Ashared", { x: ka.x, y: ka.y, s: 0.3 }, 900), sc.tween("Bshared", { x: kb.x, y: kb.y, s: 0.3 }, 900)]); ck();
     sc.remove("Ashared"); sc.remove("Bshared");
-    await Promise.all([sc.tween("AK", { y: ROW[0] }, 700), sc.tween("BK", { y: ROW[0] }, 700)]); ck();
-    sc.set("AK", { cap: "key" }); sc.set("BK", { cap: "same key" }); sc.set("Etry", { cap: "no key", capCol: FAILC });
-    say({ ref: "S1", title: "They share a secret. Now Alice can lock something real with it.", body: "On a device, the shared colour is a shared number. Both turn it into the same <b>key, K</b>. It never travels.", more: details("What’s really happening", `<p class="aside" style="margin:6px 0">On a real device the shared secret is a 32‑byte number. A key-derivation step (HKDF) turns it into the key K, the same on both sides.</p><div class="vals">${realValues(2)}</div>`) });
+    A.set({ sheet: null, key: S.KA, draft: "", kb: false }); B.set({ sheet: null, key: S.KB });
+    V.set({ status: { t: "NO KEY", fail: true } });
+    say({ ref: "S1", title: "They share a secret. Now Alice can lock something real with it.", body: "On a phone, the shared colour is a shared number. Each phone turns it into the same <b>key, K</b> — top right of each chat. It never travels.", more: details("What’s really happening", `<p class="aside" style="margin:6px 0">On a real device the shared secret is a 32‑byte number. A key-derivation step (HKDF) turns it into the key K, the same on both sides.</p><div class="vals">${realValues(2)}</div>`) });
     await button("Write Bob a message"); ck();
     await typeAndSeal(tok); ck();
 
-    /* ── CHAPTER 3 · SEND ── */
+    /* ── CHAPTER 3 · SEND: sealed bytes cross; Eve copies them; Bob's phone opens them ── */
     at(3);
-    if (!sc.o.pkt) placePacket();
-    sc.cam("wide");
-    say({ ref: "D1", title: "Now send it across the connection Eve is watching.", body: "What travels: a fresh number (the nonce), the sealed bytes, and a 16‑byte tag. Not the key." });
+    if (FAST || !A.st.sealedDraft) A.set({ draft: S.msg, sealedDraft: S.C, kb: false, key: S.KA });
+    sc.cam("A");
+    say({ ref: "D1", title: "Now send it across the Wi‑Fi Eve is watching.", body: "What leaves the phone: a fresh number (the nonce), the sealed bytes and a 16‑byte tag. Not the key." });
     await button("Send"); ck();
     await sendRun(tok, { beats: true });
-    say({ ref: "D3", title: "Bob opens it. Eve can’t.", body: "Her copy is the same bytes, but without K every key she tries fails — and nothing crossed that lets her make K." });
+    say({ ref: "D3", title: "Bob reads it. Eve can’t.", body: "Her copy is the same bytes, but without K every key she tries fails — and nothing that crossed lets her make K." });
     await button("What just happened?"); ck();
     recap(tok);
   } catch (e) { if (e !== CANCEL) console.error(e); }
 }
 
-/* ── chapter 2: typing, annotated ── */
-function placePacket() {
-  sc.add("pkt", { kind: "chip", text: hexs(S.C, 3), fill: byteCol(S.C[0]), x: X.A, y: ROW[2], cap: "" });
-}
+/* ── chapter 2: Alice types in her chat; Send-side sealing happens in the composer ── */
 function typeAndSeal(tok) {
-  sc.add("Amsg", { kind: "chip", plain: true, text: short(S.msg), x: X.A, y: ROW[1], cap: "" });
-  if (FAST) { sc.remove("Amsg"); placePacket(); return Promise.resolve(); }
+  const A = sc.dev.A;
+  if (FAST) { A.set({ draft: S.msg, sealedDraft: S.C }); return Promise.resolve(); }
+  sc.cam("A"); A.set({ kb: true, draft: S.msg, sealedDraft: null });
   return new Promise((res) => {
     say({ ref: "S2", title: "Write Bob a message.", body: "" });
     const inp = document.createElement("input");
@@ -698,41 +937,34 @@ function typeAndSeal(tok) {
     const wrap = document.createElement("div"); wrap.style.cssText = "display:flex;flex-direction:column;gap:10px;width:100%";
     wrap.append(inp, go); K.act.replaceChildren(wrap);
     K.more.innerHTML = details("See it letter by letter", `<div class="ruler" id="ruler"></div><div class="extra" id="nonceRow"></div><div class="extra" id="tagRow"></div>`);
-    let prev = S.msg, n = 0;
+    let prev = S.msg, n = 0, kt = 0;
     const show = (changedAt) => {
-      const len = S.PT.length;
-      sc.set("Amsg", { text: short(S.msg) });
-      if (!sc.o.pkt) placePacket(); else sc.set("pkt", { text: hexs(S.C, 3), fill: byteCol(S.C[0]) });
-      sc.set("pkt", { cap: "sealed" });
-      const letters = [...S.msg].length;
+      const len = S.PT.length, letters = [...S.msg].length;
+      A.set({ draft: S.msg });
       const inBytes = letters === len ? `${len} letters → ${len} bytes` : `${letters} letters → ${len} bytes (some letters take more than one)`;
-      live(len ? `<b>${inBytes}</b>, sealed into scrambled bytes plus a 16‑byte tag that shows tampering. Each edit reseals the whole thing.` : "Type something for Bob.");
+      live(len ? `<b>${inBytes}</b>. Underneath, every edit is sealed again into scrambled bytes plus a 16‑byte tag.` : "Type something for Bob.");
       go.disabled = !len;
       renderRuler(changedAt);
     };
     inp.addEventListener("focus", () => document.body.classList.add("typing"));
     inp.addEventListener("blur", () => document.body.classList.remove("typing"));
-    inp.addEventListener("input", async () => {
+    inp.addEventListener("input", async (e) => {
       const me = ++n; const next = inp.value;
+      const ch = e.data ? [...e.data].pop().toLowerCase() : ""; A.set({ draft: next, pressed: ch }); clearTimeout(kt); kt = setTimeout(() => A.set({ pressed: "" }), 140);
       S.msg = next; await seal(); if (me !== n || tok !== sc.token) return;
       let i = 0; const a = [...prev], b = [...next]; while (i < a.length && i < b.length && a[i] === b[i]) i++;
       prev = next; show(b.length >= a.length ? i : Math.min(i, b.length - 1));
     });
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !go.disabled) go.click(); });
-    /* keep the keyboard up until the tap lands: closing it on pointerdown re-lays the page and the tap misses */
     go.addEventListener("pointerdown", (e) => { if (document.activeElement === inp) e.preventDefault(); });
     go.onclick = async () => {
       go.disabled = true; inp.disabled = true; inp.blur(); document.body.classList.remove("typing");
       try {
-        /* the readable note goes in; only the sealed packet comes out */
         sc.cam("A"); sc.hop("A");
-        await keyTouch(tok, "AK", "Amsg"); sc.ck(tok);
-        await sc.tween("Amsg", { y: ROW[2] }, 500); sc.ck(tok);
-        await sc.tween("Amsg", { op: 0 }, 200); sc.remove("Amsg");
-        await sc.tween("pkt", { s: 1.15 }, 140); await sc.tween("pkt", { s: 1 }, 200); sc.ck(tok);
-        sc.cam("wide");
-        say({ ref: "S3", title: "Sealed.", body: `“${esc(S.msg)}” is now ${S.PT.length + 28} bytes nobody can read without K — and K never leaves Alice and Bob.` });
-        await wait(1400); sc.ck(tok);
+        await keyTo(tok, "A", composerPos(A)); sc.ck(tok);
+        A.set({ sealedDraft: S.C, pressed: "" });
+        say({ ref: "S3", title: "Sealed.", body: `“${esc(S.msg)}” is now ${S.PT.length + 28} bytes nobody can read without K — and K never leaves Alice’s and Bob’s phones.` });
+        await wait(1500); sc.ck(tok);
         res();
       } catch (e) { /* a newer run took over */ }
     };
@@ -756,49 +988,62 @@ function renderRuler(changedAt) {
   $("#tagRow").innerHTML = "<b>tag · 16</b>" + [...S.C.slice(S.C.length - 16)].map((b) => `<span style="background:${byteCol(b)}">${hx(b)}</span>`).join("");
 }
 
-/* ── chapter 3: the packet crosses; Eve copies; Bob opens; Eve can't ── */
+/* ── chapter 3: Alice taps Send; sealed bytes cross; Eve copies; Bob's phone opens; Eve's laptop can't ── */
 async function sendRun(tok, { plain = false, flip = false, beats = false }) {
-  const ck = () => sc.ck(tok);
+  const ck = () => sc.ck(tok), A = sc.dev.A, B = sc.dev.B, V = sc.dev.E;
   const beat = (ref, t) => { if (beats && !FAST) { K.ref.textContent = ref; K.title.textContent = t; K.title.classList.remove("big"); } };
-  for (const id of ["pkt", "Ecopy", "Bout", "Eout"]) sc.remove(id);
+  for (const id of ["pkt", "Ecopy", "Eout", "Etry"]) sc.remove(id);
   sc.clearTrails();
   const wire = S.C.slice(); if (flip) wire[0] ^= 0x01;
-  if (plain) sc.add("pkt", { kind: "chip", plain: true, text: short(S.msg), x: X.A, y: ROW[2], cap: "" });
-  else placePacket();
-  await wait(300); ck();
-  await cross(tok, "pkt", "B", ROW[1], { id: "Ecopy", y: ROW[1], cap: plain ? "she reads it" : "copy" }, async () => {
+  sc.cam("A");
+  if (!A.st.draft) A.set({ draft: S.msg, sealedDraft: plain ? null : S.C });
+  await wait(250); ck();
+  clearStatus(A); A.set({ pressed: "send" }); await wait(170); ck();
+  A.set({ pressed: "", draft: "", sealedDraft: null, kb: false, msgs: [...A.st.msgs, { me: true, text: S.msg, status: "Sending…" }] });
+  V.set({ rows: [], status: null, rec: true });
+  const p0 = worldOf(A, A.st.msgs.length - 1);
+  if (plain) sc.add("pkt", { kind: "chip", plain: true, text: short(S.msg), x: p0.x, y: p0.y });
+  else sc.add("pkt", { kind: "chip", text: hexs(wire, 3), fill: byteCol(wire[0]), x: p0.x, y: p0.y });
+  await wait(450); ck(); sc.cam("wide");
+  await cross(tok, "pkt", "B", wy(560), { id: "Ecopy", y: EROW[1] }, async () => {
     beat("D2", "Eve copies every byte.");
-    live(plain ? "At the midpoint Eve copies it — and can <b>read every word</b>." : "At the midpoint <b>Eve copies every byte</b>. The original keeps going; she doesn’t stop anything.");
-    if (flip) { sc.set("pkt", { fail: true }); live("At the midpoint Eve copies it — and this time she also <b>flips one bit</b> of the original."); }
-    await wait(1000);
+    if (plain) { V.log({ t: `Alice → Bob · ${S.PT.length} bytes` }); V.log({ t: short(S.msg, 18), col: "#efe7d4" }); live("At the midpoint Eve copies it — and can <b>read every word</b>."); }
+    else {
+      V.log({ t: `Alice → Bob · ${wire.length + 12} bytes` }); V.log({ t: "nonce  " + hexs(S.nonce, 4) + " …" });
+      V.log({ t: "data   " + hexs(wire, 4) + " …" }); V.log({ t: "tag    " + hexs(wire.slice(-16), 4) + " …" });
+      live(flip ? "At the midpoint Eve copies it — and this time she also <b>flips one bit</b> of the original." : "At the midpoint <b>Eve copies every byte</b>: nonce, sealed data, tag. The original keeps going.");
+    }
+    if (flip) sc.set("pkt", { fail: true });
+    await wait(1100);
   });
-  if (plain) sc.set("Ecopy", { capCol: FAILC });
-  sc.cam("B");
-  beat("D2", "Bob checks it with his K.");
-  live(plain ? "Bob gets it…" : "Bob checks the tag with his K…");
-  await wait(300); ck();
+  sc.remove("pkt");
+  sc.cam("B"); beat("D2", "Bob’s phone opens it with his K.");
+  if (plain) { B.push({ me: false, text: S.msg }); live("Bob gets it…"); }
+  else { B.push({ me: false, sealed: wire }); live("It arrives sealed. Bob’s phone checks the tag with his K…"); }
+  await wait(700); ck();
   const bob = plain ? S.msg : await openWith(S.KB, wire); ck();
-  if (!plain && sc.o.BK) { sc.hop("B"); await keyTouch(tok, "BK", "pkt", bob === null); ck(); }
-  if (bob !== null) sc.add("Bout", { kind: "chip", plain: true, text: short(bob), x: X.B, y: ROW[2], cap: plain ? "" : "opened" });
-  else sc.add("Bout", { kind: "chip", text: "rejected", fill: "#202536", fail: true, x: X.B, y: ROW[2], cap: "", capCol: FAILC });
-  await wait(1100); ck();
-  sc.cam("E"); sc.hop("E");
-  if (plain) { sc.add("Eout", { kind: "chip", plain: true, text: short(S.msg), x: X.E, y: ROW[2], cap: "", capCol: FAILC }); }
+  if (!plain) {
+    const bi = B.st.msgs.length - 1; sc.hop("B");
+    await keyTo(tok, "B", worldOf(B, bi), bob === null); ck();
+    B.st.msgs[bi] = bob !== null ? { me: false, text: bob } : { sys: "A message couldn’t be verified and was discarded.", col: FAILC };
+    B.render();
+  }
+  if (bob !== null) { A.st.msgs.at(-1).status = "Delivered"; A.render(); }
+  await wait(1200); ck();
+  sc.cam("E"); sc.hop("E"); beat("D2", "Eve tries her copy.");
+  if (plain) V.set({ status: { t: "PLAINTEXT CAPTURED" } });
   else {
-    beat("D2", "Eve tries her copy.");
     live("Eve tries her copy with guessed keys…");
     for (let i = 0; i < 3; i++) {
       const guess = crypto.getRandomValues(new Uint8Array(32));
       const got = await openWith(guess, S.C); ck(); /* real attempts: every one fails the tag check */
-      /* each guess visibly tries her copy and bounces off */
-      sc.add("Eout", { kind: "chip", text: "K? " + hexs(guess, 2), fill: "#202536", x: X.E, y: ROW[2], cap: "" });
+      sc.add("Eout", { kind: "chip", text: "K? " + hexs(guess, 2), fill: "#202536", x: X.E, y: EROW[2] });
       await keyTouch(tok, "Eout", "Ecopy", got === null); ck();
-      sc.set("Eout", { fail: true, cap: "✗", capCol: FAILC });
-      await wait(260); ck();
+      sc.set("Eout", { fail: true }); await wait(240); ck();
     }
-    sc.set("Eout", { text: "locked", cap: "", capCol: FAILC });
+    sc.remove("Eout"); V.set({ status: { t: "PLAINTEXT NOT RECOVERED", fail: true } });
   }
-  await wait(700); ck();
+  await wait(900); ck();
   sc.cam("wide");
   return bob;
 }
@@ -808,11 +1053,11 @@ function recap(tok) {
   say({
     ref: "R", title: "What happened", tall: true,
     body: `<ol class="recap">
-      <li>Alice wanted to send Bob something private; Eve could copy anything on the Wi‑Fi.</li>
-      <li>They kept their private colours, swapped only mixtures, and both made <b>the same secret without sending it</b>.</li>
-      <li>Alice sealed her message with it.</li>
-      <li>Eve copied everything. Bob opened it; Eve couldn’t.</li>
-      <li>Your browser does this with every https site — with numbers, not paint.</li></ol>`,
+      <li>Alice wanted to message Bob privately; Eve could copy anything on the Wi‑Fi.</li>
+      <li>Their phones kept their private colours, swapped only mixtures, and both made <b>the same secret without sending it</b>.</li>
+      <li>Alice’s phone sealed her message with the key made from it.</li>
+      <li>Eve copied every byte. Bob’s phone opened it; Eve’s laptop couldn’t.</li>
+      <li>Your phone does this for every private chat and every https site — with numbers, not paint.</li></ol>`,
     aside: "Here Eve only listens. If she could pose as Bob during the swap, she could slip in her own mixture — certificates stop that.",
     more: details("The real values from this visit", `<div class="vals">${realValues(2)}${row("packet", (S.C.length + 12) + " bytes · " + hexs(S.C, 5) + " …")}</div>`),
   });
@@ -824,9 +1069,9 @@ function recap(tok) {
     K.title.textContent = title; K.title.classList.remove("big"); K.aside.hidden = true; K.more.innerHTML = "";
     try {
       const bob = await sendRun(t, opts);
-      K.title.textContent = opts.plain ? "Without sealing, a copy is the message." : "One flipped bit, and Bob rejects it.";
-      live(opts.plain ? "Bob reads it — and so does Eve, word for word." : bob === null ? "Bob’s K still fits, but the tag no longer matches, so Bob throws the packet away instead of reading something forged." : "");
-      const back = mk("Back to the summary", () => { if (sc.token === t) { placePacket(); sc.set("pkt", { op: 1 }); recap(t); } }, false);
+      K.title.textContent = opts.plain ? "Without sealing, a copy is the message." : "One flipped bit, and Bob’s phone rejects it.";
+      live(opts.plain ? "Bob reads it — and so does Eve, word for word." : bob === null ? "Bob’s K still fits, but the tag no longer matches, so his phone discards it instead of showing something forged." : "");
+      const back = mk("Back to the summary", () => { if (sc.token === t) recap(t); }, false);
       K.act.replaceChildren(back); back.focus({ preventScroll: true });
     } catch (e) { if (e !== CANCEL) console.error(e); }
   };
@@ -835,7 +1080,7 @@ function recap(tok) {
     mk("What if Eve flipped one bit?", () => exp({ flip: true }, "Epilogue · tampering")),
     mk("Start over", () => restart(), true),
   );
-  K.title.focus({ preventScroll: true }); /* read the story first; the experiments come after it */
+  K.title.focus({ preventScroll: true });
 }
 function restart() { ING.A = null; ING.B = null; S.msg = "meet me at six"; chMax = 0; seal().then(() => story(0)); }
 
