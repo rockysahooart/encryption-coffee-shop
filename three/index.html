@@ -3,16 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>Alice, Bob and Eve — a private message on café Wi‑Fi</title>
+<title>How two strangers agree on a secret · Alice, Bob and Eve</title>
 <style>
 :root{
   --bg:#07080d; --ink:#e9ecf5; --dim:#a3abbf; --faint:#5a6175; --line:rgba(170,185,230,.18);
   --act:#83e3a9; --a:#e8b36a; --b:#7fb0e8; --e:#d28fb0; --fail:#e0686b;
   --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; --vvh:100dvh; --vvt:0px;
+  /* two text sizes, nothing else: --t1 for the one heading, --t2 for everything (scene labels included) */
+  --t1:21px; --t2:16px;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:var(--t2)/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
 button,input{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--act);outline-offset:2px}
 #title:focus{outline:none}
@@ -21,69 +23,57 @@ button,input{font:inherit;color:inherit}
 .app{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;display:grid;
   grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "scene" "card";max-width:1680px;margin:0 auto}
 .top{grid-area:top;display:flex;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px 4px;align-items:flex-end}
-.top button{flex:1;min-width:0;border:0;background:none;padding:6px 0 4px;min-height:36px;display:flex;flex-direction:column;gap:5px;text-align:left;cursor:default;color:var(--faint);font-size:12px;font-weight:600;letter-spacing:.03em}
+.top button{flex:1;min-width:0;border:0;background:none;padding:8px 0 6px;min-height:44px;display:flex;flex-direction:column;gap:6px;text-align:left;cursor:default;color:var(--dim);font-size:var(--t2);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top button i{display:block;height:3px;border-radius:2px;background:rgba(170,185,230,.16)}
-.top button.done{color:var(--dim);cursor:pointer}
+.top button.done{cursor:pointer}
 .top button.done i{background:var(--dim)}
-.top button.now{color:var(--ink)}
+.top button.now{color:var(--ink);font-weight:650}
 .top button.now i{background:var(--ink)}
 .scene{grid-area:scene;position:relative;min-height:0;min-width:0}
 .scene svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;touch-action:none}
-.ref{position:absolute;top:4px;left:14px;font:11px var(--mono);color:var(--faint);pointer-events:none}
+.ref{position:absolute;top:4px;left:14px;font:var(--t2) var(--mono);color:var(--dim);pointer-events:none;display:none}
+html.labels .ref{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
-.card{grid-area:card;display:flex;flex-direction:column;gap:10px;background:#0d1019;border-top:1px solid var(--line);border-radius:24px 24px 0 0;
-  padding:18px 20px calc(env(safe-area-inset-bottom,0px) + 16px);min-height:min(36dvh,320px);max-height:46dvh;overflow:auto;overscroll-behavior:contain}
-.kick{margin:0;font-size:12px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--dim)}
-.card h2{margin:0;font-size:21px;line-height:1.25;letter-spacing:-.005em;font-weight:650}
-.card h2.big{font-size:27px}
-.body{margin:0;color:var(--dim);font-size:16px;line-height:1.45}
+.card{grid-area:card;display:flex;flex-direction:column;gap:10px;background:#0d1019;border-top:1px solid var(--line);border-radius:16px 16px 0 0;
+  padding:20px 20px calc(env(safe-area-inset-bottom,0px) + 16px);min-height:min(36dvh,320px);max-height:46dvh;overflow:auto;overscroll-behavior:contain}
+.card h2{margin:0;font-size:var(--t1);line-height:1.25;font-weight:650;text-wrap:balance}
+.body{margin:0;color:var(--dim);line-height:1.5}
 .body b{color:var(--ink);font-weight:600}
+.card a:not(.btn){color:var(--ink);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .body .pct{font-family:var(--mono);color:var(--ink)}
-.aside{margin:0;font-size:14px;color:var(--dim);border-left:2px solid var(--line);padding-left:10px}
+.aside{margin:0;color:var(--dim);line-height:1.5}
 .act{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:auto;padding-top:6px;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));background:#0d1019;padding-bottom:2px;z-index:1}
 .act:empty{display:none}
 .act.flow{position:static;padding-bottom:0}
 .card.tall{max-height:62dvh}
 @media (min-aspect-ratio:1/1) and (min-width:600px){.card.tall{max-height:calc(100% - 16px)}}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--act);color:#07130c;border-radius:999px;padding:10px 22px;min-height:48px;cursor:pointer;font-weight:650;font-size:16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--act);color:#07130c;border-radius:999px;padding:10px 22px;min-height:48px;cursor:pointer;font-weight:650;text-decoration:none}
 .btn[disabled]{opacity:.4;cursor:default}
 .btn.quiet{background:none;color:var(--ink);border:1.4px solid var(--line);font-weight:550}
 .pal{display:flex;gap:6px;flex-wrap:wrap}
 .pal button{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;flex:none}
-.msg{width:100%;border:1.4px solid var(--act);background:#07080d;border-radius:10px;padding:11px 12px;font-size:17px}
-details{font-size:14px;color:var(--dim)}
+.msg{width:100%;border:1.4px solid var(--act);background:#07080d;border-radius:8px;padding:11px 12px;min-height:48px}
+details{color:var(--dim)}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--ink);font-weight:550;list-style:none}
 details summary::-webkit-details-marker{display:none}
 details summary::before{content:"›";display:inline-block;width:16px;transition:transform .2s;color:var(--dim)}
 details[open] summary::before{transform:rotate(90deg)}
-.vals{font:13px/1.7 var(--mono)}
+.vals{font:var(--t2)/1.7 var(--mono)}
 .vals div{display:flex;gap:10px;min-width:0}
-.vals .k{flex:none;width:92px;color:var(--dim);font-family:system-ui;font-size:13px}
+.vals .k{flex:none;width:7.5em;color:var(--dim);font-family:system-ui}
 .vals .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;color:var(--ink)}
 .who-a{color:var(--a)!important}.who-b{color:var(--b)!important}.who-e{color:var(--e)!important}
 .bad{color:var(--fail)!important}
-.recap{margin:0;padding-left:20px;font-size:16px;line-height:1.45}
+.recap{margin:0;padding-left:22px;line-height:1.5}
 .recap li{margin:0 0 6px;animation:rin .4s both}
 .recap li:nth-child(2){animation-delay:.25s}.recap li:nth-child(3){animation-delay:.5s}.recap li:nth-child(4){animation-delay:.75s}.recap li:nth-child(5){animation-delay:1s}
 @keyframes rin{from{opacity:0;transform:translateY(4px)}}
 @media (prefers-reduced-motion:reduce){.recap li{animation:none}}
-.ruler{display:flex;flex-wrap:wrap;gap:4px 3px;margin:6px 0 4px;align-items:flex-start}
-.ruler .lbls{display:grid;grid-template-rows:22px 20px 20px;gap:2px;font:11px/20px system-ui;color:var(--dim);margin-right:4px}
-.col{display:grid;grid-template-rows:22px auto auto;gap:2px;text-align:center}
-.col .ch{font:15px/22px var(--mono);color:var(--ink);background:#151a28;border-radius:3px;min-width:22px}
-.col .pl,.col .ct{display:flex;gap:2px}
-.col .pl span,.col .ct span{font:11px/20px var(--mono);min-width:22px;border-radius:3px;padding:0 2px}
-.col .pl span{background:#efe7d4;color:#1a1a1a}
-.col .ct span{color:#f1f3fa}
-.col.hot .ch{box-shadow:inset 0 0 0 1.4px var(--ink)}
-.extra{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin:6px 0 0;font-size:12px}
-.extra b{font-weight:500;margin-right:4px;min-width:72px}
-.extra span{font:11px/20px var(--mono);min-width:22px;border-radius:3px;padding:0 2px;text-align:center;color:#f1f3fa}
-
-/* SVG text: sized in screen pixels via --k (set from the live scale), so it stays ≥11px and never balloons */
-.cap{font-size:calc(11px * var(--k,1));fill:#b3bacb;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
-.nm{font-size:calc(13px * var(--k,1));font-weight:650}
-.wl{font-size:calc(11px * var(--k,1));fill:#8a93a8}
+/* scene labels: --k is set from the live camera scale so every label renders at exactly --t2 on screen */
+.cap{font-size:calc(11px * var(--k,1));fill:#c3c9d8;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+.nm{font-size:calc(11px * var(--k,1));font-weight:650}
+.wl{font-size:calc(11px * var(--k,1));fill:#a3abbf}
 .chipt{font-size:calc(11px * var(--k,1));font-family:ui-monospace,Menlo,monospace}
 .who{transition:opacity .5s}
 .panel{stroke-opacity:.42;stroke-width:1.2;transition:stroke-opacity .4s,stroke-width .4s,fill-opacity .4s}
@@ -109,38 +99,36 @@ details[open] summary::before{transform:rotate(90deg)}
 @media (min-aspect-ratio:1/1) and (min-width:600px){
   .app{grid-template-columns:minmax(0,1fr) clamp(300px,31vw,460px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "scene card";padding:0 0 0 env(safe-area-inset-left,0px)}
   .top{padding-left:20px;padding-right:20px;max-width:none}
-  .card{border:1px solid var(--line);border-radius:24px;margin:0 calc(env(safe-area-inset-right,0px) + 16px) 16px 0;align-self:center;max-height:calc(100% - 16px);min-height:0;padding:22px 22px 20px}
-  .card h2{font-size:clamp(20px,1.55vw,28px)}
-  .card h2.big{font-size:clamp(26px,2.1vw,38px)}
-  .body{font-size:clamp(15px,1.05vw,18px)}
+  .card{border:1px solid var(--line);border-radius:16px;margin:0 calc(env(safe-area-inset-right,0px) + 20px) 20px 0;align-self:center;max-height:calc(100% - 20px);min-height:0;padding:24px;gap:12px}
 }
+@media (min-aspect-ratio:1/1) and (min-width:1100px) and (min-height:700px){:root{--t1:26px;--t2:18px}}
 @media (min-aspect-ratio:1/1) and (min-width:600px) and (max-height:460px){
   .card{padding:14px 16px;gap:8px}
-  .card h2{font-size:18px} .card h2.big{font-size:22px} .body{font-size:14px}
+  :root{--t1:18px;--t2:15px}
   .btn{min-height:44px;padding:8px 18px}
 }
 body.typing .card{min-height:0}
 @media (prefers-reduced-motion:reduce){.grab{animation:none;stroke-width:3;stroke-opacity:.9}.who{transition:none}}
-@media (prefers-contrast:more){.cap{fill:#dfe3ee}.body,.kick{color:#d4d9e6}.card{border-color:#5a6175}}
+@media (prefers-contrast:more){.cap,.wl{fill:#dfe3ee}.body,.aside,.top button{color:#d4d9e6}.card{border-color:#5a6175}}
 @media (prefers-reduced-transparency:reduce){.card{background:#0d1019}}
 </style>
 </head>
 <body>
 <div class="app">
   <nav class="top" aria-label="Story progress">
-    <button data-ch="0" disabled><i></i>The problem</button>
-    <button data-ch="1" disabled><i></i>Mix</button>
+    <button data-ch="0" disabled><i></i>Problem</button>
+    <button data-ch="1" disabled><i></i>Agree</button>
     <button data-ch="2" disabled><i></i>Seal</button>
     <button data-ch="3" disabled><i></i>Send</button>
   </nav>
   <div class="scene"><svg viewBox="0 0 360 334" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alice on the left, Eve at the middle of the Wi‑Fi connection, Bob on the right"></svg><span class="ref" aria-hidden="true"></span></div>
   <section class="card" aria-label="Story">
-    <p class="kick" id="kick"></p>
-    <h2 id="title" tabindex="-1" aria-live="polite"></h2>
-    <p class="body" id="body" aria-live="polite"></p>
+    <h2 id="title" tabindex="-1"></h2>
+    <p class="body" id="body"></p>
     <p class="aside" id="aside" hidden></p>
     <div id="more"></div>
     <div class="act" id="act"></div>
+    <p class="sr" id="sr" aria-live="polite"></p>
   </section>
 </div>
 
@@ -445,10 +433,11 @@ class Scene {
     new ResizeObserver(() => { if (!this.camT) { this.vb = this.shot(this.camName); svg.setAttribute("viewBox", this.vb.join(" ")); } this.fit(); }).observe(svg);
     requestAnimationFrame((t) => this.frame(t));
   }
-  /* text stays 11–16px on screen whatever the scale; geometry scales freely */
+  /* every scene label renders at --t2 on screen whatever the camera does; geometry scales freely */
   fit() {
     const m = this.svg.getScreenCTM(); if (!m || !m.a) return;
-    const a = m.a, k = Math.min(1.4, Math.max(11, Math.min(16, 11 * a)) / (11 * a));
+    const t2 = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--t2")) || 16;
+    const a = m.a, k = t2 / (11 * a);
     if (Math.abs(k - this.k) > 0.005) { this.k = k; this.svg.style.setProperty("--k", k.toFixed(3)); for (const id in this.o) this.place(this.o[id]); }
   }
   /* the camera reframes the same world: a close-up frames the active phone (or Eve's laptop) and the person holding it */
@@ -543,7 +532,6 @@ class Scene {
       o.shape.setAttribute("x", o.x - w / 2); o.shape.setAttribute("y", o.y - h / 2); o.shape.setAttribute("width", w); o.shape.setAttribute("height", h);
       if (o.stripEl) { o.stripEl.setAttribute("x", o.x - w / 2 + 3 * m); o.stripEl.setAttribute("y", o.y - h / 2 + 3 * m); o.stripEl.setAttribute("width", 5 * m); o.stripEl.setAttribute("height", h - 6 * m); }
       o.txt.setAttribute("x", o.x + (o.stripEl ? 3 * m : 0)); o.txt.setAttribute("y", o.y + 3.8 * m);
-      o.txt.style.fontSize = o.s < 1 ? `calc(8.8px * var(--k,1))` : "";
       o.capEl.setAttribute("x", o.x); o.capEl.setAttribute("y", o.y + h / 2 + 13 * k);
     }
     o.capEl.setAttribute("opacity", o.s > 0.97 ? 1 : 0);
@@ -691,23 +679,26 @@ async function cross(tok, id, to, toY, copy, atEve) {
 async function fadeOut(tok, ids, dur = 380) { await Promise.all(ids.map((id) => sc.tween(id, { op: 0 }, dur))); ids.forEach((id) => sc.remove(id)); sc.ck(tok); }
 
 /* ───────── the story card: one idea, one action, one consequence ───────── */
-const K = { kick: $("#kick"), title: $("#title"), body: $("#body"), aside: $("#aside"), more: $("#more"), act: $("#act"), ref: $(".ref") };
-const CH = ["The problem", "Mix · a shared secret", "Seal · protect a message", "Send · past Eve"];
+const K = { title: $("#title"), body: $("#body"), aside: $("#aside"), more: $("#more"), act: $("#act"), ref: $(".ref"), sr: $("#sr") };
+if (/[?&#]labels/.test(location.href)) document.documentElement.classList.add("labels"); /* review labels: ?labels */
+const plain = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.trim(); };
+/* one polite announcement per beat (the visible heading and body are not live regions, so drags don't chatter) */
+const announce = (...parts) => { if (FAST) return; K.sr.textContent = parts.map(plain).filter(Boolean).join(" "); };
 let chNow = 0, chMax = 0;
 function setChapter(ch) {
   chNow = ch; chMax = Math.max(chMax, ch);
-  K.kick.textContent = `${ch === 0 ? "Prologue" : "Chapter " + ch + " of 3"} · ${CH[ch]}`;
   document.querySelectorAll(".top button").forEach((b, i) => {
     b.classList.toggle("now", i === ch); b.classList.toggle("done", i < chMax || (i < ch));
     b.disabled = !(i < chMax && i !== ch) && !(i < ch);
     b.setAttribute("aria-current", i === ch ? "step" : "false");
   });
 }
-function say({ ref, title, body = "", aside = "", big = false, more = "", tall = false }) {
+function say({ ref, title, body = "", aside = "", more = "", tall = false }) {
   if (FAST) return;
   $(".card").classList.toggle("tall", tall); K.act.classList.toggle("flow", tall); $(".card").scrollTop = 0;
   if (ref) K.ref.textContent = ref;
-  if (title !== undefined) { K.title.innerHTML = title; K.title.classList.toggle("big", big); }
+  if (title !== undefined) K.title.innerHTML = title;
+  announce(title || "", body);
   K.body.innerHTML = body;
   K.aside.hidden = !aside; K.aside.innerHTML = aside;
   K.more.innerHTML = more;
@@ -777,96 +768,82 @@ async function story(start = 0) {
   document.body.classList.remove("typing");
   const A = sc.dev.A, B = sc.dev.B, V = sc.dev.E;
   try {
-    /* ── PROLOGUE: Alice wants to message Bob; the café Wi‑Fi is not private ── */
+    /* ── PROLOGUE: you want to lock a message for Bob, but you have never met; any key you send, Eve copies ── */
     at(0);
     sc.cam("A", 0); sc.showEve(false);
     A.set({ msgs: THREAD_A(), draft: "", kb: true, sheet: null, key: null, sealedDraft: null, pressed: "" });
     B.set({ msgs: THREAD_B(), draft: "", kb: false, sheet: null, key: null, sealedDraft: null, pressed: "" });
     V.set({ rows: [], status: null, rec: false });
-    say({ ref: "P1", title: "Alice wants to send Bob something private.", body: "You’re Alice, chatting with Bob over the café Wi‑Fi. Bob could be a friend — or the website you’re logging into." });
+    say({ ref: "P1", title: "You’re Alice. You want to lock this message so only Bob can read it.", body: "Bob needs the same key to open it. You’ve never met, so the only way to give him one is over the café Wi‑Fi." });
     await wait(600); ck();
     await typeOn(tok, A, S.msg); ck();
-    await button("Send it to Bob"); ck();
-    clearStatus(A); A.set({ pressed: "send" }); await wait(150);
-    A.set({ pressed: "", draft: "", msgs: [...A.st.msgs, { me: true, text: S.msg, status: "Sending…" }] });
-    const p0 = worldOf(A, A.st.msgs.length - 1);
-    sc.add("note", { kind: "chip", plain: true, text: short(S.msg), x: p0.x, y: p0.y });
-    await wait(300); ck(); sc.cam("wide");
-    await cross(tok, "note", "B", wy(560), { id: "noteE", y: EROW[1] }, async () => {
-      sc.showEve(true); V.set({ rec: true }); V.log({ t: "Alice → Bob  " + short(S.msg, 15), col: "#efe7d4" });
-      say({ ref: "P2", title: "But Eve is on the same Wi‑Fi.", body: "Everything that crosses passes her laptop. She <b>copies</b> it — the original carries on." });
-      await wait(1100);
-    });
-    sc.remove("note"); B.push({ me: false, text: S.msg }); A.st.msgs.at(-1).status = "Delivered"; A.render();
-    V.set({ status: { t: "PLAINTEXT CAPTURED" } });
-    say({ ref: "P2", title: "Bob got it — and Eve read every word.", body: "Nothing on the way protected it." });
-    await button("Rewind"); ck();
-    sc.clearTrails(); await fadeOut(tok, ["noteE"]);
-    B.set({ msgs: THREAD_B() }); A.set({ msgs: THREAD_A(), draft: S.msg }); V.set({ rows: [], status: null });
-    sc.cam("A");
-    say({ ref: "P3", title: "Lock it with a key? Bob doesn’t have the key.", body: "And if Alice sends the key, Eve copies that too…" });
+    await button("Send Bob a key"); ck();
     const fk = crypto.getRandomValues(new Uint8Array(2));
     sc.add("key", { kind: "chip", text: "key " + hexs(fk), fill: "#2a3046", x: wx("A", 250), y: wy(420) });
-    await wait(900); ck(); sc.cam("wide");
-    await cross(tok, "key", "B", wy(420), { id: "keyE", y: EROW[1] }, async () => V.log({ t: "Alice → Bob  key " + hexs(fk) + " …" }));
-    V.set({ status: { t: "KEY CAPTURED" } });
-    say({ ref: "P3", title: "So Alice and Bob need the same secret — <b>without ever sending it</b>.", body: "Sounds impossible — yet your phone does it before every private chat. Let’s do it by hand, with paint." });
-    await button("Show me how"); ck();
+    await wait(500); ck(); sc.cam("wide");
+    await cross(tok, "key", "B", wy(420), { id: "keyE", y: EROW[1] }, async () => {
+      sc.showEve(true); V.set({ rec: true }); V.log({ t: "Alice → Bob  key " + hexs(fk) + " …" });
+      say({ ref: "P1", title: "Eve is on the same Wi‑Fi.", body: "She copies everything that passes. The original carries on to Bob." });
+      await wait(1200);
+    });
+    V.set({ status: { t: "KEY CAPTURED", fail: true } });
+    say({ ref: "P2", title: "Now Eve has the key too.", body: "A key sent in the open is a key Eve has. Alice and Bob have never met, so they need a secret they both hold but never send." });
+    await button("Agree on a secret"); ck();
     sc.clearTrails(); await fadeOut(tok, ["key", "keyE"]);
 
-    /* ── CHAPTER 1 · MIX: under the hood, the phones agree a secret ── */
+    /* ── CHAPTER 1 · AGREE: under the chat, the phones agree a secret ── */
     at(1);
     sc.cam("wide"); sc.showEve(true);
-    A.set({ msgs: THREAD_A(), kb: false, draft: S.msg, sheet: sheet("Bob", "agreeing a secret before sending") });
+    A.set({ msgs: THREAD_A(), kb: false, draft: S.msg, sheet: sheet("Bob", "agreeing a secret") });
     B.set({ sheet: sheet("Alice", "agreeing a secret") });
     V.set({ rows: [{ t: "public  yellow", sw: css(PUB) }], status: null, rec: true });
     for (const k of ["A", "B"]) sc.add(k + "pub", { kind: "paint", ing: { P: 1 }, x: X[k], y: ROW[0] });
-    say({ ref: "M1", title: "Start with something <b>public</b>: yellow paint.", body: "Paint stands in for the numbers a phone uses. Both phones have this yellow — Eve too. Now choose a colour only <b>you</b> will ever hold." });
+    say({ ref: "M1", title: "Both phones start with the same public colour, yellow.", body: "Paint stands in for the numbers phones use. Eve sees the yellow too. Pick a private colour. It will stay on your phone." });
     await pickColour(); ck();
     sc.cam("A");
     sc.add("Apriv", { kind: "paint", ing: { A: 1 }, x: X.A, y: ROW[1], s: 0.3 }); sc.hop("A");
     await sc.tween("Apriv", { s: 1 }, 320); ck();
-    say({ ref: "M1", title: `You chose ${S.aliceName}. Bob chooses too.`, body: "On his own phone. Eve sees neither choice." });
+    say({ ref: "M1", title: `You picked ${S.aliceName}. Bob picks his own colour.`, body: "Eve sees neither choice." });
     await wait(500); ck();
     await bobPicks(tok); ck();
     await wait(800); ck();
     sc.cam("A");
-    say({ ref: "M2", title: `Mix: drag the yellow onto your ${S.aliceName}.`, body: "Neither private colour will ever leave its phone." });
+    say({ ref: "M2", title: `Drag the yellow onto your ${S.aliceName}.`, body: "Only your phone has your private colour." });
     const live1 = (f) => {
       if (tok !== sc.token) return; const pct = Math.round(f * 100);
-      if (pct <= 0) live("Neither private colour will ever leave its phone.");
-      else if (pct < 96) live(`Touching — where they overlap is <b>already mixed</b>. <span class="pct">${pct}%</span>${pct > 65 ? " — line the edges up." : ""}`);
-      else live("Edges aligned…");
+      if (pct <= 0) live("Only your phone has your private colour.");
+      else if (pct < 96) live(`Where they overlap, they’re already mixed. <span class="pct">${pct}%</span>${pct > 65 ? ". Line up the edges." : ""}`);
+      else live("Edges lined up.");
     };
     await dragMix(tok, "Apub", "Apriv", "Drag the public yellow onto your private colour", live1);
     await becomeOne(tok, "Apub", "Apriv", "Amix");
     await sc.tween("Amix", { y: ROW[2] }, 800); ck();
-    A.set({ sheet: sheet("Bob", "your mixture is ready") });
-    say({ ref: "M3", title: "That’s your <b>mixture</b>: yellow + yours.", body: "Your private colour is still there, untouched. Bob mixes his on his phone…" });
+    A.set({ sheet: sheet("Bob", "mixture ready") });
+    say({ ref: "M3", title: `This is your mixture: yellow and ${S.aliceName}.`, body: "Your private colour is still on your phone, unchanged. Bob mixes his." });
     await wait(1200); ck();
     sc.cam("B"); sc.hop("B");
     await slideMix(tok, "Bpub", "Bpriv", 1600);
     await becomeOne(tok, "Bpub", "Bpriv", "Bmix");
     await sc.tween("Bmix", { y: ROW[2] }, 800); ck();
-    B.set({ sheet: sheet("Alice", "his mixture is ready") });
+    B.set({ sheet: sheet("Alice", "mixture ready") });
     sc.cam("wide");
-    say({ ref: "M4", title: "Now swap mixtures. Eve will copy both.", body: "Let her. You’ll see why her copies don’t help." });
+    say({ ref: "M4", title: "Swap mixtures. Eve will copy both.", body: "Mixtures cross the Wi‑Fi. Private colours never do." });
     await button("Send my mixture"); ck();
-    say({ ref: "M4", title: "Now swap mixtures. Eve will copy both.", body: "Both pass Eve at the midpoint. She copies each one; the originals keep going." });
+    say({ ref: "M4", title: "Swap mixtures. Eve will copy both.", body: "Each mixture passes Eve. She keeps a copy and the original goes on." });
     await Promise.all([
       cross(tok, "Amix", "B", ROW[0], { id: "EcA", x: X.E - 22, y: EROW[1] }, async () => V.log({ t: "Alice → Bob  mixture", sw: mixCol({ P: 1, A: 1 }) })),
       wait(380).then(() => cross(tok, "Bmix", "A", ROW[0], { id: "EcB", x: X.E + 22, y: EROW[1] }, async () => V.log({ t: "Bob → Alice  mixture", sw: mixCol({ P: 1, B: 1 }) }))),
     ]);
     A.set({ sheet: sheet("Bob", "Bob’s mixture arrived") }); B.set({ sheet: sheet("Alice", "Alice’s mixture arrived") });
-    say({ ref: "M5", title: "You each hold the other’s mixture. Eve holds copies of both.", body: "One step left, and only you can do it." });
-    await button("Take the last step"); ck();
+    say({ ref: "M5", title: "You have Bob’s mixture. Eve has copies of both.", body: "" });
+    await wait(1600); ck();
     sc.cam("A");
-    say({ ref: "M5", title: "Add your private colour: drag Bob’s mixture onto it.", body: "" });
+    say({ ref: "M5", title: "Drag Bob’s mixture onto your private colour.", body: "" });
     const live2 = (f) => {
       if (tok !== sc.token) return; const pct = Math.round(f * 100);
-      if (pct <= 0) live("Only your phone can make this mix — it needs your private colour.");
-      else if (pct < 96) live(`The overlap is <b>yellow + Bob’s + yours</b>. <span class="pct">${pct}%</span>`);
-      else live("Edges aligned…");
+      if (pct <= 0) live("Only your phone can make this mix. It needs your private colour.");
+      else if (pct < 96) live(`The overlap is yellow, Bob’s colour and yours. <span class="pct">${pct}%</span>`);
+      else live("Edges lined up.");
     };
     live2(0);
     await dragMix(tok, "Bmix", "Apriv", "Drag Bob's mixture onto your private colour", live2);
@@ -874,56 +851,56 @@ async function story(start = 0) {
     await sc.tween("Ashared", { y: ROW[2] }, 800); ck();
     A.set({ sheet: sheet("Bob", "secret made on this phone") });
     sc.cam("B"); sc.hop("B");
-    say({ ref: "M6", title: "Bob does the same with your mixture…", body: "Yellow + yours + his." });
+    say({ ref: "M6", title: "Bob adds his private colour to your mixture.", body: "" });
     await slideMix(tok, "Amix", "Bpriv", 1600);
     await becomeOne(tok, "Amix", "Bpriv", "Bshared", { pips: true });
     await sc.tween("Bshared", { y: ROW[2] }, 800); ck();
     sc.cam("wide");
-    A.set({ sheet: sheet("Bob", "secret ready · it never left", "#e9ecf5") }); B.set({ sheet: sheet("Alice", "secret ready · it never left", "#e9ecf5") });
-    say({ ref: "M6", title: "Same secret. Never sent.", big: true, body: "The same three paints — yellow, yours, his — mixed in a different order. Only the mixtures crossed the wire." });
-    await button("But Eve copied both mixtures…"); ck();
+    A.set({ sheet: sheet("Bob", "secret ready", "#e9ecf5") }); B.set({ sheet: sheet("Alice", "secret ready", "#e9ecf5") });
+    say({ ref: "M6", title: "Both phones now hold the same colour. It never crossed the Wi‑Fi.", body: "Both are yellow, your colour and Bob’s, added in a different order." });
+    await button("Show what Eve can make"); ck();
     sc.cam("E"); sc.hop("E");
-    say({ ref: "M7", title: "Eve mixes her two copies…", body: "It’s the best she can do with what crossed." });
+    say({ ref: "M7", title: "Eve mixes her two copies.", body: "" });
     await slideMix(tok, "EcA", "EcB", 1600);
     await becomeOne(tok, "EcA", "EcB", "Etry", { copy: true, pips: true });
     await sc.tween("Etry", { x: X.E, y: EROW[2] }, 800); ck();
     sc.set("Etry", { fail: true }); V.set({ status: { t: "SECRET NOT RECOVERED", fail: true } });
     say({
-      ref: "M7", title: "…and gets the wrong colour.",
-      body: "Hers has the public yellow twice. The secret needs a <b>private</b> colour, and those never left their phones.",
-      aside: "Honest caveat: real paint could be un‑averaged. Phones use elliptic‑curve maths (P‑256) instead, which can’t feasibly be undone.",
-      more: details("The real numbers behind the paint", `<div class="vals">${realValues(1)}</div>`),
+      ref: "M7", title: "Eve gets a different colour.",
+      body: "Hers has yellow twice and neither private colour. Without one of them she can’t make the secret.",
+      aside: "Real paint could be separated again. Phones use elliptic‑curve maths (P‑256), which can’t feasibly be reversed. That’s the part paint can’t show.",
+      more: details("Real values from this visit", `<div class="vals">${realValues(1)}</div>`),
     });
-    await button("They share a secret. Now what?"); ck();
+    await button("Use the secret"); ck();
 
     /* ── CHAPTER 2 · SEAL: back to the chat; the secret becomes the key K in each phone ── */
     at(2);
     sc.cam("wide"); sc.clearTrails();
     await fadeOut(tok, ["Apriv", "Bpriv", "EcB"].filter((id) => sc.o[id]));
     const ka = keyPos("A"), kb = keyPos("B");
-    A.set({ sheet: sheet("Bob", "turning the secret into a key") }); B.set({ sheet: sheet("Alice", "turning the secret into a key") });
+    A.set({ sheet: sheet("Bob", "making the key") }); B.set({ sheet: sheet("Alice", "making the key") });
     await Promise.all([sc.tween("Ashared", { x: ka.x, y: ka.y, s: 0.3 }, 900), sc.tween("Bshared", { x: kb.x, y: kb.y, s: 0.3 }, 900)]); ck();
     sc.remove("Ashared"); sc.remove("Bshared");
     A.set({ sheet: null, key: S.KA, draft: "", kb: false }); B.set({ sheet: null, key: S.KB });
     V.set({ status: { t: "NO KEY", fail: true } });
-    say({ ref: "S1", title: "They share a secret. Now Alice can lock something real with it.", body: "On a phone, the shared colour is a shared number. Each phone turns it into the same <b>key, K</b> — top right of each chat. It never travels.", more: details("What’s really happening", `<p class="aside" style="margin:6px 0">On a real device the shared secret is a 32‑byte number. A key-derivation step (HKDF) turns it into the key K, the same on both sides.</p><div class="vals">${realValues(2)}</div>`) });
-    await button("Write Bob a message"); ck();
+    say({ ref: "S1", title: "Each phone turns the secret into the same key, K.", body: "K sits at the top right of each chat. It is never sent.", more: details("How the key is made", `<p class="aside" style="margin:6px 0">On a real phone the shared secret is a 32‑byte number. A key‑derivation step, HKDF, turns it into K. Both phones get the same K.</p><div class="vals">${realValues(2)}</div>`) });
+    await button("Write to Bob"); ck();
     await typeAndSeal(tok); ck();
 
     /* ── CHAPTER 3 · SEND: sealed bytes cross; Eve copies them; Bob's phone opens them ── */
     at(3);
     if (FAST || !A.st.sealedDraft) A.set({ draft: S.msg, sealedDraft: S.C, kb: false, key: S.KA });
     sc.cam("A");
-    say({ ref: "D1", title: "Now send it across the Wi‑Fi Eve is watching.", body: "What leaves the phone: a fresh number (the nonce), the sealed bytes and a 16‑byte tag. Not the key." });
+    say({ ref: "D1", title: "Send it. Eve is still copying everything.", body: "What leaves your phone: the sealed bytes, a 12‑byte nonce and a 16‑byte tag. Never K." });
     await button("Send"); ck();
     await sendRun(tok, { beats: true });
-    say({ ref: "D3", title: "Bob reads it. Eve can’t.", body: "Her copy is the same bytes, but without K every key she tries fails — and nothing that crossed lets her make K." });
-    await button("What just happened?"); ck();
+    say({ ref: "D3", title: "Bob reads it. Eve can’t.", body: "She has every byte that crossed, but not K, and nothing that crossed lets her make K." });
+    await button("Recap"); ck();
     recap(tok);
   } catch (e) { if (e !== CANCEL) console.error(e); }
 }
 
-/* ── chapter 2: Alice types in her chat; Send-side sealing happens in the composer ── */
+/* ── chapter 2: you type in your chat; K seals the draft in the composer ── */
 function typeAndSeal(tok) {
   const A = sc.dev.A;
   if (FAST) { A.set({ draft: S.msg, sealedDraft: S.C }); return Promise.resolve(); }
@@ -936,15 +913,12 @@ function typeAndSeal(tok) {
     const go = document.createElement("button"); go.className = "btn"; go.textContent = "Seal it";
     const wrap = document.createElement("div"); wrap.style.cssText = "display:flex;flex-direction:column;gap:10px;width:100%";
     wrap.append(inp, go); K.act.replaceChildren(wrap);
-    K.more.innerHTML = details("See it letter by letter", `<div class="ruler" id="ruler"></div><div class="extra" id="nonceRow"></div><div class="extra" id="tagRow"></div>`);
-    let prev = S.msg, n = 0, kt = 0;
-    const show = (changedAt) => {
+    let n = 0, kt = 0;
+    const show = () => {
       const len = S.PT.length, letters = [...S.msg].length;
       A.set({ draft: S.msg });
-      const inBytes = letters === len ? `${len} letters → ${len} bytes` : `${letters} letters → ${len} bytes (some letters take more than one)`;
-      live(len ? `<b>${inBytes}</b>. Underneath, every edit is sealed again into scrambled bytes plus a 16‑byte tag.` : "Type something for Bob.");
+      live(len ? (letters === len ? `${len} letters, ${len} bytes.` : `${letters} letters, ${len} bytes. Some letters take more than one.`) : "Type something for Bob.");
       go.disabled = !len;
-      renderRuler(changedAt);
     };
     inp.addEventListener("focus", () => document.body.classList.add("typing"));
     inp.addEventListener("blur", () => document.body.classList.remove("typing"));
@@ -952,8 +926,7 @@ function typeAndSeal(tok) {
       const me = ++n; const next = inp.value;
       const ch = e.data ? [...e.data].pop().toLowerCase() : ""; A.set({ draft: next, pressed: ch }); clearTimeout(kt); kt = setTimeout(() => A.set({ pressed: "" }), 140);
       S.msg = next; await seal(); if (me !== n || tok !== sc.token) return;
-      let i = 0; const a = [...prev], b = [...next]; while (i < a.length && i < b.length && a[i] === b[i]) i++;
-      prev = next; show(b.length >= a.length ? i : Math.min(i, b.length - 1));
+      show();
     });
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !go.disabled) go.click(); });
     go.addEventListener("pointerdown", (e) => { if (document.activeElement === inp) e.preventDefault(); });
@@ -963,123 +936,79 @@ function typeAndSeal(tok) {
         sc.cam("A"); sc.hop("A");
         await keyTo(tok, "A", composerPos(A)); sc.ck(tok);
         A.set({ sealedDraft: S.C, pressed: "" });
-        say({ ref: "S3", title: "Sealed.", body: `“${esc(S.msg)}” is now ${S.PT.length + 28} bytes nobody can read without K — and K never leaves Alice’s and Bob’s phones.` });
+        say({ ref: "S3", title: "Sealed. Only K can open it.", body: `“${esc(S.msg)}” is now ${S.PT.length + 28} bytes: ${S.PT.length} sealed bytes, a 12‑byte nonce and a 16‑byte tag.` });
         await wait(1500); sc.ck(tok);
         res();
       } catch (e) { /* a newer run took over */ }
     };
-    show(-1);
+    show();
     inp.focus({ preventScroll: true });
   });
 }
-function renderRuler(changedAt) {
-  const r = $("#ruler"); if (!r) return;
-  const chars = [...S.msg];
-  let i = 0, html = `<div class="lbls"><span>letter</span><span>byte</span><span>sealed</span></div>`;
-  chars.forEach((ch, ci) => {
-    const bytes = enc.encode(ch);
-    const pl = [...bytes].map((b) => `<span>${hx(b)}</span>`).join("");
-    const ct = [...bytes].map((_, j) => { const b = S.C[i + j]; return `<span style="background:${byteCol(b)}">${hx(b)}</span>`; }).join("");
-    html += `<div class="col${ci === changedAt ? " hot" : ""}"><span class="ch">${ch === " " ? "␣" : esc(ch)}</span><span class="pl">${pl}</span><span class="ct">${ct}</span></div>`;
-    i += bytes.length;
-  });
-  r.innerHTML = html;
-  $("#nonceRow").innerHTML = "<b>nonce · 12</b>" + [...S.nonce].map((b) => `<span style="background:${byteCol(b)}">${hx(b)}</span>`).join("");
-  $("#tagRow").innerHTML = "<b>tag · 16</b>" + [...S.C.slice(S.C.length - 16)].map((b) => `<span style="background:${byteCol(b)}">${hx(b)}</span>`).join("");
-}
 
-/* ── chapter 3: Alice taps Send; sealed bytes cross; Eve copies; Bob's phone opens; Eve's laptop can't ── */
-async function sendRun(tok, { plain = false, flip = false, beats = false }) {
+/* ── chapter 3: you tap Send; sealed bytes cross; Eve copies; Bob's phone opens them; Eve's laptop can't ── */
+async function sendRun(tok, { beats = false } = {}) {
   const ck = () => sc.ck(tok), A = sc.dev.A, B = sc.dev.B, V = sc.dev.E;
-  const beat = (ref, t) => { if (beats && !FAST) { K.ref.textContent = ref; K.title.textContent = t; K.title.classList.remove("big"); } };
+  const beat = (ref, t) => { if (beats && !FAST) { K.ref.textContent = ref; K.title.textContent = t; announce(t); } };
   for (const id of ["pkt", "Ecopy", "Eout", "Etry"]) sc.remove(id);
   sc.clearTrails();
-  const wire = S.C.slice(); if (flip) wire[0] ^= 0x01;
+  const wire = S.C.slice();
   sc.cam("A");
-  if (!A.st.draft) A.set({ draft: S.msg, sealedDraft: plain ? null : S.C });
+  if (!A.st.draft) A.set({ draft: S.msg, sealedDraft: S.C });
   await wait(250); ck();
   clearStatus(A); A.set({ pressed: "send" }); await wait(170); ck();
   A.set({ pressed: "", draft: "", sealedDraft: null, kb: false, msgs: [...A.st.msgs, { me: true, text: S.msg, status: "Sending…" }] });
   V.set({ rows: [], status: null, rec: true });
   const p0 = worldOf(A, A.st.msgs.length - 1);
-  if (plain) sc.add("pkt", { kind: "chip", plain: true, text: short(S.msg), x: p0.x, y: p0.y });
-  else sc.add("pkt", { kind: "chip", text: hexs(wire, 3), fill: byteCol(wire[0]), x: p0.x, y: p0.y });
+  sc.add("pkt", { kind: "chip", text: hexs(wire, 3), fill: byteCol(wire[0]), x: p0.x, y: p0.y });
   await wait(450); ck(); sc.cam("wide");
   await cross(tok, "pkt", "B", wy(560), { id: "Ecopy", y: EROW[1] }, async () => {
     beat("D2", "Eve copies every byte.");
-    if (plain) { V.log({ t: `Alice → Bob · ${S.PT.length} bytes` }); V.log({ t: short(S.msg, 18), col: "#efe7d4" }); live("At the midpoint Eve copies it — and can <b>read every word</b>."); }
-    else {
-      V.log({ t: `Alice → Bob · ${wire.length + 12} bytes` }); V.log({ t: "nonce  " + hexs(S.nonce, 4) + " …" });
-      V.log({ t: "data   " + hexs(wire, 4) + " …" }); V.log({ t: "tag    " + hexs(wire.slice(-16), 4) + " …" });
-      live(flip ? "At the midpoint Eve copies it — and this time she also <b>flips one bit</b> of the original." : "At the midpoint <b>Eve copies every byte</b>: nonce, sealed data, tag. The original keeps going.");
-    }
-    if (flip) sc.set("pkt", { fail: true });
+    V.log({ t: `Alice → Bob · ${wire.length + 12} bytes` }); V.log({ t: "nonce  " + hexs(S.nonce, 4) + " …" });
+    V.log({ t: "data   " + hexs(wire, 4) + " …" }); V.log({ t: "tag    " + hexs(wire.slice(-16), 4) + " …" });
+    live("Nonce, sealed bytes and tag. The original goes on to Bob.");
     await wait(1100);
   });
   sc.remove("pkt");
-  sc.cam("B"); beat("D2", "Bob’s phone opens it with his K.");
-  if (plain) { B.push({ me: false, text: S.msg }); live("Bob gets it…"); }
-  else { B.push({ me: false, sealed: wire }); live("It arrives sealed. Bob’s phone checks the tag with his K…"); }
+  sc.cam("B"); beat("D2", "Bob’s K opens it.");
+  B.push({ me: false, sealed: wire }); live("It arrives sealed. Bob’s phone checks the tag with his K.");
   await wait(700); ck();
-  const bob = plain ? S.msg : await openWith(S.KB, wire); ck();
-  if (!plain) {
-    const bi = B.st.msgs.length - 1; sc.hop("B");
-    await keyTo(tok, "B", worldOf(B, bi), bob === null); ck();
-    B.st.msgs[bi] = bob !== null ? { me: false, text: bob } : { sys: "A message couldn’t be verified and was discarded.", col: FAILC };
-    B.render();
-  }
-  if (bob !== null) { A.st.msgs.at(-1).status = "Delivered"; A.render(); }
+  const bob = await openWith(S.KB, wire); ck();
+  const bi = B.st.msgs.length - 1; sc.hop("B");
+  await keyTo(tok, "B", worldOf(B, bi), bob === null); ck();
+  B.st.msgs[bi] = bob !== null ? { me: false, text: bob } : { sys: "A message couldn’t be verified and was discarded.", col: FAILC };
+  B.render();
+  if (bob !== null) { A.st.msgs.at(-1).status = "Delivered"; A.render(); live("The tag checks out, so Bob sees your message."); }
   await wait(1200); ck();
-  sc.cam("E"); sc.hop("E"); beat("D2", "Eve tries her copy.");
-  if (plain) V.set({ status: { t: "PLAINTEXT CAPTURED" } });
-  else {
-    live("Eve tries her copy with guessed keys…");
-    for (let i = 0; i < 3; i++) {
-      const guess = crypto.getRandomValues(new Uint8Array(32));
-      const got = await openWith(guess, S.C); ck(); /* real attempts: every one fails the tag check */
-      sc.add("Eout", { kind: "chip", text: "K? " + hexs(guess, 2), fill: "#202536", x: X.E, y: EROW[2] });
-      await keyTouch(tok, "Eout", "Ecopy", got === null); ck();
-      sc.set("Eout", { fail: true }); await wait(240); ck();
-    }
-    sc.remove("Eout"); V.set({ status: { t: "PLAINTEXT NOT RECOVERED", fail: true } });
+  sc.cam("E"); sc.hop("E"); beat("D2", "Eve tries keys she guessed.");
+  live("Each guess is a real attempt to open her copy.");
+  for (let i = 0; i < 3; i++) {
+    const guess = crypto.getRandomValues(new Uint8Array(32));
+    const got = await openWith(guess, S.C); ck(); /* real attempts: every one fails the tag check */
+    sc.add("Eout", { kind: "chip", text: "K? " + hexs(guess, 2), fill: "#202536", x: X.E, y: EROW[2] });
+    await keyTouch(tok, "Eout", "Ecopy", got === null); ck();
+    sc.set("Eout", { fail: true }); await wait(240); ck();
   }
+  sc.remove("Eout"); V.set({ status: { t: "PLAINTEXT NOT RECOVERED", fail: true } });
   await wait(900); ck();
   sc.cam("wide");
   return bob;
 }
 
-/* ── the end: the story, retold; then the experiments ── */
+/* ── the end: the story in four lines ── */
 function recap(tok) {
   say({
     ref: "R", title: "What happened", tall: true,
     body: `<ol class="recap">
-      <li>Alice wanted to message Bob privately; Eve could copy anything on the Wi‑Fi.</li>
-      <li>Their phones kept their private colours, swapped only mixtures, and both made <b>the same secret without sending it</b>.</li>
-      <li>Alice’s phone sealed her message with the key made from it.</li>
-      <li>Eve copied every byte. Bob’s phone opened it; Eve’s laptop couldn’t.</li>
-      <li>Your phone does this for every private chat and every https site — with numbers, not paint.</li></ol>`,
-    aside: "Here Eve only listens. If she could pose as Bob during the swap, she could slip in her own mixture — certificates stop that.",
-    more: details("The real values from this visit", `<div class="vals">${realValues(2)}${row("packet", (S.C.length + 12) + " bytes · " + hexs(S.C, 5) + " …")}</div>`),
+      <li>You and Bob had never met, and Eve copied everything on the Wi‑Fi.</li>
+      <li>You swapped mixtures, never private colours, and both phones made the same secret.</li>
+      <li>Each phone turned that secret into K, and K sealed your message.</li>
+      <li>Eve copied the sealed bytes. Bob’s K opened them. Her guesses failed.</li></ol>`,
+    aside: "Phones and browsers do this with numbers, not paint, before every private chat and https page. Here Eve only listens; if she could pose as Bob during the swap, certificates would stop her.",
+    more: details("Real values from this visit", `<div class="vals">${realValues(2)}${row("packet", (S.C.length + 12) + " bytes · " + hexs(S.C, 5) + " …")}</div>`),
   });
-  const mk = (label, fn, quiet = true) => { const b = document.createElement("button"); b.className = "btn" + (quiet ? " quiet" : ""); b.textContent = label; b.onclick = fn; return b; };
-  const exp = async (opts, title) => {
-    const t = sc.token;
-    [...K.act.querySelectorAll("button")].forEach((b) => (b.disabled = true));
-    K.ref.textContent = opts.plain ? "X1" : "X2";
-    K.title.textContent = title; K.title.classList.remove("big"); K.aside.hidden = true; K.more.innerHTML = "";
-    try {
-      const bob = await sendRun(t, opts);
-      K.title.textContent = opts.plain ? "Without sealing, a copy is the message." : "One flipped bit, and Bob’s phone rejects it.";
-      live(opts.plain ? "Bob reads it — and so does Eve, word for word." : bob === null ? "Bob’s K still fits, but the tag no longer matches, so his phone discards it instead of showing something forged." : "");
-      const back = mk("Back to the summary", () => { if (sc.token === t) recap(t); }, false);
-      K.act.replaceChildren(back); back.focus({ preventScroll: true });
-    } catch (e) { if (e !== CANCEL) console.error(e); }
-  };
-  K.act.replaceChildren(
-    mk("What if Alice hadn’t sealed it?", () => exp({ plain: true }, "Epilogue · no seal")),
-    mk("What if Eve flipped one bit?", () => exp({ flip: true }, "Epilogue · tampering")),
-    mk("Start over", () => restart(), true),
-  );
+  const again = document.createElement("button"); again.className = "btn"; again.textContent = "Start over"; again.onclick = () => restart();
+  K.act.replaceChildren(again);
   K.title.focus({ preventScroll: true });
 }
 function restart() { ING.A = null; ING.B = null; S.msg = "meet me at six"; chMax = 0; seal().then(() => story(0)); }
