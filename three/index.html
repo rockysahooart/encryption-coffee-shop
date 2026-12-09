@@ -2,186 +2,196 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>How two strangers agree on a secret · Diffie‑Hellman, step by step</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A secret in a café · Diffie‑Hellman with paint</title>
 <style>
 :root{
-  --bg:#000; --ink:#f5f5f7; --dim:#a1a1a6; --faint:#6e6e73; --line:#2c2c2e;
-  --act:#0071e3; --act-h:#0077ed; --link:#2997ff; --fail:#ff6961;
-  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --bg:#120e0c; --ink:#f5f1ea; --dim:#b3aba1; --faint:#7d746b;
+  --act:#0a84ff; --act-h:#2a95ff; --fail:#ff6b5e; --paper:#f4efe6; --paper-ink:#2a2420;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif;
-  /* two text sizes: --t1 for the one headline, --t2 for everything else (scene labels included) */
-  --t1:22px; --t2:16px;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
+  --t1:20px; --t2:15px; --dot:20px;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 var(--t2)/1.47 var(--sans);letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow:hidden;overscroll-behavior:none}
-button,input{font:inherit;color:inherit;letter-spacing:inherit}
-:focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:4px}
-#title:focus{outline:none}
-.app{position:fixed;inset:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "scene" "card";max-width:1680px;margin:0 auto}
-.top{grid-area:top;display:flex;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 4px) 20px 0;align-items:flex-end}
-.top button{flex:1;min-width:0;border:0;background:none;padding:12px 0 8px;min-height:44px;display:flex;flex-direction:column;gap:8px;text-align:left;cursor:default;color:var(--faint);font-size:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top button i{display:block;height:1px;background:var(--line)}
-.top button.done{cursor:pointer;color:var(--dim)}
-.top button.done:hover{color:var(--ink)}
-.top button.done i{background:#48484a}
-.top button.now{color:var(--ink);font-weight:500}
-.top button.now i{background:var(--ink)}
-.scene{grid-area:scene;position:relative;min-height:0;min-width:0}
-.scene svg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;touch-action:none}
-.ref{position:absolute;top:4px;left:20px;font:var(--t2) var(--mono);color:var(--dim);pointer-events:none;display:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 var(--t2)/1.45 var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--act);outline-offset:3px}
+#cap:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.app{position:fixed;inset:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "stage" "card"}
+.top{grid-area:top;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 12px) 20px 6px;z-index:3}
+.top i{flex:1;height:2px;border-radius:2px;background:rgba(255,255,255,.14);transition:background .4s}
+.top i.on{background:rgba(255,255,255,.75)}
+.ref{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 20px);font:600 11px var(--mono);color:var(--faint);display:none;z-index:9}
 html.labels .ref{display:block}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.card{grid-area:card;display:flex;flex-direction:column;gap:8px;background:var(--bg);padding:14px 24px calc(env(safe-area-inset-bottom,0px) + 16px);min-height:min(27dvh,230px);max-height:46dvh;overflow:auto;overscroll-behavior:contain}
-.card h2{margin:0;font-size:var(--t1);line-height:1.18;font-weight:600;letter-spacing:-.022em;text-wrap:balance}
-.body{margin:0;color:var(--dim);text-wrap:pretty}
-.body b,.body .f{color:var(--ink);font-weight:500}
-.f{font-family:var(--mono);font-size:var(--t2);white-space:nowrap}
-.f sub,.f sup{font-size:.72em;line-height:0}
-.body .pct{font-variant-numeric:tabular-nums;color:var(--ink)}
-.act{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:auto;padding-top:12px;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));background:var(--bg);padding-bottom:2px;z-index:1}
-.act:empty{display:none}
-.act.flow{padding-bottom:0}
-.card.tall{max-height:62dvh}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--act);color:#fff;border-radius:980px;padding:0 22px;min-height:44px;cursor:pointer;text-decoration:none;transition:background-color .2s}
+
+.stage{grid-area:stage;position:relative;overflow:hidden;min-height:0}
+#cafe{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scrim{position:absolute;inset:0;background:rgba(10,7,6,.6);opacity:0;pointer-events:none;transition:opacity .45s;z-index:2}
+.stage.dim .scrim{opacity:1;pointer-events:auto}
+.bubs{position:absolute;inset:0;pointer-events:none;z-index:1}
+
+/* speech bubbles: what each person holds, shown as paint */
+.bub{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;padding:8px 12px;border-radius:999px;background:var(--paper);color:var(--paper-ink);
+  box-shadow:0 6px 18px rgba(0,0,0,.45);transform-origin:var(--tx,50%) 100%;transition:opacity .3s, transform .35s cubic-bezier(.3,1.4,.5,1);white-space:nowrap;border:0;font:600 17px/1 var(--sans)}
+.bub::after{content:"";position:absolute;left:var(--tx,50%);bottom:-9px;margin-left:-7px;border:7px solid transparent;border-top:10px solid var(--paper);border-bottom:0}
+.bub.empty{opacity:0;transform:scale(.6)}
+.bub .d{width:var(--dot);height:var(--dot);border-radius:50%;flex:none;background:var(--c);
+  box-shadow:inset -2px -3px 4px rgba(0,0,0,.28), inset 2px 2px 3px rgba(255,255,255,.35), 0 0 0 1.5px rgba(0,0,0,.55);transition:background .2s}
+.bub .d.new{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.bub .o{opacity:.7;padding:0 1px}
+.bub .q{color:#d8453a;font-size:20px;font-weight:700;padding-left:2px}
+.bub .ne{color:#d8453a;font-weight:700;font-size:19px}
+.bub .blk{display:flex;gap:2px}.bub .blk i{width:7px;height:var(--dot);border-radius:2px;background:var(--c)}
+.bub .msg{display:flex;gap:3px;padding:0 2px}.bub .msg i{width:6px;height:6px;border-radius:50%;background:#8a8178;animation:typing 1.2s infinite}
+.bub .msg i:nth-child(2){animation-delay:.2s}.bub .msg i:nth-child(3){animation-delay:.4s}
+.bub.hot{pointer-events:auto;outline:none}
+.bub.hot::before{content:"";position:absolute;inset:-5px;border-radius:999px;border:2px solid var(--act);animation:ring 1.6s ease-out infinite}
+.bub.hot:focus-visible::before{animation:none;border-width:3px}
+.bub .tap{font:600 13px var(--sans);color:#fff;background:var(--act);border-radius:999px;padding:4px 9px;margin-left:4px}
+@keyframes pop{from{transform:scale(.2)}}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.18)}}
+@keyframes typing{50%{opacity:.25}}
+
+/* the words: one short line, one supporting line, one action */
+.card{grid-area:card;padding:14px 22px calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;flex-direction:column;gap:6px;min-height:156px;z-index:3;background:var(--bg)}
+#cap{margin:0;font-size:var(--t1);line-height:1.22;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+#sub{margin:0;color:var(--dim);text-wrap:pretty}
+#act{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:auto;padding-top:8px;min-height:44px}
+.btn{border:0;border-radius:999px;background:var(--act);color:#fff;padding:11px 22px;min-height:44px;font-weight:500}
 .btn:hover{background:var(--act-h)}
-.pal{display:flex;gap:10px;flex-wrap:wrap}
-.pal button{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.pairs{display:flex;gap:10px;flex-wrap:wrap}
-.pairs button{display:flex;gap:4px;align-items:center;justify-content:center;min-width:88px;min-height:44px;border-radius:980px;border:1px solid #48484a;background:none;cursor:pointer;padding:0 14px}
-.pairs button:hover{border-color:var(--dim)}
-.pairs i{width:22px;height:22px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-details{color:var(--dim)}
-details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--link);list-style:none}
-details summary:hover{text-decoration:underline}
-details summary::-webkit-details-marker{display:none}
-details summary::after{content:"+";margin-left:6px}
-details[open] summary::after{content:"−"}
-details p{margin:0 0 10px}
-.vals{font:var(--t2)/1.7 var(--mono)}
-.vals div{display:flex;gap:12px;min-width:0}
-.vals .k{flex:none;width:7em;color:var(--faint);font-family:var(--sans)}
-.vals .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;color:var(--ink)}
-.recap{margin:0;padding-left:20px}
-.recap li{margin:0 0 6px;animation:rin .5s both}
-.recap li::marker{color:var(--faint)}
-.recap li:nth-child(2){animation-delay:.2s}.recap li:nth-child(3){animation-delay:.4s}.recap li:nth-child(4){animation-delay:.6s}
-@keyframes rin{from{opacity:0}}
-/* scene labels: --k follows the live camera so every label renders at --t2 on screen */
-.nm{font-size:calc(11px * var(--k,1));font-weight:500;fill:var(--ink)}
-.chipt{font-family:var(--mono)}
-.big{font-weight:300;fill:var(--ink)}
-.layer{transition:opacity .6s}
-.who{transition:opacity .6s}
-.who.off{opacity:.3}
-.fig{transform-box:fill-box;transform-origin:50% 100%}
-.fig.hop{animation:hop .6s cubic-bezier(.3,.7,.3,1)}
-@keyframes hop{40%{transform:translateY(-4px)}}
-.fig.lean{animation:lean 1.2s ease-in-out}
-@keyframes lean{30%,70%{transform:translateY(3px) scale(1.04)}}
-.fig.no{animation:no .8s ease-in-out}
-@keyframes no{20%{transform:translateX(-2px)}40%{transform:translateX(2px)}60%{transform:translateX(-1.5px)}80%{transform:translateX(1px)}}
-.ios text{font-family:var(--sans)}
-/* the one thing you may move breathes in its own colour */
-.grab{animation:grab 2s ease-out infinite;stroke:var(--own)!important}
-@keyframes grab{0%{stroke-width:0;stroke-opacity:.7}100%{stroke-width:12;stroke-opacity:0}}
-.pulse{animation:pulse 1.6s ease-in-out 2}
-@keyframes pulse{50%{opacity:.45}}
-.drag{cursor:grab;touch-action:none}
-.drag:active{cursor:grabbing}
-.drag:focus{outline:none}
-.drag:focus-visible .shape{stroke:var(--link)!important;stroke-width:2px!important;stroke-opacity:1!important}
-@media (min-aspect-ratio:1/1) and (min-width:600px){
-  .app{grid-template-columns:minmax(0,1fr) clamp(300px,30vw,420px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "scene card";padding-left:env(safe-area-inset-left,0px)}
-  .top{padding-left:32px;padding-right:32px}
-  .card{margin:24px calc(env(safe-area-inset-right,0px) + 32px) 24px 8px;align-self:center;max-height:calc(100% - 48px);min-height:0;padding:0;gap:12px}
-  .card.tall{max-height:calc(100% - 16px)}
-  .act{bottom:0;padding-top:16px}
+.link{border:0;background:none;color:#4da3ff;padding:10px 0;min-height:44px}
+.link:hover{text-decoration:underline}
+
+/* the phone: grows out of the bubble, over the dimmed café */
+.phonewrap{position:fixed;z-index:5;left:0;top:0;width:0;height:0}
+.iphone{position:fixed;border-radius:16%/7.6%;background:#1b1b1d;padding:3.2%;box-shadow:0 0 0 1.5px #3a3a3c, 0 30px 80px rgba(0,0,0,.7)}
+.screen{position:relative;width:100%;height:100%;border-radius:13.5%/6.4%;overflow:hidden;background:#000;color:#fff;font-size:15px;display:flex;flex-direction:column}
+.island{position:absolute;left:50%;top:5%;width:28%;height:3.3%;transform:translateX(-50%);background:#000;border-radius:999px;z-index:2}
+.sb{display:flex;justify-content:space-between;padding:4.5% 10% 0;font:600 12px var(--sans);height:8%;flex:none}
+.ph-head{padding:3% 8% 0;flex:none}
+.ph-head b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em}
+.ph-head span{display:block;color:#98989d;font-size:13px;margin-top:3px;line-height:1.3}
+.ph-body{flex:1;position:relative;min-height:0}
+.ph-body svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ph-foot{padding:0 7% 8%;flex:none;display:flex;justify-content:center;min-height:52px;align-items:center;color:#98989d;font-size:13px}
+.pal{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:10% 10%}
+.pal button{aspect-ratio:1;border-radius:50%;border:0;background:var(--c);box-shadow:inset -4px -6px 10px rgba(0,0,0,.3), inset 4px 4px 8px rgba(255,255,255,.3);min-width:44px}
+.pal button:hover{transform:scale(1.06)}
+.grab{cursor:grab}.grab:active{cursor:grabbing}.grab:focus{outline:none}.grab:focus-visible circle:first-of-type{stroke:var(--act);stroke-width:3}
+.plate-l{font:500 11px var(--sans);fill:#98989d;text-anchor:middle}
+.hint{fill:none;stroke:#fff;stroke-opacity:.35;stroke-width:1.2;stroke-dasharray:3 4}
+.pulse{animation:pl 1.6s ease-in-out infinite}@keyframes pl{50%{opacity:.4}}
+/* iMessage */
+.im{display:flex;flex-direction:column;flex:1;min-height:0}
+.im-h{display:flex;flex-direction:column;align-items:center;gap:3px;padding:1% 0 3%;border-bottom:.5px solid #2c2c2e;flex:none;position:relative}
+.im-h .av{width:34px;height:34px;border-radius:50%;background:linear-gradient(#8e8e93,#636366);display:grid;place-items:center;font:600 15px var(--sans)}
+.im-h small{font-size:11px;color:#c7c7cc}
+.im-h .key{position:absolute;right:7%;top:20%;display:flex;align-items:center;gap:4px;font-size:10px;color:#98989d}
+.im-h .key i{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.3)}
+.im-t{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:5px;padding:4% 5%;font-size:14px;overflow:hidden}
+.im-t .day{align-self:center;font-size:10px;color:#8e8e93;margin-bottom:auto;padding-top:4px}
+.im-t p{margin:0;max-width:78%;padding:7px 11px;border-radius:17px;line-height:1.25}
+.im-t .in{align-self:flex-start;background:#262628}
+.im-t .out{align-self:flex-end;background:var(--act)}
+.im-t .st{align-self:flex-end;font-size:10px;color:#8e8e93;margin-top:-2px}
+.cipher{display:flex;flex-wrap:wrap;gap:2px;max-width:140px}.cipher i{width:8px;height:11px;border-radius:2px;background:var(--c)}
+.im-c{display:flex;align-items:center;gap:6px;padding:2% 4% 8%;flex:none}
+.im-c .f{flex:1;border:1px solid #3a3a3c;border-radius:18px;padding:7px 12px;font-size:14px;min-height:34px;display:flex;align-items:center;gap:6px;overflow:hidden}
+.im-c .send{width:34px;height:34px;border-radius:50%;border:0;background:var(--act);display:grid;place-items:center;flex:none;padding:0}
+.im-c .send svg{width:16px;height:16px}
+.im-c .send.hot{animation:sendr 1.6s infinite}
+@keyframes sendr{0%{box-shadow:0 0 0 0 rgba(10,132,255,.6)}70%{box-shadow:0 0 0 10px rgba(10,132,255,0)}}
+
+/* the real maths, optional */
+.maths{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:rgba(10,7,6,.7);padding:16px}
+.maths .sheet{background:#1c1714;border-radius:18px;max-width:560px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;padding:22px 22px 18px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.maths h2{margin:0 0 4px;font-size:var(--t1);font-weight:600}
+.maths p{margin:10px 0;color:var(--dim)}
+.maths table{border-collapse:collapse;width:100%;margin:12px 0}
+.maths td{padding:7px 6px;border-top:1px solid #33291f;vertical-align:middle}
+.maths td:first-child{width:26px}
+.maths .d{display:block;width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+.maths code{font:500 14px var(--mono);color:var(--ink)}
+.maths .tag{color:var(--faint);font-size:13px;text-align:right;white-space:nowrap}
+
+@media (min-aspect-ratio:1/1) and (min-width:700px){
+  :root{--t1:24px;--t2:16px;--dot:24px}
+  .app{grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top" "stage"}
+  .stage{grid-row:1/-1;grid-column:1}
+  .top{grid-row:1;grid-column:1;padding-left:32px;padding-right:32px;width:min(100%,560px)}
+  .card{grid-row:2;grid-column:1;align-self:end;justify-self:start;background:radial-gradient(120% 100% at 0 100%,rgba(18,14,12,.92) 45%,rgba(18,14,12,0) 100%);max-width:600px;padding-right:90px!important;width:100%;padding:44px 32px 28px;min-height:0}
 }
-@media (min-aspect-ratio:1/1) and (min-width:1100px) and (min-height:700px){:root{--t1:30px;--t2:18px}}
-@media (min-aspect-ratio:1/1) and (min-width:600px) and (max-height:460px){
-  .card{gap:6px;margin:12px calc(env(safe-area-inset-right,0px) + 20px) 12px 20px}
-  :root{--t1:19px;--t2:15px}
+@media (min-aspect-ratio:1/1) and (min-width:1200px) and (min-height:760px){:root{--t1:28px;--t2:17px;--dot:28px}}
+@media (min-aspect-ratio:1/1) and (min-width:560px) and (max-height:500px){
+  :root{--t1:18px;--t2:14px;--dot:18px}
+  .app{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) 270px;grid-template-areas:"stage card"}
+  .stage{grid-row:1;grid-column:1}.top{position:absolute;left:0;right:270px;top:0;padding-top:6px;width:auto}
+  .card{grid-area:card;grid-row:1;grid-column:2;background:var(--bg);max-width:none;padding:18px 20px 14px;justify-content:center;align-self:stretch}
+  #act{margin-top:6px}
 }
-@media (prefers-reduced-motion:reduce){.grab{animation:none;stroke-width:2.5;stroke-opacity:.9}.pulse{animation:none}.who,.layer,.btn{transition:none}.recap li{animation:none}}
-@media (prefers-contrast:more){:root{--dim:#d2d2d7;--faint:#a1a1a6;--line:#6e6e73}}
-@media (forced-colors:active){.pal button,.pairs i{forced-color-adjust:none;outline:1px solid CanvasText}.btn{border:1px solid ButtonText}}
+@media (prefers-reduced-motion:reduce){.bub.hot::before{animation:none;opacity:1}.bub .d.new{animation:none}.pulse,.bub .msg i,.im-c .send.hot{animation:none}*{transition-duration:.01s!important}}
 </style>
 </head>
 <body>
 <div class="app">
-  <nav class="top" aria-label="Story progress">
-    <button data-ch="0" disabled><i></i>Problem</button>
-    <button data-ch="1" disabled><i></i>Idea</button>
-    <button data-ch="2" disabled><i></i>Swap</button>
-    <button data-ch="3" disabled><i></i>Maths</button>
-    <button data-ch="4" disabled><i></i>Message</button>
-  </nav>
-  <div class="scene"><svg viewBox="0 0 360 378" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alice on the left, Eve in the middle, Bob on the right; under each, what they hold"></svg><span class="ref" aria-hidden="true"></span></div>
-  <section class="card" aria-label="Story">
-    <h2 id="title" tabindex="-1"></h2>
-    <p class="body" id="body"></p>
-    <div id="more"></div>
-    <div class="act" id="act"></div>
-    <p class="sr" id="sr" aria-live="polite"></p>
-  </section>
+  <div class="top" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="stage" id="stage">
+    <svg id="cafe" role="img" aria-label="An isometric café. Alice sits at a table on the left, Bob on the right, Eve at the front with a laptop. Every phone talks through the café Wi‑Fi router at the back, and Eve's laptop listens to the router."></svg>
+    <div class="bubs" id="bubs"></div>
+    <div class="scrim" id="scrim"></div>
+  </div>
+  <div class="card">
+    <h1 id="cap" tabindex="-1"></h1>
+    <p id="sub"></p>
+    <div id="act"></div>
+  </div>
 </div>
+<span class="ref"></span>
+<div class="phonewrap" id="pw" hidden><div class="iphone" id="iphone" role="dialog" aria-modal="true"><div class="island"></div><div class="screen" id="scr"></div></div></div>
+<div class="maths" id="maths" role="dialog" aria-modal="true" aria-labelledby="mh" hidden><div class="sheet" id="msheet"></div></div>
+<div class="sr" id="sr" aria-live="polite"></div>
 
 <script>
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let FAST = false; /* replaying chapters you already finished: no time passes */
+const wait = (ms) => new Promise((r) => setTimeout(r, RM ? Math.min(ms, 500) : ms));
 const enc = new TextEncoder(), dec = new TextDecoder();
-const hx = (b) => b.toString(16).padStart(2, "0");
-const hexs = (a, n = a.length) => [...a.slice(0, n)].map(hx).join(" ");
-const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-const wait = (ms) => (FAST ? Promise.resolve() : new Promise((r) => setTimeout(r, RM ? Math.min(ms, 600) : ms)));
-const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const CANCEL = Symbol("cancel");
-function byteHue(b) { let h = (b / 256) * 360; if (h > 118 && h < 172) h = h < 145 ? 118 : 172; if (h > 335 || h < 25) h = h > 180 ? 335 : 25; return h; }
-const byteCol = (b) => `hsl(${byteHue(b).toFixed(0)} 26% 33%)`;
+if (/[?&]labels/.test(location.search)) document.documentElement.classList.add("labels");
 
-/* ───────── paint, as a picture only. A pot is a multiset of ingredients; its colour is their geometric mean,
-   which looks like paint (yellow + blue → green) and is order-free, so {P,A}+{B} and {P,B}+{A} are the same pot.
-   This is a drawing of the idea, not cryptography. ───────── */
-const INGC = { P: [232, 201, 58], y: [232, 201, 58], b: [59, 111, 224], A: null, B: null };
-const SW = [["blue", "#3b6fe0"], ["red", "#d8453a"], ["magenta", "#c8429b"], ["violet", "#8a5ad8"], ["teal", "#2a9fb8"], ["white", "#ece8e0"]];
+/* ───────── paint: a picture of the idea, not cryptography. A pot is a multiset of ingredients; its colour is the
+   geometric mean, which looks like paint (yellow + blue → green) and does not depend on order, so
+   (yellow + Alice) + Bob and (yellow + Bob) + Alice are the same pot. ───────── */
+const INGC = { P: [232, 201, 58], X: [200, 66, 155], A: null, B: null };
+const SW = [["red", "#d8453a"], ["blue", "#3b6fe0"], ["magenta", "#c8429b"], ["violet", "#8a5ad8"], ["teal", "#2a9fb8"], ["white", "#ece8e0"]];
 const rgbOf = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const addI = (a, b) => { const o = { ...a }; for (const k in b) o[k] = (o[k] || 0) + b[k]; return o; };
 function mixRGB(ing) {
   let n = 0; const c = [0, 0, 0];
   for (const k in ing) { const v = INGC[k]; if (!v) continue; for (let j = 0; j < 3; j++) c[j] += ing[k] * Math.log(Math.max(v[j], 6) / 255); n += ing[k]; }
   return c.map((v) => Math.round(255 * Math.exp(v / (n || 1))));
 }
 const css = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
-const mixCol = (ing) => css(mixRGB(ing));
+const col = (ing) => css(mixRGB(ing));
 const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-/* three different pairs that make the same mixture: the backwards question has no single answer */
-(function pairs() {
-  const T = mixRGB({ y: 1, b: 1 });
-  [[1.75, 0.78, 1.0], [1.0, 1.45, 0.62]].forEach((f, i) => {
-    INGC["p" + i + "a"] = T.map((v, j) => Math.min(255, Math.round(v * f[j])));
-    INGC["p" + i + "b"] = T.map((v, j) => Math.min(255, Math.round((v * v) / INGC["p" + i + "a"][j])));
-  });
-})();
+const ING = { P: { P: 1 }, X: { X: 1 }, A: { A: 1 }, B: { B: 1 }, MA: { P: 1, A: 1 }, MB: { P: 1, B: 1 }, S: { P: 1, A: 1, B: 1 }, E: { P: 2, A: 1, B: 1 } };
+const C = (k) => col(ING[k]);
 function pickBob() {
   /* Bob chooses his own: never Alice's colour, never one whose results would be hard to tell apart */
   const ok = SW.filter(([, h]) => {
     if (rgbOf(h).join() === INGC.A.join()) return false;
     INGC.B = rgbOf(h);
-    const ma = mixRGB({ P: 1, A: 1 }), mb = mixRGB({ P: 1, B: 1 }), z = mixRGB({ P: 1, A: 1, B: 1 }), e = mixRGB({ P: 2, A: 1, B: 1 });
+    const ma = mixRGB(ING.MA), mb = mixRGB(ING.MB), z = mixRGB(ING.S), e = mixRGB(ING.E);
     return dist(ma, mb) > 50 && dist(z, ma) > 22 && dist(z, mb) > 22 && dist(z, e) > 18;
   });
   const pool = ok.length ? ok : SW.filter(([, h]) => rgbOf(h).join() !== INGC.A.join());
-  const [name, h] = pool[S.toy.b % pool.length];
-  INGC.B = rgbOf(h); S.bobName = name;
+  const [name, h] = pool[S.toy.b % pool.length]; INGC.B = rgbOf(h); S.bobName = name;
 }
 
-/* ───────── the real numbers ─────────
-   The maths chapter uses classic Diffie‑Hellman with deliberately tiny numbers (p = 23, g = 5) so every value fits on
-   screen. The message chapter uses what this browser really does: ECDH on P‑256 → HKDF → AES‑GCM. */
+/* ───────── the real numbers: classic Diffie‑Hellman with tiny numbers for the maths sheet, and what this browser
+   really does for the message: ECDH on P‑256 → HKDF‑SHA256 → AES‑256‑GCM. ───────── */
 const S = { msg: "meet me at six" };
 const powmod = (g, e, p) => { let r = 1, x = g % p; while (e > 0) { if (e & 1) r = (r * x) % p; x = (x * x) % p; e >>= 1; } return r; };
 function newToy() {
@@ -193,7 +203,7 @@ const P256 = { name: "ECDH", namedCurve: "P-256" };
 const aesKey = (raw, use) => crypto.subtle.importKey("raw", raw, "AES-GCM", false, [use]);
 async function hkdf(Z) {
   const base = await crypto.subtle.importKey("raw", Z, "HKDF", false, ["deriveBits"]);
-  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: enc.encode("dh-story v2") }, base, 256));
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: enc.encode("cafe-paint v1") }, base, 256));
 }
 async function newKeys() {
   const gen = () => crypto.subtle.generateKey(P256, true, ["deriveBits"]);
@@ -207,703 +217,583 @@ async function newKeys() {
 }
 async function seal() {
   S.nonce = crypto.getRandomValues(new Uint8Array(12));
-  S.PT = enc.encode(S.msg);
-  S.C = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: S.nonce, tagLength: 128 }, await aesKey(S.KA, "encrypt"), S.PT));
+  S.C = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: S.nonce, tagLength: 128 }, await aesKey(S.KA, "encrypt"), enc.encode(S.msg)));
 }
-async function openWith(key, bytes) {
-  try { return dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: S.nonce, tagLength: 128 }, await aesKey(key, "decrypt"), bytes)); }
-  catch { return null; }
+async function openWith(key) {
+  try { return dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: S.nonce, tagLength: 128 }, await aesKey(key, "decrypt"), S.C)); } catch { return null; }
 }
+function byteCol(b) { let h = (b / 256) * 360; if (h > 118 && h < 172) h = h < 145 ? 118 : 172; if (h > 335 || h < 25) h = h > 180 ? 335 : 25; return `hsl(${h.toFixed(0)} 30% 42%)`; }
 
-/* ───────── the world ─────────
-   Three people in a row, each with a column under them: what they hold. Rows mean the same thing in every column:
-   public, private, mixtures, result. The wire exists only while something is being sent. */
+/* ───────── the café, drawn once in isometric projection. World units are floor tiles; z is height. ───────── */
 const NS = "http://www.w3.org/2000/svg";
 function E(tag, at, p) { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); p && p.appendChild(n); return n; }
-
-const VW = 360, VH = 378;
-const CX = { A: 60, E: 180, B: 300 };
-const ROW = { pub: 162, priv: 206, mix: 256, res: 302 };
-const IN = { A: CX.A + 22, B: CX.B - 22 }, OUT = { A: CX.A - 22, B: CX.B + 22 };
-const R = 16, WY = 362, TOP = 136, FRONT = 330, EDGE_H = 8, TAPY = FRONT + EDGE_H, FIG_S = 1.45;
-const NY = 20; /* names sit above the heads */
-const COL = { A: "#ffb45e", B: "#6ac4ff", E: "#d18cff" }; /* light for travelling things only */
-const HAIR = "#4a4a4e", EDGE = "#6e6e73";
-/* light comes from the upper left; everything is a soft, low-detail solid */
+const U = 40;
+const iso = (x, y, z = 0) => [(x - y) * 0.866 * U, (x + y) * 0.5 * U - z * U];
+const pts = (a) => a.map((p) => iso(...p).map((v) => v.toFixed(1)).join(",")).join(" ");
+const poly = (p, a, fill, extra = {}) => E("polygon", { points: pts(a), fill, ...extra }, p);
+function box(p, x0, x1, y0, y1, z0, z1, top, sx, sy) {
+  poly(p, [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], sx);
+  poly(p, [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]], sy);
+  poly(p, [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], top);
+}
 const hexRGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const shade = (h, f) => css(hexRGB(h).map((v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f))))));
-const PEOPLE = {
-  A: { skin: "#9c6644", hair: "#2b1a14", top: "#d9573a", bun: true, smile: true },
-  B: { skin: "#e6b08a", hair: "#6a4426", top: "#3d78d8", smile: true },
-  E: { skin: "#d59c7c", hair: "#251c30", top: "#4a3468", hood: "#5c3f86" },
+
+const svg = $("#cafe"), defs = E("defs", {}, svg);
+let gid = 0;
+function grad(c) { const id = "g" + gid++; const r = E("radialGradient", { id, cx: "35%", cy: "30%", r: "80%" }, defs); E("stop", { offset: "0", "stop-color": shade(c, 0.25) }, r); E("stop", { offset: ".6", "stop-color": c }, r); E("stop", { offset: "1", "stop-color": shade(c, -0.4) }, r); return `url(#${id})`; }
+function lgrad(a, b, x2 = 1, y2 = 0) { const id = "g" + gid++; const g = E("linearGradient", { id, x1: 0, y1: 0, x2, y2 }, defs); E("stop", { offset: 0, "stop-color": a }, g); E("stop", { offset: 1, "stop-color": b }, g); return `url(#${id})`; }
+function radial(c, o) { const id = "g" + gid++; const r = E("radialGradient", { id }, defs); E("stop", { offset: 0, "stop-color": c, "stop-opacity": o }, r); E("stop", { offset: 1, "stop-color": c, "stop-opacity": 0 }, r); return `url(#${id})`; }
+{ const f = E("filter", { id: "soft", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs); E("feGaussianBlur", { stdDeviation: 4 }, f); }
+{ const f = E("filter", { id: "glow", x: "-100%", y: "-100%", width: "300%", height: "300%" }, defs); E("feGaussianBlur", { stdDeviation: 6 }, f); }
+
+/* where everyone is */
+const PL = {
+  A: { table: [-2.5, 1.5], seat: [-2.45, 2.75], phone: [-2.35, 1.25], face: 1, top: "#c8553d", hair: "#4a2e1e", skin: "#e2b08c", legs: "#2c3446", bun: true },
+  B: { table: [1.5, -2.5], seat: [2.75, -2.45], phone: [1.25, -2.35], face: -1, top: "#4b74a8", hair: "#1c1715", skin: "#8d5b3d", legs: "#222226" },
+  E: { table: [2.3, 2.3], seat: [3.45, 3.0], laptop: [2.25, 2.25], face: 0, top: "#5b4aa6", hair: "#2a2140", skin: "#c99877", legs: "#1d1a22" },
 };
-const CAM = {
-  wide: [0, 0, VW, VH],
-  lab: [30, 110, 300, 240],
-  A: [0, 136, 124, 214], B: [VW - 124, 136, 124, 214],
-  phA: [0, TOP - 7, 120, 210], phB: [VW - 120, TOP - 7, 120, 210], meA: [0, 30, 124, 306],
-};
-const ease = (q) => q * q * (3 - 2 * q), lin = (q) => q, inout = (q) => (q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2);
-function overlapFrac(d, r) { if (d >= 2 * r) return 0; if (d <= 0) return 1; const a = 2 * r * r * Math.acos(d / (2 * r)) - (d / 2) * Math.sqrt(4 * r * r - d * d); return a / (Math.PI * r * r); }
+const ROUTER = [-3.6, -3.6, 1.42];
+const TABLE_Z = 1.0;
 
-/* ───────── iMessage, only where the human stakes are: the start and the end ───────── */
-const MONO = "ui-monospace,SFMono-Regular,Menlo,monospace";
-const IOS = { blue: "#0A84FF", grey: "#262628", sub: "#8E8E93", sep: "#2C2C2E", head: "#111113" };
-const FS = 24, LH = 30;
-const PH = { w: 94, h: 200 };
-function T(p, x, y, s, size, at = {}) { const t = E("text", { x, y, "font-size": size, fill: "#fff", ...at }, p); t.textContent = s; return t; }
-function wrapText(s, maxW, fs = FS) {
-  const cpl = Math.max(6, Math.floor(maxW / (fs * 0.53))), out = []; let cur = "";
-  for (const w of s.split(" ")) { const nx = cur ? cur + " " + w : w; if (nx.length > cpl && cur) { out.push(cur); cur = w; } else cur = nx; }
-  if (cur) out.push(cur);
-  return out.slice(0, 3);
-}
-class Phone {
-  constructor(k, parent, defs) {
-    this.k = k; this.peer = k === "A" ? "Bob" : "Alice";
-    const x = CX[k] - PH.w / 2, y = TOP - 6; this.box = { x, y };
-    this.pt = (PH.w - 6) / 390;
-    this.g = E("g", { class: "layer", opacity: 0 }, parent);
-    E("rect", { x, y, width: PH.w, height: PH.h, rx: 15, fill: "#0b0b0c", stroke: EDGE, "stroke-width": 0.7 }, this.g);
-    const cp = E("clipPath", { id: "scr" + k }, defs); E("rect", { x: x + 3, y: y + 3, width: PH.w - 6, height: PH.h - 6, rx: 12 }, cp);
-    this.ui = E("g", { transform: `translate(${x + 3} ${y + 3}) scale(${this.pt})`, class: "ios" }, E("g", { "clip-path": `url(#scr${k})` }, this.g));
-    this.st = { msgs: [], draft: "", key: null, sealedDraft: null };
-    this.at = []; this.render();
-  }
-  show(on) { this.g.setAttribute("opacity", on ? 1 : 0); }
-  set(p) { Object.assign(this.st, p); this.render(); }
-  world(i) { const a = this.at[i]; return { x: this.box.x + 3 + a.x * this.pt, y: this.box.y + 3 + a.y * this.pt }; }
-  get keyAt() { return { x: this.box.x + 3 + 335 * this.pt, y: this.box.y + 3 + 81 * this.pt }; }
-  get compAt() { return { x: this.box.x + 3 + 200 * this.pt, y: this.box.y + 3 + 783 * this.pt }; }
-  render() {
-    const u = this.ui, st = this.st; u.replaceChildren(); this.at = [];
-    E("rect", { x: 0, y: 0, width: 390, height: 844, fill: "#000" }, u);
-    let y = 750, prev = null;
-    for (let i = st.msgs.length - 1; i >= 0 && y > 190; i--) {
-      const m = st.msgs[i];
-      if (prev !== null && prev !== !!m.me) y -= 8; prev = !!m.me;
-      if (m.me && m.status) { T(u, 368, y, m.status, 15, { "text-anchor": "end", fill: IOS.sub, "font-weight": 500 }); y -= 22; }
-      let w, h, lines = null;
-      if (m.sealed) { w = 8 * 26 + 24; h = 2 * 26 + 20; }
-      else { lines = wrapText(m.text, 262); w = Math.min(300, Math.max(...lines.map((l) => l.length)) * FS * 0.53 + 32); h = lines.length * LH + 14; }
-      const x = m.me ? 370 - w : 20, top = y - h, g = E("g", {}, u);
-      if (m.sealed) {
-        E("rect", { x, y: top, width: w, height: h, rx: 18, fill: IOS.grey }, g);
-        for (let j = 0; j < 16 && j < m.sealed.length; j++) E("rect", { x: x + 14 + (j % 8) * 26, y: top + 12 + Math.floor(j / 8) * 26, width: 22, height: 22, rx: 4, fill: byteCol(m.sealed[j]) }, g);
-      } else {
-        const fill = m.me ? IOS.blue : IOS.grey, tx = m.me ? x + w : x, d = m.me ? 1 : -1;
-        E("path", { d: `M${tx - 14 * d},${y - 18} Q${tx - d},${y - 2} ${tx + 6 * d},${y} Q${tx - 7 * d},${y + 2} ${tx - 20 * d},${y - 7} Z`, fill }, g);
-        E("rect", { x, y: top, width: w, height: h, rx: 18, fill }, g);
-        lines.forEach((l, j) => T(g, x + 16, top + 7 + LH * (j + 1) - 8, l, FS));
-      }
-      this.at[i] = { x: x + w / 2, y: top + h / 2 };
-      y = top - 6;
-    }
-    E("rect", { x: 0, y: 0, width: 390, height: 150, fill: IOS.head }, u);
-    E("line", { x1: 0, y1: 150, x2: 390, y2: 150, stroke: IOS.sep, "stroke-width": 1 }, u);
-    E("path", { d: "M34 64 L22 78 L34 92", fill: "none", stroke: IOS.blue, "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" }, u);
-    E("circle", { cx: 195, cy: 82, r: 27, fill: "#636366" }, u);
-    T(u, 195, 92, this.peer[0], 26, { "text-anchor": "middle", "font-weight": 600 });
-    T(u, 195, 134, this.peer, 15, { "text-anchor": "middle" });
-    if (st.key) { E("rect", { x: 296, y: 66, width: 78, height: 30, rx: 15, fill: byteCol(st.key[0]) }, u); T(u, 335, 87, "K " + hexs(st.key, 2), 15, { "text-anchor": "middle", "font-family": MONO }); }
-    const cy = 764;
-    E("circle", { cx: 38, cy: cy + 19, r: 17, fill: "#2c2c2e" }, u);
-    E("path", { d: `M38 ${cy + 11} V${cy + 27} M30 ${cy + 19} H46`, stroke: "#aeaeb2", "stroke-width": 2.6, "stroke-linecap": "round" }, u);
-    E("rect", { x: 64, y: cy, width: 308, height: 38, rx: 19, fill: "none", stroke: "#3a3a3c", "stroke-width": 1.5 }, u);
-    if (st.sealedDraft) for (let j = 0; j < 8; j++) E("rect", { x: 78 + j * 26, y: cy + 8, width: 22, height: 22, rx: 4, fill: byteCol(st.sealedDraft[j]) }, u);
-    else T(u, 80, cy + 26, st.draft || "iMessage", 20, { fill: st.draft ? "#fff" : "#636366" });
-    if (st.draft || st.sealedDraft) {
-      E("circle", { cx: 354, cy: cy + 19, r: 14, fill: IOS.blue }, u);
-      E("path", { d: `M354 ${cy + 27} V${cy + 11} M347 ${cy + 17} L354 ${cy + 10} L361 ${cy + 17}`, fill: "none", stroke: "#fff", "stroke-width": 2.8, "stroke-linecap": "round", "stroke-linejoin": "round" }, u);
-    }
-    E("rect", { x: 128, y: 830, width: 134, height: 5, rx: 2.5, fill: "#fff", opacity: 0.6 }, u);
-  }
+function table(g, x, y) {
+  const [bx, by] = iso(x, y, 0), [tx, ty] = iso(x, y, TABLE_Z), r = 0.78;
+  E("ellipse", { cx: bx + 10, cy: by + 4, rx: r * U * 1.1, ry: r * U * 0.55, fill: "#000", opacity: 0.45, filter: "url(#soft)" }, g);
+  E("ellipse", { cx: bx, cy: by, rx: 18, ry: 9, fill: "#1a1411" }, g);
+  E("rect", { x: bx - 3.5, y: ty, width: 7, height: by - ty, fill: "#1a1411" }, g);
+  E("ellipse", { cx: tx, cy: ty + 5, rx: r * U * 1.225, ry: r * U * 0.707, fill: "#4a3628" }, g);
+  E("ellipse", { cx: tx, cy: ty, rx: r * U * 1.225, ry: r * U * 0.707, fill: lgrad("#8a674b", "#6b4f3a", 0.3, 1) }, g);
+  /* a coffee cup */
+  E("ellipse", { cx: tx + 14, cy: ty - 9, rx: 5.5, ry: 3, fill: "#e8e3da" }, g);
+  E("rect", { x: tx + 8.5, y: ty - 17, width: 11, height: 8, rx: 2, fill: "#efebe4" }, g);
+  E("ellipse", { cx: tx + 14, cy: ty - 17, rx: 5.5, ry: 2.6, fill: "#fbf8f3" }, g);
 }
 
-/* a table seen from the front and a little above: back edge narrower than the front, a lit top and a darker edge,
-   and a soft shadow on the floor */
-function table(cx, p, top = TOP, front = FRONT, back = 46, fw = 54) {
-  E("ellipse", { cx: cx + 3, cy: front + EDGE_H + 3, rx: fw + 4, ry: 6, fill: "#000", opacity: 0.7, filter: "url(#soft)" }, p);
-  E("path", { d: `M${cx - fw},${front} L${cx + fw},${front} L${cx + fw},${front + EDGE_H} Q${cx + fw},${front + EDGE_H + 2} ${cx + fw - 2},${front + EDGE_H + 2} L${cx - fw + 2},${front + EDGE_H + 2} Q${cx - fw},${front + EDGE_H + 2} ${cx - fw},${front + EDGE_H} Z`, fill: "#18181b" }, p);
-  E("path", { d: `M${cx - back + 4},${top} L${cx + back - 4},${top} Q${cx + back},${top} ${cx + back + 0.6},${top + 4} L${cx + fw},${front} L${cx - fw},${front} L${cx - back - 0.6},${top + 4} Q${cx - back},${top} ${cx - back + 4},${top} Z`, fill: "url(#tabletop)", stroke: "#45454b", "stroke-width": 0.5 }, p);
-}
-/* a person: rounded, low-detail, lit from the upper left; only head and shoulders show above their table */
-function person(k, p, d) {
-  const P = PEOPLE[k], x = CX[k], hy = TOP - 48, outer = E("g", { class: "fig" }, p);
-  const g = E("g", { transform: `translate(${x} ${TOP}) scale(${FIG_S}) translate(${-x} ${-TOP})` }, outer);
-  const rg = (id, c) => { const r = E("radialGradient", { id, cx: "38%", cy: "32%", r: "75%" }, d); E("stop", { offset: "0", "stop-color": shade(c, 0.28) }, r); E("stop", { offset: ".65", "stop-color": c }, r); E("stop", { offset: "1", "stop-color": shade(c, -0.35) }, r); return `url(#${id})`; };
-  /* body: rounded shoulders going down behind the table */
-  E("path", { d: `M${x - 25},${TOP + 6} L${x - 25},${hy + 34} Q${x - 25},${hy + 18} ${x - 9},${hy + 16} L${x + 9},${hy + 16} Q${x + 25},${hy + 18} ${x + 25},${hy + 34} L${x + 25},${TOP + 6} Z`, fill: rg("top" + k, P.top) }, g);
-  if (P.hood) E("path", { d: `M${x - 19},${hy + 8} Q${x - 22},${hy - 20} ${x},${hy - 22} Q${x + 22},${hy - 20} ${x + 19},${hy + 8} Q${x + 10},${hy + 20} ${x},${hy + 20} Q${x - 10},${hy + 20} ${x - 19},${hy + 8} Z`, fill: rg("hood" + k, P.hood) }, g);
-  E("rect", { x: x - 5, y: hy + 8, width: 10, height: 10, rx: 3, fill: shade(P.skin, -0.2) }, g);
-  if (P.bun) { E("circle", { cx: x + 3, cy: hy - 21, r: 8, fill: rg("bun" + k, P.hair) }, g); E("circle", { cx: x - 13, cy: hy - 2, r: 8, fill: rg("cl" + k, P.hair) }, g); E("circle", { cx: x + 13, cy: hy - 2, r: 8, fill: rg("cr" + k, P.hair) }, g); }
-  E("circle", { cx: x, cy: hy, r: 13, fill: rg("skin" + k, P.skin) }, g);
-  if (!P.hood) E("path", { d: k === "A" ? `M${x - 14},${hy - 1} Q${x - 15},${hy - 16} ${x},${hy - 16} Q${x + 15},${hy - 16} ${x + 14},${hy - 1} Q${x + 7},${hy - 9} ${x - 2},${hy - 8} Q${x - 9},${hy - 7} ${x - 14},${hy - 1} Z`
-    : `M${x - 14},${hy - 2} Q${x - 16},${hy - 17} ${x - 1},${hy - 17} Q${x + 16},${hy - 17} ${x + 14},${hy - 3} Q${x + 9},${hy - 10} ${x + 2},${hy - 9} L${x - 4},${hy - 12} Q${x - 8},${hy - 7} ${x - 14},${hy - 2} Z`, fill: rg("hair" + k, P.hair) }, g);
-  else E("path", { d: `M${x - 13},${hy - 3} Q${x - 10},${hy - 13} ${x + 1},${hy - 13} Q${x + 12},${hy - 12} ${x + 13},${hy - 2} Q${x + 4},${hy - 8} ${x - 13},${hy - 3} Z`, fill: P.hair }, g);
-  if (k === "A") E("path", { d: `M${x - 13},${hy - 7} Q${x},${hy - 13} ${x + 13},${hy - 7}`, fill: "none", stroke: "#e2553b", "stroke-width": 2.2, "stroke-linecap": "round" }, g);
-  if (k === "B") E("rect", { x: x - 11, y: hy - 15, width: 22, height: 5, rx: 2.5, fill: "#2f4f6e", stroke: "#9fd2ff", "stroke-width": 0.6 }, g);
-  for (const dx of [-4.6, 4.6]) E("ellipse", { cx: x + dx, cy: hy + 2, rx: 1.5, ry: 1.9, fill: "#1a1210" }, g);
-  E("path", { d: P.smile ? `M${x - 3.5},${hy + 7} Q${x},${hy + 9.5} ${x + 3.5},${hy + 7}` : `M${x - 3},${hy + 8} L${x + 3},${hy + 7.4}`, fill: "none", stroke: "#3a1f18", "stroke-width": 1, "stroke-linecap": "round" }, g);
-  return outer;
-}
-class Scene {
-  constructor(svg) {
-    this.svg = svg; this.o = {}; this.tw = []; this.token = 0; this.k = 1; this.a = 1;
-    this.vb = CAM.wide.slice(); this.camT = null; this.camName = "wide"; this.focus = null;
-    const d = (this.mk = E("defs", {}, svg)); this.defs = E("defs", {}, svg);
-    /* the only glow: a thin line of light under something travelling */
-    const bf = E("filter", { id: "beam", x: "-20%", y: "-20%", width: "140%", height: "140%" }, d);
-    E("feGaussianBlur", { in: "SourceGraphic", stdDeviation: 1.1, result: "b" }, bf);
-    const fm = E("feMerge", {}, bf); E("feMergeNode", { in: "b" }, fm); E("feMergeNode", { in: "b" }, fm); E("feMergeNode", { in: "SourceGraphic" }, fm);
-    /* paint has a soft sheen, so it reads as material, not as a UI dot */
-    const sh = E("radialGradient", { id: "sheen", cx: "35%", cy: "30%", r: "75%" }, d);
-    E("stop", { offset: "0", "stop-color": "#fff", "stop-opacity": 0.22 }, sh); E("stop", { offset: ".55", "stop-color": "#fff", "stop-opacity": 0 }, sh); E("stop", { offset: "1", "stop-color": "#000", "stop-opacity": 0.18 }, sh);
-    /* the floor: one soft pool of light the whole café stands in */
-    const fl = E("radialGradient", { id: "floor", cx: "50%", cy: "50%", r: "50%" }, d);
-    E("stop", { offset: "0", "stop-color": "#2a2a2f", "stop-opacity": 1 }, fl); E("stop", { offset: "1", "stop-color": "#000", "stop-opacity": 0 }, fl);
-    E("ellipse", { cx: VW / 2, cy: 352, rx: 230, ry: 70, fill: "url(#floor)" }, svg);
-    const soft = E("filter", { id: "soft", x: "-50%", y: "-50%", width: "200%", height: "200%" }, d); E("feGaussianBlur", { stdDeviation: 2.2 }, soft);
-    const tg = E("linearGradient", { id: "tabletop", x1: 0, y1: 0, x2: 0, y2: 1 }, d);
-    E("stop", { offset: "0", "stop-color": "#2b2b30" }, tg); E("stop", { offset: "1", "stop-color": "#36363c" }, tg);
-    /* the people: each stands behind their own table; what they hold sits on it */
-    this.gCast = E("g", { class: "layer" }, svg); this.who = {}; this.fig = {};
-    for (const k of ["A", "E", "B"]) {
-      const g = (this.who[k] = E("g", { class: "who" }, this.gCast));
-      this.fig[k] = person(k, g, d);
-      table(CX[k], g);
-      const t = E("text", { x: CX[k], y: NY, "text-anchor": "middle", class: "nm" }, g); t.textContent = k === "A" ? "Alice" : k === "B" ? "Bob" : "Eve";
-    }
-    this.gLab = E("g", { class: "layer", opacity: 0 }, svg); table(180, this.gLab, 150, 320, 132, 152);
-    /* the connection: Alice's end, Bob's end, and Eve's tap meeting it at one marked point */
-    this.gNet = E("g", { class: "layer", opacity: 0 }, svg);
-    E("path", { d: `M${CX.A},${TAPY} V${WY} H${CX.B} V${TAPY}`, fill: "none", stroke: HAIR, "stroke-width": 0.9, "stroke-linejoin": "round" }, this.gNet);
-    E("line", { x1: CX.E, y1: TAPY, x2: CX.E, y2: WY, stroke: "#8e8e93", "stroke-width": 0.9, "stroke-dasharray": "1.6 1.6" }, this.gNet);
-    E("circle", { cx: CX.E, cy: WY, r: 1.8, fill: "#8e8e93" }, this.gNet);
-    this.gPh = E("g", {}, svg);
-    this.ph = { A: new Phone("A", this.gPh, d), B: new Phone("B", this.gPh, d) };
-    this.gTrail = E("g", {}, svg); this.gObj = E("g", {}, svg); this.gLens = E("g", {}, svg); this.gTop = E("g", {}, svg);
-    new ResizeObserver(() => { if (!this.camT) { this.vb = this.shot(this.camName); svg.setAttribute("viewBox", this.vb.join(" ")); } this.fit(); }).observe(svg);
-    requestAnimationFrame((t) => this.frame(t));
-  }
-  fit() {
-    const m = this.svg.getScreenCTM(); if (!m || !m.a) return;
-    const t2 = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--t2")) || 16;
-    const a = m.a, k = t2 / (11 * a); this.a = a;
-    if (Math.abs(k - this.k) > 0.005) { this.k = k; this.svg.style.setProperty("--k", k.toFixed(3)); for (const id in this.o) this.place(this.o[id]); }
-  }
-  shot(name) {
-    if (!name || name === "wide") return CAM.wide.slice();
-    const r = this.svg.getBoundingClientRect(), asp = r.width && r.height ? r.width / r.height : 1;
-    let [x, y, w, h] = CAM[name];
-    if (w / h < asp) { const nw = Math.min(VW, h * asp); x -= (nw - w) / 2; w = nw; } else { const nh = Math.min(VH, w / asp); y -= (nh - h) / 2; h = nh; }
-    x = Math.max(0, Math.min(VW - w, x)); y = Math.max(0, Math.min(VH - h, y));
-    if (w >= VW && h < VH) { /* wider than the world: keep it centred */ }
-    return [x, y, w, h];
-  }
-  cam(name, dur = 1000) {
-    this.camName = name; this.focus = /^(A|B|phA|phB|meA)$/.test(name) ? name.slice(-1) : null;
-    const to = this.shot(name);
-    if (FAST || RM || !dur) { this.vb = to; this.camT = null; this.svg.setAttribute("viewBox", to.join(" ")); this.fit(); }
-    else this.camT = { from: this.vb.slice(), to, t0: performance.now(), dur };
-    for (const k in this.who) this.who[k].classList.toggle("off", !!this.focus && k !== this.focus);
-    for (const id in this.o) this.place(this.o[id]);
-  }
-  cast(on) { this.gCast.setAttribute("opacity", on ? 1 : 0); }
-  net(on) { this.gNet.setAttribute("opacity", on ? 1 : 0); }
-  hop(k, how = "hop") { if (FAST || RM) return; const f = this.fig[k]; f.classList.remove("hop", "lean", "no"); f.getBoundingClientRect(); f.classList.add(how); }
-  trail(k) { return { el: E("polyline", { fill: "none", stroke: COL[k], "stroke-width": 0.9, filter: "url(#beam)", "stroke-linejoin": "round", "stroke-linecap": "round" }, this.gTrail), base: [] }; }
-  fadeTrail(t) { const el = t.el; el.style.transition = "opacity .7s"; requestAnimationFrame(() => (el.style.opacity = 0)); setTimeout(() => el.remove(), 750); }
-  travel(id, pts, speed = 0.2, tr = null) {
-    const o = this.o[id]; if (!o) return Promise.resolve();
-    const all = [[o.x, o.y], ...pts], seg = []; let L = 0;
-    for (let i = 1; i < all.length; i++) { const d = Math.hypot(all[i][0] - all[i - 1][0], all[i][1] - all[i - 1][1]); seg.push(d); L += d; }
-    const step = (q) => {
-      let want = q * L, i = 0; while (i < seg.length - 1 && want > seg[i]) { want -= seg[i]; i++; }
-      const a = all[i], b = all[i + 1], f = seg[i] ? Math.min(1, want / seg[i]) : 1;
-      o.x = a[0] + (b[0] - a[0]) * f; o.y = a[1] + (b[1] - a[1]) * f;
-      if (tr) tr.el.setAttribute("points", [...tr.base, ...all.slice(0, i + 1), [o.x, o.y]].map((p) => p.join(",")).join(" "));
-      if (q >= 1 && tr) tr.base = [...tr.base, ...all];
-    };
-    if (FAST || RM) { step(1); this.place(o); return Promise.resolve(); }
-    return new Promise((res) => this.tw.push({ o, step, t0: performance.now(), dur: Math.max(200, L / speed), fn: lin, res }));
-  }
-  clear() { this.token++; this.wipe(); }
-  /* empty the stage without cancelling the story that is running */
-  wipe() {
-    $(".card").style.height = ""; this.o = {}; this.tw = [];
-    for (const g of [this.gTrail, this.gObj, this.gLens, this.gTop, this.defs]) g.replaceChildren();
-    for (const k of ["A", "B"]) this.ph[k].show(false);
-  }
-  ck(tok) { if (tok !== this.token) throw CANCEL; }
-  add(id, spec) {
-    if (this.o[id]) this.remove(id);
-    const g = E("g", {}, this.gObj);
-    const o = { id, x: 0, y: 0, s: 1, op: 1, ...spec, g };
-    o.shadow = E("ellipse", { fill: "#000", opacity: 0.55, filter: "url(#soft)" }, g);
-    if (o.kind === "paint" || o.kind === "slot") { o.shape = E("circle", { class: "shape" }, g); o.sheen = E("circle", { fill: "url(#sheen)", "pointer-events": "none" }, g); }
-    else o.shape = E("rect", { class: "shape" }, g);
-    o.strip = E("rect", { rx: 1 }, g);
-    o.txt = E("text", { "text-anchor": "middle", class: "chipt" }, g);
-    this.o[id] = o; this.paint(o); this.place(o);
-    return o;
-  }
-  remove(id) { const o = this.o[id]; if (!o) return; o.g.remove(); delete this.o[id]; }
-  colourOf(o) { return o.col || mixCol(o.ing); }
-  paint(o) {
-    const sh = o.shape;
-    if (o.kind === "paint") { const c = this.colourOf(o); sh.setAttribute("fill", c); sh.style.setProperty("--own", c); sh.setAttribute("stroke", "rgba(255,255,255,.12)"); sh.setAttribute("stroke-width", 0.5); }
-    if (o.kind === "slot") { sh.setAttribute("fill", "none"); sh.setAttribute("stroke", "#8e8e93"); sh.setAttribute("stroke-width", 0.9); sh.setAttribute("stroke-dasharray", "2.4 2.4"); }
-    if (o.kind === "chip") { sh.setAttribute("fill", o.fill || "#1c1c1e"); sh.setAttribute("stroke", o.ring || "#48484a"); sh.setAttribute("stroke-width", o.ring ? 1 : 0.5); o.strip.setAttribute("fill", o.stripCol || "none"); }
-    o.txt.setAttribute("fill", o.kind === "slot" ? "#8e8e93" : "#f5f5f7");
-    o.txt.textContent = o.text || "";
-  }
-  set(id, props) { const o = this.o[id]; if (!o) return; Object.assign(o, props); this.paint(o); this.place(o); }
-  place(o) {
-    const k = this.k, side = o.x < 120 ? "A" : o.x > 240 ? "B" : "E";
-    o.g.setAttribute("opacity", o.op * (this.focus && side !== this.focus ? 0.35 : 1));
-    const kk = Math.min(k, 1.05);
-    o.txt.style.fontSize = 11 * kk + "px";
-    if (o.kind === "paint" || o.kind === "slot") {
-      const r = R * o.s * (o.big || 1);
-      for (const c of [o.shape, o.sheen]) { c.setAttribute("cx", o.x); c.setAttribute("cy", o.y); c.setAttribute("r", r); }
-      o.shadow.setAttribute("cx", o.x + r * 0.15); o.shadow.setAttribute("cy", o.y + r * 0.82); o.shadow.setAttribute("rx", r * 0.9); o.shadow.setAttribute("ry", r * 0.3);
-      o.shadow.setAttribute("opacity", o.kind === "paint" ? 0.55 : 0);
-      o.sheen.setAttribute("opacity", o.kind === "paint" ? 1 : 0);
-      o.txt.setAttribute("x", o.x); o.txt.setAttribute("y", o.y + 3.8 * kk);
-      o.strip.setAttribute("width", 0);
-    } else {
-      /* a chip is a value where it rests; on the wire it travels as a small capsule */
-      const moving = o.s < 0.7, m = (o.s < 1 ? 0.8 : o.s) * kk;
-      let w = Math.max(34, [...(o.text || "")].length * 6.7 + (o.stripCol ? 24 : 16)) * m, h = 22 * m;
-      if (moving) { w = 16 * kk; h = 8 * kk; }
-      o.shadow.setAttribute("cx", o.x + 1.5); o.shadow.setAttribute("cy", o.y + h / 2); o.shadow.setAttribute("rx", w / 2); o.shadow.setAttribute("ry", h * 0.22);
-      o.shape.setAttribute("x", o.x - w / 2); o.shape.setAttribute("y", o.y - h / 2); o.shape.setAttribute("width", w); o.shape.setAttribute("height", h); o.shape.setAttribute("rx", Math.min(h / 2, 6 * m));
-      const sw = o.stripCol && !moving ? 4 * m : 0;
-      o.strip.setAttribute("x", o.x - w / 2 + 4 * m); o.strip.setAttribute("y", o.y - h / 2 + 4 * m); o.strip.setAttribute("width", sw); o.strip.setAttribute("height", Math.max(0, h - 8 * m));
-      o.txt.setAttribute("x", o.x + sw); o.txt.setAttribute("y", o.y + 3.8 * kk);
-      o.txt.setAttribute("opacity", moving ? 0 : 1);
-    }
-  }
-  tween(id, to, dur, fn = ease) {
-    const o = this.o[id]; if (!o) return Promise.resolve();
-    if (FAST || RM) { Object.assign(o, to); this.place(o); return Promise.resolve(); }
-    const from = {}; for (const p in to) from[p] = o[p];
-    return new Promise((res) => this.tw.push({ o, from, to, t0: performance.now(), dur, fn, res }));
-  }
-  frame(now) {
-    if (this.camT) {
-      const c = this.camT, q = Math.min(1, (now - c.t0) / c.dur), e = inout(q);
-      this.vb = c.from.map((v, i) => v + (c.to[i] - v) * e); this.svg.setAttribute("viewBox", this.vb.join(" ")); this.fit();
-      if (q >= 1) this.camT = null;
-    }
-    this.tw = this.tw.filter((t) => {
-      const q = Math.min(1, (now - t.t0) / t.dur), k = t.fn(q);
-      if (t.step) t.step(k); else for (const p in t.to) t.o[p] = t.from[p] + (t.to[p] - t.from[p]) * k;
-      if (!this.o[t.o.id]) { t.res(); return false; }
-      if (q >= 1) { this.place(t.o); t.res(); return false; }
-      return true;
-    });
-    for (const id in this.o) this.place(this.o[id]);
-    /* direct contact: wherever a moving pot overlaps its target, that area IS the mixture — no contact, no blend */
-    this.gLens.replaceChildren(); this.defs.replaceChildren();
-    for (const id in this.o) {
-      const m = this.o[id]; if (!m.target) continue;
-      const t = this.o[m.target]; if (!t) continue;
-      const r = R * t.s * (t.big || 1), f = overlapFrac(Math.hypot(m.x - t.x, m.y - t.y), r);
-      if (m.onFrac) m.onFrac(f);
-      if (f <= 0) continue;
-      const cp = E("clipPath", { id: "clip-" + t.id }, this.defs); E("circle", { cx: t.x, cy: t.y, r }, cp);
-      const g = E("g", { "clip-path": `url(#clip-${t.id})`, opacity: m.op }, this.gLens);
-      E("circle", { cx: m.x, cy: m.y, r: R * m.s * (m.big || 1), fill: mixCol(addI(m.ing, t.ing)) }, g);
-      E("circle", { cx: m.x, cy: m.y, r: R * m.s * (m.big || 1), fill: "url(#sheen)" }, g);
-    }
-    requestAnimationFrame((t) => this.frame(t));
-  }
-  pt(e) { const p = this.svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(this.svg.getScreenCTM().inverse()); }
-}
-const sc = new Scene($(".scene svg"));
-
-/* ───────── motions ───────── */
-let kbd = false;
-addEventListener("keydown", (e) => {
-  kbd = true;
-  const at = document.activeElement;
-  if (e.key === "Tab" && !e.shiftKey && (!at || at === document.body || at.id === "title")) {
-    const g = document.querySelector(".drag") || document.querySelector("#act button, .pal button, .pairs button");
-    if (g) { e.preventDefault(); g.focus({ preventScroll: true }); }
-  }
-}, true);
-addEventListener("pointerdown", () => (kbd = false), true);
-/* a pot you may move is a copy lifted off the source: the source stays where it is */
-function lift(src, id) { const o = sc.o[src]; return sc.add(id, { kind: "paint", ing: o.ing, col: o.col, x: o.x, y: o.y, s: o.s, big: o.big }); }
-function dragMix(tok, mId, tId, label, onFrac) {
-  window.__drag = { m: mId, t: tId };
-  if (FAST) { const t = sc.o[tId]; return sc.tween(mId, { x: t.x, y: t.y }, 1); }
-  return new Promise((res, rej) => {
-    const m = sc.o[mId], t = sc.o[tId], r = R * m.s * (m.big || 1);
-    const home = { x: m.x, y: m.y };
-    m.target = tId; let touched = false;
-    m.onFrac = (f) => { if (f > 0 && !touched) { touched = true; navigator.vibrate && navigator.vibrate(8); } if (f <= 0) touched = false; onFrac && onFrac(f); };
-    m.g.classList.add("drag"); m.shape.classList.add("grab");
-    m.g.setAttribute("tabindex", "0"); m.g.setAttribute("role", "button"); m.g.setAttribute("aria-label", label + ". Press Enter to do it.");
-    const hit = E("circle", { cx: m.x, cy: m.y, r: r + 10, fill: "transparent" }, m.g);
-    const card = $(".card"); card.style.height = Math.ceil(card.getBoundingClientRect().height + (innerWidth < 600 ? 24 : 0)) + "px";
-    if (kbd) m.g.focus({ preventScroll: true });
-    let grab = null, done = false;
-    const finish = async () => {
-      if (done) return; done = true; grab = null; navigator.vibrate && navigator.vibrate([0, 18]);
-      m.shape.classList.remove("grab"); m.g.classList.remove("drag"); hit.remove(); card.style.height = "";
-      m.g.onpointerdown = m.g.onpointermove = m.g.onpointerup = m.g.onpointercancel = m.g.onkeydown = null;
-      m.g.removeAttribute("tabindex"); m.g.removeAttribute("role"); window.__drag = null;
-      await sc.tween(mId, { x: t.x, y: t.y }, 160);
-      tok === sc.token ? res() : rej(CANCEL);
-    };
-    m.g.onpointerdown = (e) => { if (tok !== sc.token || done) return; e.preventDefault(); m.g.setPointerCapture(e.pointerId); const q = sc.pt(e); grab = { dx: m.x - q.x, dy: m.y - q.y }; m.shape.classList.remove("grab"); };
-    m.g.onpointermove = (e) => {
-      if (!grab) return;
-      const q = sc.pt(e), vb = sc.vb;
-      m.x = Math.max(vb[0] + r, Math.min(vb[0] + vb[2] - r, q.x + grab.dx)); m.y = Math.max(vb[1] + r, Math.min(vb[1] + vb[3] - r, q.y + grab.dy));
-      hit.setAttribute("cx", m.x); hit.setAttribute("cy", m.y);
-      if (Math.hypot(m.x - t.x, m.y - t.y) < r * 0.28) finish();
-    };
-    m.g.onpointerup = m.g.onpointercancel = () => {
-      if (!grab || done) return; grab = null;
-      if (Math.hypot(m.x - t.x, m.y - t.y) >= 2 * r) { sc.tween(mId, home, 320).then(() => { hit.setAttribute("cx", m.x); hit.setAttribute("cy", m.y); }); m.shape.classList.add("grab"); }
-      else { hit.setAttribute("cx", m.x); hit.setAttribute("cy", m.y); }
-    };
-    m.g.onkeydown = async (e) => { if ((e.key === "Enter" || e.key === " ") && !done) { e.preventDefault(); await sc.tween(mId, { x: t.x, y: t.y }, 1500); finish(); } };
-  });
-}
-async function slideMix(tok, mId, tId, dur = 1700) { sc.o[mId].target = tId; const t = sc.o[tId]; await sc.tween(mId, { x: t.x, y: t.y }, dur, inout); sc.ck(tok); }
-async function becomeOne(tok, mId, tId, rId) {
-  const m = sc.o[mId], t = sc.o[tId];
-  sc.add(rId, { kind: "paint", ing: addI(m.ing, t.ing), x: t.x, y: t.y, big: t.big });
-  sc.remove(mId);
-  await sc.tween(rId, { s: 1.1 }, 200); await sc.tween(rId, { s: 1 }, 220); sc.ck(tok);
-}
-/* sending: out of the sender's column to Alice's or Bob's end of the wire, along it past Eve's tap (where she
-   copies it; the original goes on), and up into the receiver's column. Light only on the wire, only while it moves. */
-async function send(tok, id, from, to, dest, copy, atEve) {
-  const o = sc.o[id];
-  sc.hop(from); sc.tween(id, { s: 0.62 }, 400);
-  await sc.travel(id, [[CX[from], TAPY]], 0.24); sc.ck(tok);
-  const tr = sc.trail(from);
-  await sc.travel(id, [[CX[from], WY], [CX.E, WY]], 0.22, tr); sc.ck(tok);
-  if (copy) {
-    sc.add(copy.id, { kind: o.kind, ing: o.ing, col: o.col, text: o.text, fill: o.fill, stripCol: o.stripCol, x: o.x, y: o.y, s: o.s });
-    sc.hop("E", "lean");
-    const ctr = sc.trail("E");
-    sc.travel(copy.id, [[CX.E, TAPY]], 0.2, ctr).then(() => { sc.fadeTrail(ctr); return sc.travel(copy.id, [[copy.x, copy.y]], 0.2); }).then(() => sc.tween(copy.id, { s: 1 }, 260));
-  }
-  if (atEve) await atEve();
-  await sc.travel(id, [[CX[to], WY], [CX[to], TAPY]], 0.22, tr); sc.ck(tok);
-  sc.fadeTrail(tr); sc.hop(to);
-  await sc.travel(id, [dest], 0.24); sc.ck(tok);
-  await sc.tween(id, { s: 1 }, 260); sc.ck(tok);
-}
-async function fadeOut(tok, ids, dur = 400) { ids = ids.filter((id) => sc.o[id]); await Promise.all(ids.map((id) => sc.tween(id, { op: 0 }, dur))); ids.forEach((id) => sc.remove(id)); sc.ck(tok); }
-async function fadeIn(tok, ids, dur = 400) { await Promise.all(ids.map((id) => sc.tween(id, { op: 1 }, dur))); sc.ck(tok); }
-function big(text, x, y) { const t = E("text", { x, y, "text-anchor": "middle", class: "big", "font-size": 30 }, sc.gTop); t.textContent = text; return t; }
-
-/* ───────── the words: one question, one action, one consequence ───────── */
-const K = { title: $("#title"), body: $("#body"), more: $("#more"), act: $("#act"), ref: $(".ref"), sr: $("#sr") };
-if (/[?&#]labels/.test(location.href)) document.documentElement.classList.add("labels");
-const plain = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.trim(); };
-const announce = (...p) => { if (!FAST) K.sr.textContent = p.map(plain).filter(Boolean).join(" "); };
-let chMax = 0;
-function setChapter(ch) {
-  chMax = Math.max(chMax, ch);
-  document.querySelectorAll(".top button").forEach((b, i) => {
-    b.classList.toggle("now", i === ch); b.classList.toggle("done", i < chMax || i < ch);
-    b.disabled = !(i <= chMax && i !== ch);
-    b.setAttribute("aria-current", i === ch ? "step" : "false");
-  });
-}
-function say({ ref, title, body = "", more = "", tall = false }) {
-  if (FAST) return;
-  $(".card").classList.toggle("tall", tall); K.act.classList.toggle("flow", tall); $(".card").scrollTop = 0;
-  if (ref) K.ref.textContent = ref;
-  K.title.innerHTML = title; K.body.innerHTML = body; K.more.innerHTML = more; K.act.replaceChildren();
-  announce(title, body);
-}
-const live = (h) => { if (!FAST) K.body.innerHTML = h; };
-function button(label) {
-  if (FAST) return Promise.resolve();
-  return new Promise((res) => {
-    const b = document.createElement("button"); b.className = "btn"; b.textContent = label;
-    b.onclick = () => { K.act.replaceChildren(); K.title.focus({ preventScroll: true }); res(); };
-    K.act.replaceChildren(b); if (kbd) b.focus({ preventScroll: true });
-  });
-}
-function choosePair(pairs) {
-  if (FAST) return Promise.resolve(0);
-  return new Promise((res) => {
-    const w = document.createElement("div"); w.className = "pairs"; w.setAttribute("role", "group"); w.setAttribute("aria-label", "Which two colours made it?");
-    pairs.forEach(([a, b, name], i) => {
-      const bt = document.createElement("button"); bt.setAttribute("aria-label", name);
-      bt.innerHTML = `<i style="background:${css(INGC[a])}"></i><i style="background:${css(INGC[b])}"></i>`;
-      bt.onclick = () => { K.act.replaceChildren(); K.title.focus({ preventScroll: true }); res(i); };
-      w.appendChild(bt);
-    });
-    K.act.replaceChildren(w); if (kbd) w.firstChild.focus({ preventScroll: true });
-  });
-}
-function pickColour() {
-  if (FAST) { if (!INGC.A) choose(SW[0]); return Promise.resolve(); }
-  return new Promise((res) => {
-    const pal = document.createElement("div"); pal.className = "pal"; pal.setAttribute("role", "group"); pal.setAttribute("aria-label", "Choose Alice's private colour");
-    SW.forEach((sw) => { const b = document.createElement("button"); b.style.background = sw[1]; b.setAttribute("aria-label", sw[0]); b.onclick = () => { choose(sw); K.act.replaceChildren(); K.title.focus({ preventScroll: true }); res(); }; pal.appendChild(b); });
-    K.act.replaceChildren(pal); if (kbd) pal.firstChild.focus({ preventScroll: true });
-  });
-}
-function choose([name, h]) { INGC.A = rgbOf(h); S.aliceName = name; pickBob(); }
-const sub = (v, s) => `${v}<sub>${s}</sub>`;
-const sup = (v, s) => `${v}<sup>${s}</sup>`;
-const supN = (n) => String(n).replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
-const f = (h) => `<span class="f">${h}</span>`;
-const row = (k, v) => `<div><span class="k">${k}</span><span class="v">${v}</span></div>`;
-
-/* ═════════ THE STORY ═════════
-   human → simple numbers → paint → colour objects → beams → equations → human again */
-async function story(start = 0) {
-  sc.clear(); const tok = sc.token; const ck = () => sc.ck(tok);
-  FAST = start > 0;
-  const at = (ch) => { if (ch === start) FAST = false; setChapter(ch); };
-  const t = S.toy, A = sc.ph.A, B = sc.ph.B;
-  try {
-    /* ── 0 · PROBLEM: why key exchange, and why not just send the key ── */
-    at(0);
-    sc.cast(true); sc.net(false); sc.cam("meA", 0);
-    A.set({ msgs: [{ me: false, text: "Are you at the café?" }, { me: true, text: "Yes, by the window" }], draft: S.msg, key: null, sealedDraft: null }); A.show(true);
-    B.set({ msgs: [{ me: true, text: "Are you at the café?" }, { me: false, text: "Yes, by the window" }], draft: "", key: null, sealedDraft: null });
-    say({ ref: "A1", title: "Alice wants to send Bob a message only he can read.", body: "To lock and unlock it, they both need the same secret." });
-    await button("Continue"); ck();
-    A.show(false); sc.cam("wide"); sc.net(true);
-    say({ ref: "B1", title: "They’ve never met, and Eve can copy anything they send.", body: "If Alice simply sends a secret, Eve has it too." });
-    sc.add("sk", { kind: "chip", text: "secret", x: CX.A, y: ROW.mix });
-    await wait(600); ck();
-    await send(tok, "sk", "A", "B", [CX.B, ROW.mix], { id: "skE", x: CX.E, y: ROW.mix });
-    await wait(500); ck();
-    say({ ref: "B1", title: "So how can two people agree on a secret without ever sending it?", body: "Eve has a copy of everything that crossed." });
-    await button("Try hiding it"); ck();
-
-    /* ── a reversible attempt: Eve simply undoes it ── */
-    await fadeOut(tok, ["sk", "skE"]);
-    for (const k of ["A", "E", "B"]) sc.add("n17" + k, { kind: "chip", text: "17", x: CX[k], y: ROW.pub, op: 0 });
-    sc.add("n42", { kind: "chip", text: "42", x: CX.A, y: ROW.priv, op: 0 });
-    await fadeIn(tok, ["n17A", "n17E", "n17B", "n42"]);
-    say({ ref: "C1", title: "Alice hides her secret number by adding a public one.", body: `Everyone knows 17. Only Alice knows 42. She sends ${f("17 + 42 = 59")}.` });
-    sc.add("n59", { kind: "chip", text: "59", x: OUT.A, y: ROW.mix, op: 0 }); await fadeIn(tok, ["n59"]);
-    await button("Send 59"); ck();
-    await send(tok, "n59", "A", "B", [CX.B, ROW.mix], { id: "n59E", x: CX.E, y: ROW.mix });
-    await wait(300); ck();
-    sc.hop("E");
-    sc.add("eSub", { kind: "chip", text: "59 − 17 = 42", x: CX.E, y: ROW.res, op: 0 }); await fadeIn(tok, ["eSub"]); await wait(700); ck();
-    sc.add("e42", { kind: "chip", text: "42", x: CX.E, y: ROW.res, ring: "#ff6961" });
-    await sc.tween("e42", { y: ROW.priv }, 900); ck();
-    say({ ref: "C2", title: "Eve just subtracts.", body: "She now holds Alice’s secret number. Addition is easy to undo, so it hides nothing." });
-    await button("Continue"); ck();
-
-    /* ── 1 · IDEA: what they need is a step that's easy forward and hard backward; paint pictures it ── */
-    at(1);
-    sc.wipe(); sc.cast(false); sc.net(false); sc.gLab.setAttribute("opacity", 1); sc.cam("lab");
-    sc.add("ly", { kind: "paint", ing: { y: 1 }, x: 130, y: 200, big: 2.4 });
-    sc.add("lb", { kind: "paint", ing: { b: 1 }, x: 236, y: 200, big: 2.4 });
-    say({ ref: "D1", title: "They need a step that’s easy to do and hard to undo.", body: "Paint is a good picture of one. Drag the yellow onto the blue." });
-    const live0 = (fr) => { if (tok !== sc.token) return; const p = Math.round(fr * 100); live(p <= 0 ? "Paint is a good picture of one. Drag the yellow onto the blue." : p < 96 ? `They mix where they touch. <span class="pct">${p}%</span>` : "Mixed."); };
-    lift("ly", "lyd"); sc.o.ly.op = 0;
-    await dragMix(tok, "lyd", "lb", "Drag the yellow onto the blue", live0); ck();
-    sc.remove("ly");
-    await becomeOne(tok, "lyd", "lb", "lmix");
-    sc.remove("lb");
-    await sc.tween("lmix", { x: 180, y: 196 }, 700); ck();
-    const PAIRS = [["p0a", "p0b", "coral and green"], ["y", "b", "yellow and blue"], ["p1a", "p1b", "lime and violet"]];
-    PAIRS.forEach(([a, b], i) => { const x = 90 + i * 90; sc.add("pa" + i, { kind: "paint", ing: { [a]: 1 }, x: x - 17, y: 290, op: 0 }); sc.add("pb" + i, { kind: "paint", ing: { [b]: 1 }, x: x + 17, y: 290, op: 0 }); });
-    await fadeIn(tok, [0, 1, 2].flatMap((i) => ["pa" + i, "pb" + i]));
-    say({ ref: "E2", title: "Now go backwards. Which two colours made this?", body: "Choose a pair." });
-    await choosePair(PAIRS); ck();
-    await Promise.all([0, 1, 2].map(async (i) => { await slideMix(tok, "pa" + i, "pb" + i, 1300); await becomeOne(tok, "pa" + i, "pb" + i, "pm" + i); sc.remove("pb" + i); }));
-    say({ ref: "E3", title: "All three make it.", body: "Mixing is easy. Working back from the mixture to what went in is not. Hold on to that." });
-    await button("Start the exchange"); ck();
-
-    /* ── 2 · EXCHANGE: the whole idea, in paint ── */
-    at(2);
-    sc.wipe(); sc.gLab.setAttribute("opacity", 0); sc.cast(true); sc.net(false); sc.cam("wide");
-    for (const k of ["A", "E", "B"]) sc.add("pub" + k, { kind: "paint", ing: { P: 1 }, x: CX[k], y: ROW.pub, s: 0.2 });
-    await Promise.all(["A", "E", "B"].map((k, i) => wait(i * 120).then(() => sc.tween("pub" + k, { s: 1 }, 420)))); ck();
-    say({ ref: "F1", title: "Everyone starts with the same public colour.", body: "Alice, Bob and Eve all have it." });
-    await button("Continue"); ck();
-    say({ ref: "F2", title: "Each picks a private colour that never leaves them.", body: "Choose Alice’s. Bob chooses his own." });
-    await pickColour(); ck();
-    sc.add("Apriv", { kind: "paint", ing: { A: 1 }, x: CX.A, y: ROW.priv, s: 0.2 }); sc.hop("A");
-    await sc.tween("Apriv", { s: 1 }, 360); ck();
-    await wait(400); ck();
-    sc.add("Bpriv", { kind: "paint", ing: { B: 1 }, x: CX.B, y: ROW.priv, s: 0.2 }); sc.hop("B");
-    await sc.tween("Bpriv", { s: 1 }, 360); ck();
-    await wait(700); ck();
-    sc.cam("A");
-    say({ ref: "F3", title: "Mix the public colour into Alice’s.", body: "Drag the yellow onto her colour." });
-    const live1 = (fr) => { if (tok !== sc.token) return; const p = Math.round(fr * 100); live(p <= 0 ? "Drag the yellow onto her colour." : p < 96 ? `They blend where they touch. <span class="pct">${p}%</span>` : "Mixed."); };
-    lift("pubA", "Adrag");
-    await dragMix(tok, "Adrag", "Apriv", "Drag the public yellow onto Alice's private colour", live1); ck();
-    await becomeOne(tok, "Adrag", "Apriv", "Amix");
-    await sc.tween("Amix", { x: OUT.A, y: ROW.mix }, 800); ck();
-    sc.cam("B"); sc.hop("B");
-    say({ ref: "F4", title: "Bob does the same with his.", body: "" });
-    lift("pubB", "Bdrag");
-    await slideMix(tok, "Bdrag", "Bpriv");
-    await becomeOne(tok, "Bdrag", "Bpriv", "Bmix");
-    await sc.tween("Bmix", { x: OUT.B, y: ROW.mix }, 800); ck();
-    sc.cam("wide"); sc.net(true);
-    say({ ref: "F5", title: "Only the mixtures are sent.", body: "The private colours stay where they are." });
-    await button("Send the mixtures"); ck();
-    say({ ref: "F5", title: "Only the mixtures are sent.", body: "Eve copies each one as it passes. The original carries on." });
-    await send(tok, "Amix", "A", "B", [IN.B, ROW.mix], { id: "EcA", x: CX.E - 22, y: ROW.mix });
-    await send(tok, "Bmix", "B", "A", [IN.A, ROW.mix], { id: "EcB", x: CX.E + 22, y: ROW.mix });
-    await wait(700); ck();
-    sc.net(false); sc.cam("A");
-    say({ ref: "F6", title: "Now Alice adds her private colour to Bob’s mixture.", body: "Drag her colour onto it." });
-    const live2 = (fr) => { if (tok !== sc.token) return; const p = Math.round(fr * 100); live(p <= 0 ? "Drag her colour onto it." : p < 96 ? `Yellow, Bob’s colour and hers. <span class="pct">${p}%</span>` : "Mixed."); };
-    lift("Apriv", "Adrag2");
-    await dragMix(tok, "Adrag2", "Bmix", "Drag Alice's private colour onto Bob's mixture", live2); ck();
-    await becomeOne(tok, "Adrag2", "Bmix", "Ares");
-    await sc.tween("Ares", { x: CX.A, y: ROW.res }, 800); ck();
-    sc.cam("B"); sc.hop("B");
-    say({ ref: "F7", title: "Bob adds his private colour to Alice’s mixture.", body: "" });
-    lift("Bpriv", "Bdrag2");
-    await slideMix(tok, "Bdrag2", "Amix");
-    await becomeOne(tok, "Bdrag2", "Amix", "Bres");
-    await sc.tween("Bres", { x: CX.B, y: ROW.res }, 800); ck();
-    sc.cam("wide");
-    await wait(500); ck();
-    const eq = big("=", CX.E, ROW.res + 10); eq.style.opacity = 0; eq.style.transition = "opacity .8s"; requestAnimationFrame(() => (eq.style.opacity = 1));
-    for (const id of ["Ares", "Bres"]) sc.o[id].g.classList.add("pulse");
-    say({ ref: "G1", title: "Same secret. Never sent.", body: "Both are yellow, Alice’s colour and Bob’s. Each added their own last, so the colour never crossed the wire." });
-    await wait(2600); ck();
-    await button("Continue"); ck();
-    eq.remove();
-    sc.add("slotA", { kind: "slot", x: CX.E - 18, y: ROW.priv, text: "?", op: 0 }); sc.add("slotB", { kind: "slot", x: CX.E + 18, y: ROW.priv, text: "?", op: 0 });
-    await fadeIn(tok, ["slotA", "slotB"]);
-    say({ ref: "H1", title: "Eve saw everything they sent. What is she missing?", body: "Compare the three columns." });
-    await button("Show me"); ck();
-    for (const id of ["Apriv", "Bpriv", "slotA", "slotB"]) { sc.o[id].g.classList.remove("pulse"); sc.o[id].g.getBoundingClientRect(); sc.o[id].g.classList.add("pulse"); }
-    sc.cam("wide");
-    lift("EcA", "Ed1"); lift("EcB", "Ed2");
-    await sc.tween("Ed1", { x: CX.E, y: ROW.res }, 800); ck();
-    await slideMix(tok, "Ed2", "Ed1", 900);
-    await becomeOne(tok, "Ed2", "Ed1", "Etry"); sc.remove("Ed1");
-    sc.hop("E", "no");
-    say({ ref: "H2", title: "A private colour. She has neither.", body: "Her best try, both mixtures together, has yellow twice and no private colour of her own. It isn’t theirs." });
-    await button("Continue"); ck();
-
-    /* ── 3 · MATHS: the same story with numbers ── */
-    at(3);
-    sc.cast(true); sc.cam("wide");
-    const keep = ["pubA", "pubE", "pubB", "Apriv", "Bpriv", "Bmix", "Amix", "EcA", "EcB", "Ares", "Bres"];
-    await fadeOut(tok, Object.keys(sc.o).filter((id) => !keep.includes(id)));
-    say({ ref: "I1", title: "Paint makes the idea visible. Diffie‑Hellman does it with numbers.", body: "Its one-way step is raising a number to a power and keeping only the remainder. That’s easy forward and, with the right numbers, very hard backward." });
-    await button("Show the numbers"); ck();
-    /* each colour is replaced, where it stands, by the number it stood for; a strip of the colour stays on it */
-    const NUM = {
-      pubA: `g=${t.g} p=${t.p}`, pubE: `g=${t.g} p=${t.p}`, pubB: `g=${t.g} p=${t.p}`,
-      Apriv: `a = ${t.a}`, Bpriv: `b = ${t.b}`, Bmix: `B = ${t.B}`, Amix: `A = ${t.A}`, EcA: `A = ${t.A}`, EcB: `B = ${t.B}`, Ares: `s = ${t.sA}`, Bres: `s = ${t.sB}`,
-    };
-    const POS = { EcA: [CX.E, ROW.mix - 14], EcB: [CX.E, ROW.mix + 14], Bmix: [CX.A, ROW.mix], Amix: [CX.B, ROW.mix] };
-    const toNum = async (ids) => {
-      await Promise.all(ids.map((id) => sc.tween(id, { op: 0 }, 350))); ck();
-      for (const id of ids) { const o = sc.o[id]; const c = sc.colourOf(o), [x, y] = POS[id] || [o.x, o.y]; sc.add(id, { kind: "chip", text: NUM[id], stripCol: c, x, y, op: 0 }); }
-      await fadeIn(tok, ids, 450);
-    };
-    await toNum(["pubA", "pubE", "pubB"]);
-    say({ ref: "I2", title: "The public colour becomes two public numbers.", body: `A prime ${f("p = " + t.p)} and a base ${f("g = " + t.g)}. Everyone, Eve included, knows them.` });
-    await button("Continue"); ck();
-    await toNum(["Apriv", "Bpriv"]);
-    say({ ref: "I3", title: "Each private colour becomes a private number.", body: `Alice’s is ${f("a = " + t.a)}. Bob’s is ${f("b = " + t.b)}. They never leave them.` });
-    await button("Continue"); ck();
-    await toNum(["Bmix", "Amix", "EcA", "EcB"]);
-    say({ ref: "I4", title: "Each mixture becomes a public number.", body: `${f(`A = ${sup("g", "a")} mod p = ${sup(t.g, t.a)} mod ${t.p} = ${t.A}`)}<br>${f(`B = ${sup("g", "b")} mod p = ${sup(t.g, t.b)} mod ${t.p} = ${t.B}`)}<br>A and B are what crossed. Eve copied both.` });
-    await button("Continue"); ck();
-    await toNum(["Ares", "Bres"]);
-    say({ ref: "I5", title: "Both reach the same number.", body: `Alice: ${f(`${sup("B", "a")} mod p = ${sup(t.B, t.a)} mod ${t.p} = ${t.sA}`)}<br>Bob: ${f(`${sup("A", "b")} mod p = ${sup(t.A, t.b)} mod ${t.p} = ${t.sB}`)}<br>Both are ${f(`${sup("g", "ab")} mod p`)}, the shared secret, and it never crossed.` });
-    await button("Why can’t Eve do it?"); ck();
-    sc.cam("wide");
-    say({ ref: "J1", title: "Eve knows p, g, A and B. She needs a or b.", body: `Getting ${f("a")} back from ${f(`A = ${sup("g", "a")} mod p`)} means working the one-way step backward. That’s called the <b>discrete logarithm problem</b>. With p = ${t.p}, she can just try every a.` });
-    await button("Let Eve try"); ck();
-    let found = 0;
-    sc.add("eTry", { kind: "chip", text: "", x: CX.E, y: ROW.res, op: 1 }); sc.hop("E", "lean");
-    for (let a = 1; a < t.p; a++) {
-      const v = powmod(t.g, a, t.p);
-      sc.set("eTry", { text: `${t.g}${supN(a)} mod ${t.p} = ${v}`, ring: v === t.A ? "#ff6961" : null });
-      await wait(v === t.A ? 0 : 140); ck();
-      if (v === t.A) { found = a; break; }
-    }
-    sc.add("eA", { kind: "chip", text: `a = ${found}`, x: CX.E, y: ROW.res, ring: "#ff6961" });
-    await sc.tween("eA", { y: ROW.priv }, 900); ck();
-    say({
-      ref: "J2", title: "With tiny numbers, Eve wins in moments.",
-      body: `She found ${f("a = " + found)} by trying them all. The real thing uses a p over 600 digits long, where trying every a would take longer than the age of the universe. The toy numbers here are for seeing, never for security.`,
-      more: `<details><summary>What makes the maths secure?</summary><p>Not just the ${f("mod")} and the power. The numbers have to be chosen well: a very large prime p (2048 bits or more), and a base g that generates a large group whose size has a big prime factor, so no shortcut works.</p><p>Real systems don’t let anyone pick them. They use published, vetted groups (for example the ffdhe groups in RFC 7919), and today most use elliptic curves instead, such as X25519 or P‑256. This page’s own browser just ran P‑256 for the next step.</p></details>`,
-    });
-    await button("Use the secret"); ck();
-
-    /* ── 4 · MESSAGE: why it matters ── */
-    at(4);
-    sc.wipe(); sc.gLab.setAttribute("opacity", 0); sc.cast(true); sc.net(false); sc.cam("wide");
-    A.set({ draft: S.msg, key: null, sealedDraft: null }); A.show(true); B.show(true);
-    say({ ref: "L1", title: "The shared secret becomes a key.", body: "Real phones run the same exchange with huge numbers (here, elliptic curve P‑256), then turn the secret into a key, K. A cipher, AES‑GCM, uses K to lock the message. The key exchange itself locks nothing." });
-    await wait(500); ck();
-    A.set({ key: S.KA }); B.set({ key: S.KB }); sc.hop("A"); sc.hop("B");
-    await wait(600); ck();
-    sc.cam("phA");
-    A.set({ sealedDraft: S.C });
-    await button("Send"); ck();
-    const p0 = A.compAt;
-    A.set({ draft: "", sealedDraft: null, msgs: [...A.st.msgs, { me: true, text: S.msg, status: "Sending…" }] });
-    sc.add("pkt", { kind: "chip", text: hexs(S.C, 3), fill: byteCol(S.C[0]), x: p0.x, y: p0.y });
-    sc.cam("wide"); sc.net(true);
-    await send(tok, "pkt", "A", "B", [CX.B, 280], { id: "pktE", x: CX.E, y: ROW.mix }, async () => {
-      sc.add("eK", { kind: "slot", text: "K", x: CX.E, y: ROW.priv, op: 0 }); fadeIn(tok, ["eK"]);
-    });
-    sc.remove("pkt");
-    B.set({ msgs: [...B.st.msgs, { me: false, sealed: S.C }] });
-    sc.cam("phB");
-    await wait(900); ck();
-    const bob = await openWith(S.KB, S.C); ck();
-    const eve = await openWith(crypto.getRandomValues(new Uint8Array(32)), S.C); ck();
-    B.st.msgs[B.st.msgs.length - 1] = bob !== null ? { me: false, text: bob } : { me: false, text: "(could not be opened)" }; B.render();
-    if (bob !== null) { A.st.msgs.at(-1).status = "Delivered"; A.render(); }
-    sc.hop("B");
-    S.eveOpened = eve;
-    say({ ref: "L2", title: "Bob reads it. Eve can’t.", body: "She has every byte that crossed, but no K, and nothing that crossed lets her make it." });
-    await button("Recap"); ck();
-    sc.cam("wide");
-    recap();
-  } catch (e) { if (e !== CANCEL) console.error(e); }
-}
-function recap() {
-  say({
-    ref: "R", title: "What happened", tall: true,
-    body: `<ol class="recap">
-      <li>Alice and Bob needed a secret they could agree on in front of Eve.</li>
-      <li>Simple arithmetic failed: Eve could undo it. They needed a step that’s easy forward and hard backward.</li>
-      <li>Each kept a private value, sent only a transformed public value, then applied their own private value to the other’s. Both got the same secret; it never crossed.</li>
-      <li>Eve saw every public value but had neither private one. Real systems make undoing the step infeasible with large, standard groups.</li></ol>`,
-    more: `<details><summary>Real values from this visit</summary><div class="vals">${row("toy A, B", S.toy.A + ", " + S.toy.B)}${row("toy secret", S.toy.sA)}${row("P‑256 secret", hexs(S.ZA, 6) + " …")}${row("key K", hexs(S.KA, 6) + " …")}${row("packet", (S.C.length + 12) + " bytes")}</div></details>`,
-  });
-  const again = document.createElement("button"); again.className = "btn"; again.textContent = "Start over"; again.onclick = () => restart();
-  K.act.replaceChildren(again);
-  K.title.focus({ preventScroll: true });
-}
-function restart() { INGC.A = null; INGC.B = null; chMax = 0; newToy(); seal().then(() => story(0)); }
-
-document.querySelectorAll(".top button").forEach((b) => (b.onclick = () => { if (!b.disabled) story(+b.dataset.ch); }));
-addEventListener("scroll", () => { if (scrollY) scrollTo(0, 0); });
-(async () => {
-  newToy(); await newKeys(); await seal();
-  setChapter(0); story(0);
-  window.__story = { S, INGC, sc, story, get FAST() { return FAST; } };
+const L = { room: E("g", {}, svg) };
+(function room() {
+  const g = L.room;
+  /* walls */
+  poly(g, [[-6, -6, 0], [-6, 16, 0], [-6, 16, 4.6], [-6, -6, 4.6]], "#2b211b");
+  poly(g, [[-6, -6, 0], [16, -6, 0], [16, -6, 4.6], [-6, -6, 4.6]], "#221a15");
+  poly(g, [[-6, -6, 0], [-6, 16, 0], [-6, 16, 1.25], [-6, -6, 1.25]], "#33271f");
+  poly(g, [[-6, -6, 0], [16, -6, 0], [16, -6, 1.25], [-6, -6, 1.25]], "#2a2019");
+  for (let x = -5.5; x < 16; x += 0.5) { const a = iso(x, -6, 0), b = iso(x, -6, 1.25); E("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#1d1611", "stroke-width": 1 }, g); }
+  /* a window on the left wall, a menu board on the right */
+  poly(g, [[-6, -2.4, 1.7], [-6, 1.6, 1.7], [-6, 1.6, 3.8], [-6, -2.4, 3.8]], "#151a24", { stroke: "#3c2f25", "stroke-width": 4 });
+  for (let i = 0; i < 7; i++) { const y = -2 + i * 0.55, z = 2 + ((i * 37) % 13) / 10; poly(g, [[-6, y, z], [-6, y + 0.16, z], [-6, y + 0.16, z + 0.18], [-6, y, z + 0.18]], "#c9a24a", { opacity: 0.55 }); }
+  poly(g, [[1.4, -6, 1.8], [5.4, -6, 1.8], [5.4, -6, 3.6], [1.4, -6, 3.6]], "#1b2621", { stroke: "#3c2f25", "stroke-width": 4 });
+  for (let i = 0; i < 4; i++) { const a = iso(2 + i * 0.2, -6, 3.2 - i * 0.35), b = iso(4.4 - i * 0.3, -6, 3.2 - i * 0.35); E("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#cfd8d0", "stroke-opacity": 0.35, "stroke-width": 2, "stroke-linecap": "round" }, g); }
+  /* floor: warm checks */
+  for (let i = -6; i < 16; i++) for (let j = -6; j < 16; j++) poly(g, [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]], (i + j) & 1 ? "#3a2e26" : "#2e241e");
+  /* one warm pool of light over the three, and Eve's red glow */
+  const [cx, cy] = iso(0, 0);
+  E("ellipse", { cx, cy: cy - 10, rx: 420, ry: 260, fill: radial("#ffcf8a", 0.13) }, g);
+  const [ex, ey] = iso(...PL.E.laptop);
+  E("ellipse", { cx: ex, cy: ey + 14, rx: 150, ry: 80, fill: radial("#ff3b30", 0.22) }, g);
+  /* the back bar, with the café's Wi‑Fi router */
+  box(g, -5.2, -3.0, -5.2, -3.0, 0, 1.15, "#5a4434", "#3b2c22", "#47362a");
+  for (let i = 0; i < 3; i++) { const [x, y] = iso(-4.9 + i * 0.45, -4.6, 1.15); E("ellipse", { cx: x, cy: y - 7, rx: 7, ry: 9, fill: "#d9d4cc" }, g); E("ellipse", { cx: x, cy: y - 14, rx: 7, ry: 3.5, fill: "#f1ede6" }, g); }
+  box(g, -3.95, -3.3, -3.95, -3.3, 1.15, 1.42, "#9aa0a6", "#6c7176", "#80858a");
+  const [rx, ry] = iso(...ROUTER);
+  E("line", { x1: rx - 6, y1: ry - 2, x2: rx - 10, y2: ry - 26, stroke: "#9aa0a6", "stroke-width": 2.4, "stroke-linecap": "round" }, g);
+  E("line", { x1: rx + 6, y1: ry - 2, x2: rx + 10, y2: ry - 26, stroke: "#9aa0a6", "stroke-width": 2.4, "stroke-linecap": "round" }, g);
+  E("circle", { cx: rx + 4, cy: ry + 9, r: 1.8, fill: "#6ee08a" }, g);
+  L.wifi = E("g", { opacity: 0.5 }, g);
+  for (let i = 1; i <= 3; i++) E("path", { d: `M${rx - 7 * i},${ry - 28 - 4 * i} Q${rx},${ry - 36 - 8 * i} ${rx + 7 * i},${ry - 28 - 4 * i}`, fill: "none", stroke: "#cfd3d8", "stroke-width": 1.6, "stroke-linecap": "round" }, L.wifi);
+  /* empty tables at the edges, for the room */
+  for (const [x, y] of [[5.4, -1.2], [-1.2, 5.6], [6.2, 5.2], [8.6, 1.6], [1.4, 8.8]]) table(g, x, y);
 })();
+
+/* a person on a stool, turned toward their table (face +1 → right, −1 → left, 0 → seen from behind) */
+function person(g, k) {
+  const P = PL[k], [sx, sy] = iso(...P.seat), d = P.face;
+  const o = E("g", {}, g);
+  E("ellipse", { cx: sx + 6, cy: sy + 2, rx: 26, ry: 12, fill: "#000", opacity: 0.45, filter: "url(#soft)" }, o);
+  E("rect", { x: sx - 2, y: sy - 28, width: 4, height: 28, fill: "#1a1411" }, o);
+  E("ellipse", { cx: sx, cy: sy - 28, rx: 15, ry: 7.5, fill: "#5a4232" }, o);
+  const body = E("g", {}, o);
+  const sk = grad(P.skin), tp = grad(P.top), hr = grad(P.hair);
+  if (d) {
+    E("path", { d: `M${sx - 4 * d},${sy - 36} L${sx + 20 * d},${sy - 34}`, stroke: P.legs, "stroke-width": 11, "stroke-linecap": "round" }, body);
+    E("path", { d: `M${sx + 20 * d},${sy - 34} L${sx + 22 * d},${sy - 4}`, stroke: shade(P.legs, -0.15), "stroke-width": 9, "stroke-linecap": "round" }, body);
+    E("ellipse", { cx: sx + 25 * d, cy: sy - 2, rx: 7, ry: 3.5, fill: "#151112" }, body);
+    E("rect", { x: sx - 12, y: sy - 78, width: 24, height: 46, rx: 11, fill: tp }, body);
+    E("path", { d: `M${sx + 3 * d},${sy - 68} Q${sx + 12 * d},${sy - 50} ${sx + 30 * d},${sy - 50}`, fill: "none", stroke: shade(P.top, -0.18), "stroke-width": 8.5, "stroke-linecap": "round" }, body);
+    E("circle", { cx: sx + 32 * d, cy: sy - 50, r: 4, fill: P.skin }, body);
+    E("rect", { x: sx - 3.5, y: sy - 84, width: 7, height: 8, fill: shade(P.skin, -0.2) }, body);
+    const hx = sx + 2 * d, hy = sy - 96;
+    if (P.bun) E("circle", { cx: hx - 7 * d, cy: hy - 13, r: 6.5, fill: hr }, body);
+    E("circle", { cx: hx, cy: hy, r: 13, fill: sk }, body);
+    E("path", { d: `M${hx - 13.5},${hy + 2} Q${hx - 14},${hy - 15} ${hx},${hy - 14} Q${hx + 14},${hy - 15} ${hx + 13.5},${hy - 1} Q${hx + 6 * d},${hy - 9} ${hx - 2 * d},${hy - 8} Q${hx - 9 * d},${hy - 3} ${hx - 10 * d},${hy + 6} Z`, fill: hr }, body);
+    E("ellipse", { cx: hx + 8 * d, cy: hy + 1, rx: 1.5, ry: 2, fill: "#1a1210" }, body);
+    E("path", { d: `M${hx + 9 * d},${hy + 7} q${2 * d},1 ${3.5 * d},0`, stroke: "#5a2e22", "stroke-width": 1.2, fill: "none", "stroke-linecap": "round" }, body);
+    P.head = [hx, hy - 14];
+  } else {
+    /* Eve, from behind: hood up, both hands on her laptop */
+    E("path", { d: `M${sx - 9},${sy - 34} L${sx - 14},${sy - 4} M${sx + 9},${sy - 34} L${sx + 13},${sy - 4}`, stroke: P.legs, "stroke-width": 9, "stroke-linecap": "round" }, body);
+    E("path", { d: `M${sx - 12},${sy - 72} Q${sx - 24},${sy - 64} ${sx - 26},${sy - 52}`, fill: "none", stroke: shade(P.top, -0.2), "stroke-width": 8.5, "stroke-linecap": "round" }, body);
+    E("rect", { x: sx - 15, y: sy - 80, width: 30, height: 48, rx: 13, fill: tp }, body);
+    E("path", { d: `M${sx + 12},${sy - 72} Q${sx + 4},${sy - 60} ${sx - 6},${sy - 60}`, fill: "none", stroke: shade(P.top, -0.1), "stroke-width": 8.5, "stroke-linecap": "round" }, body);
+    const hx = sx - 2, hy = sy - 96;
+    E("circle", { cx: hx, cy: hy, r: 15.5, fill: grad("#6a58b8") }, body);
+    E("path", { d: `M${hx - 15},${hy + 4} Q${hx},${hy + 14} ${hx + 15},${hy + 4}`, fill: "none", stroke: "#4a3b8a", "stroke-width": 2 }, body);
+    P.head = [hx, hy - 16];
+  }
+  P.g = o; P.body = body;
+}
+function phoneOnTable(g, k) {
+  const P = PL[k], [x, y] = P.phone, z = TABLE_Z;
+  poly(g, [[x - 0.17, y - 0.32, z + 0.01], [x + 0.17, y - 0.32, z + 0.01], [x + 0.17, y + 0.32, z + 0.01], [x - 0.17, y + 0.32, z + 0.01]], "#111");
+  P.screen = poly(g, [[x - 0.13, y - 0.27, z + 0.02], [x + 0.13, y - 0.27, z + 0.02], [x + 0.13, y + 0.27, z + 0.02], [x - 0.13, y + 0.27, z + 0.02]], "#3a5f8f");
+  P.port = iso(x, y, z + 0.05);
+}
+function laptop(g) {
+  const [x, y] = PL.E.laptop, z = TABLE_Z;
+  poly(g, [[x - 0.35, y - 0.3, z + 0.02], [x + 0.25, y - 0.3, z + 0.02], [x + 0.25, y + 0.3, z + 0.02], [x - 0.35, y + 0.3, z + 0.02]], "#2a2a2e");
+  poly(g, [[x - 0.35, y - 0.3, z + 0.02], [x - 0.35, y + 0.3, z + 0.02], [x - 0.42, y + 0.3, z + 0.62], [x - 0.42, y - 0.3, z + 0.62]], "#a33a33");
+  poly(g, [[x - 0.4, y - 0.1, z + 0.3], [x - 0.4, y + 0.08, z + 0.3], [x - 0.41, y + 0.08, z + 0.44], [x - 0.41, y - 0.1, z + 0.44]], "#ff6b5e", { opacity: 0.8 });
+  PL.E.port = iso(x - 0.38, y, z + 0.55);
+}
+/* painter's order: the network lines, then each table with its person, back to front */
+L.net = E("g", {}, svg);
+L.spot = E("g", {}, svg);
+L.people = E("g", {}, svg);
+for (const k of ["A", "B"]) { const t = E("g", {}, L.people); table(t, ...PL[k].table); phoneOnTable(t, k); person(L.people, k); }
+{ const t = E("g", {}, L.people); table(t, ...PL.E.table); laptop(t); person(L.people, "E"); }
+L.fx = E("g", {}, svg);
+
+/* the connections: every phone talks only to the router; Eve's laptop listens to the router */
+const RP = (() => { const [x, y] = iso(...ROUTER); return [x, y - 4]; })();
+const NET = {};
+function link(id, a, b, stroke) { NET[id] = E("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke, "stroke-width": 1.4, "stroke-dasharray": "2 6", "stroke-linecap": "round", opacity: 0.55 }, L.net); }
+link("A", PL.A.port, RP, "#d8cfc2"); link("B", RP, PL.B.port, "#d8cfc2"); link("E", RP, PL.E.port, "#ff6b5e");
+
+/* ───────── the camera: one isometric view. It only fits the three people (and their bubbles) into whatever
+   room the screen leaves, so the café is the same world on every screen. ───────── */
+const stage = $("#stage");
+let VB = { x: 0, y: 0, s: 1 };
+const isWide = () => innerWidth / innerHeight >= 1 && innerWidth >= 700;
+const isLand = () => innerWidth / innerHeight >= 1 && innerHeight <= 500 && innerWidth >= 560;
+function fit() {
+  const r = stage.getBoundingClientRect(), land = isLand(), wide = isWide() && !land;
+  const box = wide ? { x0: -235, x1: 235, y0: -270, y1: 150 } : { x0: -215, x1: 215, y0: -255, y1: 145 };
+  const top = land ? 36 : wide ? 76 : 34, bottom = land ? 6 : wide ? Math.min(220, r.height * 0.27) : 4;
+  const sw = r.width, sh = r.height - top - bottom;
+  const s = Math.min(sw / (box.x1 - box.x0), sh / (box.y1 - box.y0), 2.3);
+  const cx = (box.x0 + box.x1) / 2, cy = (box.y0 + box.y1) / 2;
+  VB = { x: cx - sw / 2 / s, y: cy - (top + sh / 2) / s, s };
+  svg.setAttribute("viewBox", `${VB.x} ${VB.y} ${r.width / s} ${r.height / s}`);
+  placeBubbles();
+}
+const toStage = ([x, y]) => [(x - VB.x) * VB.s, (y - VB.y) * VB.s];
+const toClient = (p) => { const r = stage.getBoundingClientRect(), [x, y] = toStage(p); return [r.left + x, r.top + y]; };
+
+/* ───────── bubbles: what each person holds, as paint ───────── */
+const BUB = {}, NAME = { A: "Alice", B: "Bob", E: "Eve" };
+for (const k of ["A", "B", "E"]) {
+  const b = document.createElement("button"); b.className = "bub empty"; b.tabIndex = -1; b.type = "button";
+  $("#bubs").appendChild(b); BUB[k] = { el: b, items: [] };
+}
+const dot = (k, fresh) => ({ t: "d", k, fresh });
+const op = (s) => ({ t: "o", s });
+const WORD = { P: "yellow", X: "a secret colour", A: "Alice's colour", B: "Bob's colour", MA: "Alice's mixture", MB: "Bob's mixture", S: "the shared colour", E: "the wrong colour" };
+function bubble(k, items) {
+  const B = BUB[k], el = B.el; B.items = items;
+  el.classList.toggle("empty", !items.length);
+  if (!items.length) { el.innerHTML = ""; return; }
+  el.innerHTML = items.map((it) => {
+    if (it.t === "d") return `<i class="d${it.fresh ? " new" : ""}" style="--c:${it.c || C(it.k)}"></i>`;
+    if (it.t === "o") return `<span class="o" aria-hidden="true">${it.s}</span>`;
+    if (it.t === "q") return `<span class="q" aria-hidden="true">?</span>`;
+    if (it.t === "ne") return `<span class="ne" aria-hidden="true">≠</span>`;
+    if (it.t === "msg") return `<span class="msg" aria-hidden="true"><i></i><i></i><i></i></span>`;
+    if (it.t === "blk") return `<span class="blk" aria-hidden="true">${[...S.C.slice(0, 6)].map((b) => `<i style="--c:${byteCol(b)}"></i>`).join("")}</span>`;
+    if (it.t === "tap") return `<span class="tap">Tap</span>`;
+    return "";
+  }).join("");
+  const words = items.filter((i) => i.t === "d" && WORD[i.k]).map((i) => WORD[i.k]);
+  el.setAttribute("aria-label", items.some((i) => i.t === "tap") ? `Open ${NAME[k]}'s phone` : `${NAME[k]} has ${words.join(", ") || "something to say"}`);
+  placeBubbles();
+}
+function placeBubbles() {
+  const r = stage.getBoundingClientRect();
+  for (const k in BUB) {
+    const el = BUB[k].el, P = PL[k]; if (!P.head) continue;
+    const [hx, hy] = toStage(P.head);
+    const w = el.offsetWidth, h = el.offsetHeight;
+    let x = hx - w / 2 + (k === "A" ? -w * 0.15 : k === "B" ? w * 0.15 : 0);
+    x = Math.max(8, Math.min(r.width - w - 8, x));
+    el.style.left = x + "px"; el.style.top = Math.max(4, hy - h - 14) + "px";
+    el.style.setProperty("--tx", Math.max(18, Math.min(w - 18, hx - x)) + "px");
+  }
+}
+
+/* someone acting stands in a soft warm light; the others ease back a little */
+function actor(k) {
+  L.spot.innerHTML = "";
+  for (const j of ["A", "B", "E"]) { PL[j].g.style.transition = "opacity .5s"; PL[j].g.style.opacity = !k || j === k ? 1 : 0.6; }
+  if (!k) return;
+  const [x, y] = iso(...PL[k].table);
+  E("ellipse", { cx: x + (k === "E" ? 10 : 0), cy: y + 10, rx: 120, ry: 62, fill: radial(k === "E" ? "#ff6b5e" : "#ffd9a0", 0.2) }, L.spot);
+}
+
+/* ───────── what travels: a paint drop from a phone to the router and on to the other phone; at the router a copy
+   peels off down Eve's line. A thin beam follows each drop and fades once it lands. ───────── */
+function drop(c) {
+  const g = E("g", {}, L.fx), r = 9 / Math.min(VB.s, 1.5);
+  E("circle", { r: r * 1.8, fill: c, opacity: 0.35, filter: "url(#glow)" }, g);
+  E("circle", { r, fill: c, stroke: "rgba(0,0,0,.55)", "stroke-width": 1 }, g);
+  E("circle", { r: r * 0.32, cx: -r * 0.3, cy: -r * 0.35, fill: "#fff", opacity: 0.5 }, g);
+  return g;
+}
+function fly(g, a, b, ms, c) {
+  const beam = E("line", { x1: a[0], y1: a[1], x2: a[0], y2: a[1], stroke: c, "stroke-width": 2.2 / Math.min(VB.s, 1.5), "stroke-linecap": "round", opacity: 0.85 }, L.fx);
+  L.fx.appendChild(g);
+  return new Promise((res) => {
+    const t0 = performance.now(), D = RM ? 1 : ms;
+    const step = (t) => {
+      const q = Math.min(1, (t - t0) / D), e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
+      const x = a[0] + (b[0] - a[0]) * e, y = a[1] + (b[1] - a[1]) * e;
+      g.setAttribute("transform", `translate(${x} ${y})`); beam.setAttribute("x2", x); beam.setAttribute("y2", y);
+      if (q < 1) requestAnimationFrame(step); else { beam.animate([{ opacity: 0.85 }, { opacity: 0 }], { duration: RM ? 1 : 900, fill: "forwards" }).onfinish = () => beam.remove(); res(); }
+    };
+    requestAnimationFrame(step);
+  });
+}
+async function send(from, c, onEve) {
+  const to = from === "A" ? "B" : "A", g = drop(c);
+  NET[from].setAttribute("opacity", 0.95);
+  await fly(g, PL[from].port, RP, 900, c);
+  L.wifi.animate([{ opacity: 0.5 }, { opacity: 1 }, { opacity: 0.5 }], { duration: 600 });
+  const copy = drop(c);
+  NET.E.setAttribute("opacity", 0.95); NET[to].setAttribute("opacity", 0.95);
+  const eve = fly(copy, RP, PL.E.port, 1150, "#ff6b5e").then(() => {
+    copy.remove(); onEve && onEve();
+    PL.E.body.animate([{ transform: "translateY(0)" }, { transform: "translateY(-5px)" }, { transform: "translateY(0)" }], { duration: 500 });
+  });
+  await fly(g, RP, PL[to].port, 900, c); g.remove();
+  await eve;
+  for (const k in NET) NET[k].setAttribute("opacity", 0.55);
+}
+
+/* ───────── the iPhone: grows out of the person's bubble over the dimmed café, and folds back into it ───────── */
+const pw = $("#pw"), iph = $("#iphone"), scr = $("#scr");
+function phoneRect(k) {
+  const land = isLand(), wide = isWide() || land;
+  const H = wide ? Math.min(innerHeight - 32, 640) : Math.min(innerHeight * 0.74, 640), w = Math.min(H / 2.06, innerWidth - 40), h = w * 2.06;
+  let x = innerWidth / 2 - w / 2;
+  if (wide) { const [hx] = toClient(PL[k].head); x = k === "A" ? hx + 70 : hx - 70 - w; x = Math.max(16, Math.min(innerWidth - w - 16, x)); }
+  const y = wide ? (innerHeight - h) / 2 : Math.max(12, Math.min(innerHeight - h - 12, stage.getBoundingClientRect().top + 8));
+  return { x, y, w, h };
+}
+async function openPhone(k, html, label) {
+  scr.innerHTML = `<div class="sb"><span>9:41</span><span aria-hidden="true">●●●</span></div>` + html;
+  iph.setAttribute("aria-label", label);
+  const R = phoneRect(k), b = BUB[k].el.getBoundingClientRect();
+  Object.assign(iph.style, { left: R.x + "px", top: R.y + "px", width: R.w + "px", height: R.h + "px" });
+  pw.hidden = false; stage.classList.add("dim"); $(".app").setAttribute("inert", "");
+  const sx = Math.max(0.05, b.width / R.w), dx = b.left + b.width / 2 - (R.x + R.w / 2), dy = b.top + b.height / 2 - (R.y + R.h / 2);
+  await iph.animate([{ transform: `translate(${dx}px,${dy}px) scale(${sx})`, opacity: 0.2 }, { transform: "none", opacity: 1 }], { duration: RM ? 1 : 520, easing: "cubic-bezier(.2,.9,.25,1)" }).finished;
+  const f = scr.querySelector("[data-first]"); f && f.focus({ preventScroll: true });
+}
+async function closePhone(k) {
+  const R = iph.getBoundingClientRect(), b = BUB[k].el.getBoundingClientRect();
+  const sx = Math.max(0.05, b.width / R.width), dx = b.left + b.width / 2 - (R.left + R.width / 2), dy = b.top + b.height / 2 - (R.top + R.height / 2);
+  stage.classList.remove("dim");
+  await iph.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(${sx})`, opacity: 0 }], { duration: RM ? 1 : 420, easing: "cubic-bezier(.5,0,.75,0)" }).finished;
+  pw.hidden = true; scr.innerHTML = ""; $(".app").removeAttribute("inert");
+  window.__drag = null;
+}
+iph.addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  const f = [...iph.querySelectorAll("button, [tabindex='0']")]; if (!f.length) return;
+  const i = f.indexOf(document.activeElement);
+  if (e.shiftKey && i <= 0) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+});
+
+/* the gate: the acting person's bubble asks to be tapped, and opens their phone */
+function gate(k) {
+  const el = BUB[k].el; el.classList.add("hot"); el.tabIndex = 0;
+  bubble(k, [...BUB[k].items, { t: "tap" }]);
+  setTimeout(() => el.focus({ preventScroll: true }), 80);
+  return new Promise((res) => {
+    el.onclick = () => { el.onclick = null; el.classList.remove("hot"); el.tabIndex = -1; bubble(k, BUB[k].items.filter((i) => i.t !== "tap")); res(); };
+  });
+}
+
+/* the phone's colour palette */
+function choosePhone() {
+  return new Promise(async (res) => {
+    await openPhone("A", `<div class="ph-head"><b>Your private colour</b><span>Only this phone will ever hold it.</span></div>
+      <div class="ph-body"><div class="pal">${SW.map(([n, h], i) => `<button data-i="${i}" ${i ? "" : "data-first"} style="--c:${h}" aria-label="${n}"></button>`).join("")}</div></div>`, "Alice's phone: choose a private colour");
+    scr.querySelectorAll(".pal button").forEach((b) => (b.onclick = async () => {
+      const [n, h] = SW[+b.dataset.i]; INGC.A = rgbOf(h); S.aliceName = n; pickBob();
+      b.animate([{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 300 });
+      await wait(400); res();
+    }));
+  });
+}
+
+/* drag one plate onto another. Where they touch, the overlap is painted as the mixture; no contact, no mixing;
+   full contact, one plate. */
+function overlapFrac(d, r) { if (d >= 2 * r) return 0; if (d <= 0) return 1; const a = 2 * r * r * Math.acos(d / (2 * r)) - (d / 2) * Math.sqrt(4 * r * r - d * d); return a / (Math.PI * r * r); }
+function mixPhone(who, o) {
+  return new Promise(async (res) => {
+    const W = 200, H = 250, R = 36, top = { x: 100, y: 64 }, bot = { x: 100, y: 176 };
+    await openPhone(who, `<div class="ph-head"><b>${o.title}</b><span>${o.sub}</span></div><div class="ph-body"><svg viewBox="0 0 ${W} ${H}"></svg></div><div class="ph-foot" id="eq">Drag it until they touch.</div>`, o.aria);
+    const s = scr.querySelector("svg"), d = E("defs", {}, s);
+    const cc = E("circle", { r: R }, E("clipPath", { id: "mv" }, d));
+    const sg = E("radialGradient", { id: "sheen", cx: "35%", cy: "30%", r: "80%" }, d);
+    E("stop", { offset: 0, "stop-color": "#fff", "stop-opacity": 0.35 }, sg); E("stop", { offset: 0.65, "stop-color": "#fff", "stop-opacity": 0 }, sg); E("stop", { offset: 1, "stop-color": "#000", "stop-opacity": 0.28 }, sg);
+    const plate = (p, c, label, mv) => {
+      const g = E("g", mv ? { class: "grab" } : {}, s);
+      const c1 = E("circle", { cx: p.x, cy: p.y, r: R, fill: c }, g), c2 = E("circle", { cx: p.x, cy: p.y, r: R, fill: "url(#sheen)", "pointer-events": "none" }, g);
+      const t = E("text", { x: p.x, y: p.y + R + 16, class: "plate-l" }, g); t.textContent = label;
+      return { g, c1, c2, t };
+    };
+    const tP = o.mover === "top" ? bot : top, mP = o.mover === "top" ? top : bot;
+    const hint = E("circle", { cx: tP.x, cy: tP.y, r: R + 6, class: "hint pulse" }, s);
+    const tgt = plate(tP, o.mover === "top" ? o.bottom : o.top, o.mover === "top" ? o.botL : o.topL);
+    const mv = plate(mP, o.mover === "top" ? o.top : o.bottom, o.mover === "top" ? o.topL : o.botL, true);
+    const lens = E("circle", { cx: tP.x, cy: tP.y, r: R, fill: o.mix, "clip-path": "url(#mv)", opacity: 0, "pointer-events": "none" }, s);
+    const st = { x: mP.x, y: mP.y }, eq = scr.querySelector("#eq");
+    const set = (x, y) => {
+      st.x = x; st.y = y;
+      for (const c of [mv.c1, mv.c2]) { c.setAttribute("cx", x); c.setAttribute("cy", y); }
+      mv.t.setAttribute("x", x); mv.t.setAttribute("y", y + R + 16);
+      cc.setAttribute("cx", x); cc.setAttribute("cy", y);
+      const f = overlapFrac(Math.hypot(x - tP.x, y - tP.y), R);
+      lens.setAttribute("opacity", f > 0 ? 1 : 0); mv.t.setAttribute("opacity", f > 0 ? 0 : 1); tgt.t.setAttribute("opacity", f > 0.5 ? 0 : 1);
+      eq.textContent = f <= 0 ? "Not touching: nothing mixes." : f < 0.97 ? `Touching: ${Math.round(f * 100)}% mixed` : "Fully mixed.";
+      return f;
+    };
+    set(st.x, st.y); eq.textContent = "Drag it until they touch.";
+    let done = false;
+    const finish = async () => {
+      if (done) return; done = true; window.__drag = null;
+      const x0 = st.x, y0 = st.y, t0 = performance.now(), D = RM ? 1 : 600;
+      await new Promise((r) => { const f = (t) => { const q = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - q, 3); set(x0 + (tP.x - x0) * e, y0 + (tP.y - y0) * e); q < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
+      mv.g.remove(); lens.remove(); hint.remove();
+      tgt.c1.setAttribute("fill", o.mix); tgt.t.textContent = o.resL;
+      await wait(1100); res();
+    };
+    const pt = (e) => { const m = s.getScreenCTM().inverse(), p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(m); return [q.x, q.y]; };
+    let grab = null;
+    mv.g.addEventListener("pointerdown", (e) => { if (done) return; const [x, y] = pt(e); grab = [x - st.x, y - st.y]; mv.g.setPointerCapture(e.pointerId); e.preventDefault(); });
+    mv.g.addEventListener("pointermove", (e) => { if (!grab) return; const [x, y] = pt(e); set(Math.max(R, Math.min(W - R, x - grab[0])), Math.max(R, Math.min(H - R, y - grab[1]))); });
+    const up = () => {
+      if (!grab) return; grab = null;
+      if (overlapFrac(Math.hypot(st.x - tP.x, st.y - tP.y), R) > 0.4) finish();
+      else { set(mP.x, mP.y); eq.textContent = "Drag it until they touch."; }
+    };
+    mv.g.addEventListener("pointerup", up); mv.g.addEventListener("pointercancel", up);
+    /* keyboard: the plate is a button; Enter carries it onto the other plate */
+    Object.entries({ tabindex: "0", role: "button", "aria-label": `Mix ${o.mover === "top" ? o.topL : o.botL} into ${o.mover === "top" ? o.botL : o.topL}`, "data-first": "" }).forEach(([a, v]) => mv.g.setAttribute(a, v));
+    mv.g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); finish(); } });
+    mv.g.focus({ preventScroll: true });
+    const cl = (p) => { const m = s.getScreenCTM(); return [m.a * p.x + m.e, m.d * p.y + m.f]; };
+    window.__drag = { from: cl(mP), to: cl(tP) };
+  });
+}
+
+function messagePhone() {
+  return new Promise(async (res) => {
+    await openPhone("A", `<div class="im"><div class="im-h"><div class="av">B</div><small>Bob ›</small><span class="key"><i style="--c:${C("S")}"></i>locks</span></div>
+      <div class="im-t"><span class="day">Today 9:41</span><p class="in">Are you at the café?</p><p class="out">Yes, by the window</p></div>
+      <div class="im-c"><div class="f" id="draft">${S.msg}</div><button class="send hot" id="sendb" data-first aria-label="Send"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`, "Alice's phone: Messages with Bob");
+    $("#sendb").onclick = async () => {
+      $("#sendb").onclick = null; $("#sendb").classList.remove("hot");
+      const f = $("#draft"), blocks = `<span class="cipher">${[...S.C.slice(0, 14)].map((b) => `<i style="--c:${byteCol(b)}"></i>`).join("")}</span>`;
+      /* the shared colour's key locks the text: what leaves the phone is only scrambled bytes */
+      f.style.transition = "opacity .3s"; f.style.opacity = 0; await wait(300); f.innerHTML = blocks; f.style.opacity = 1; await wait(800);
+      const t = scr.querySelector(".im-t"); f.innerHTML = "";
+      const p = document.createElement("p"); p.className = "out"; p.innerHTML = blocks; t.appendChild(p);
+      p.animate([{ transform: "translateY(30px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: RM ? 1 : 350 });
+      await wait(500); const st = document.createElement("span"); st.className = "st"; st.textContent = "Delivered"; t.appendChild(st);
+      await wait(900); res();
+    };
+  });
+}
+async function bobOpens() {
+  await openPhone("B", `<div class="im"><div class="im-h"><div class="av">A</div><small>Alice ›</small><span class="key"><i style="--c:${C("S")}"></i>opens</span></div>
+    <div class="im-t"><span class="day">Today 9:41</span><p class="out">Are you at the café?</p><p class="in">Yes, by the window</p><p class="in" id="sealed"><span class="cipher">${[...S.C.slice(0, 14)].map((b) => `<i style="--c:${byteCol(b)}"></i>`).join("")}</span></p></div>
+    <div class="im-c"><div class="f" style="color:#636366">iMessage</div></div></div>`, "Bob's phone: Messages with Alice");
+  /* Bob's phone opens it with the key it worked out itself (AES‑GCM) */
+  const text = await openWith(S.KB); S.bobRead = text;
+  S.eveOpened = await openWith(crypto.getRandomValues(new Uint8Array(32)));
+  await wait(1000);
+  const p = $("#sealed"); p.textContent = text;
+  p.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: RM ? 1 : 500 });
+  await wait(1800);
+  await closePhone("B");
+}
+
+/* ───────── words ───────── */
+const K = { cap: $("#cap"), sub: $("#sub"), act: $("#act"), ref: $(".ref"), sr: $("#sr") };
+function say(ref, cap, sub = "", step) {
+  K.ref.textContent = ref; K.cap.textContent = cap; K.sub.textContent = sub; K.act.innerHTML = "";
+  if (step != null) document.querySelectorAll(".top i").forEach((t, i) => t.classList.toggle("on", i <= step));
+  K.sr.textContent = cap + " " + sub;
+}
+function button(label, cls = "btn", focus = true) {
+  return new Promise((res) => {
+    const b = document.createElement("button"); b.className = cls; b.textContent = label; b.onclick = () => res(); K.act.appendChild(b);
+    focus && setTimeout(() => b.focus({ preventScroll: true }), 80);
+  });
+}
+
+/* ───────── the story ───────── */
+async function story() {
+  const A = "A", B = "B", Ev = "E";
+  /* S0: the setting */
+  actor(null);
+  bubble(A, [{ t: "msg" }]);
+  say("S0", "Alice wants to send Bob a private message.", "Eve is on the same café Wi‑Fi. Everything goes through its router.", 0);
+  await button("Begin");
+
+  /* S1: the obvious way fails */
+  actor(A);
+  bubble(A, [dot("X", true)]);
+  say("S1", "What if Alice just sends Bob a secret colour?", "", 0);
+  await wait(800);
+  await send(A, C("X"), () => bubble(Ev, [dot("X", true)]));
+  bubble(B, [dot("X", true)]);
+  actor(Ev);
+  say("S1", "Anything that crosses the Wi‑Fi, Eve can copy.", "So the secret itself can never be sent.", 0);
+  await button("Then how?");
+
+  /* S2: the public colour */
+  actor(null);
+  for (const k of [A, B, Ev]) bubble(k, []);
+  await wait(400);
+  say("S2", "Yellow is public. Everyone has it.", "", 1);
+  for (const k of [A, Ev, B]) { bubble(k, [dot("P", true)]); await wait(280); }
+  await wait(1400);
+
+  /* S3: private colours */
+  actor(A);
+  say("S3", "Each picks a private colour.", "It never leaves their phone. Tap Alice’s bubble.", 1);
+  await gate(A);
+  await choosePhone();
+  await closePhone(A);
+  bubble(A, [dot("P"), dot("A", true)]);
+  await wait(600);
+  actor(B); bubble(B, [dot("P"), dot("B", true)]);
+  await wait(600);
+  actor(Ev); bubble(Ev, [dot("P"), { t: "q" }]);
+  say("S3", "Private colours stay with their owner.", "Eve doesn’t know either one.", 1);
+  await wait(1900);
+
+  /* S4: mixing */
+  actor(A);
+  say("S4", "Mix yellow into Alice’s colour.", "Tap her bubble.", 2);
+  await gate(A);
+  await mixPhone(A, { mix: C("MA"), title: "Mix in the public yellow", sub: "Drag the yellow onto your colour.", top: C("P"), bottom: C("A"), mover: "top", topL: "public yellow", botL: "your colour", resL: "your mixture", aria: "Alice's phone: mix yellow into her colour" });
+  await closePhone(A);
+  bubble(A, [dot("P"), op("+"), dot("A"), op("="), dot("MA", true)]);
+  await wait(700);
+  actor(B); bubble(B, [dot("P"), op("+"), dot("B"), op("="), dot("MB", true)]);
+  say("S4", "Mixing is easy. Unmixing is not.", "Bob mixes his own the same way.", 2);
+  await wait(2000);
+
+  /* S5: the exchange */
+  actor(null);
+  bubble(A, [dot("A"), dot("MA")]); bubble(B, [dot("B"), dot("MB")]);
+  say("S5", "They send only the mixtures.", "Each private colour stays home.", 2);
+  await button("Send");
+  actor(A);
+  await send(A, C("MA"), () => bubble(Ev, [dot("P"), dot("MA", true)]));
+  bubble(B, [dot("B"), dot("MB"), dot("MA", true)]);
+  actor(B);
+  await send(B, C("MB"), () => bubble(Ev, [dot("P"), dot("MA"), dot("MB", true)]));
+  bubble(A, [dot("A"), dot("MA"), dot("MB", true)]);
+  actor(Ev);
+  say("S5", "Eve copies both mixtures.", "She sees everything that travels.", 2);
+  await button("Continue");
+
+  /* S6: each adds their own colour to what they received */
+  actor(A); bubble(A, [dot("A"), dot("MB")]); bubble(B, [dot("B"), dot("MA")]);
+  say("S6", "Alice adds her colour to Bob’s mixture.", "Tap her bubble.", 3);
+  await gate(A);
+  await mixPhone(A, { mix: C("S"), title: "Add your colour", sub: "Drag your colour onto Bob’s mixture.", top: C("MB"), bottom: C("A"), mover: "bottom", topL: "Bob’s mixture", botL: "your colour", resL: "shared colour", aria: "Alice's phone: add her colour to Bob's mixture" });
+  await closePhone(A);
+  bubble(A, [dot("MB"), op("+"), dot("A"), op("="), dot("S", true)]);
+  await wait(800);
+  actor(B); bubble(B, [dot("MA"), op("+"), dot("B"), op("="), dot("S", true)]);
+  await wait(1200);
+  actor(null);
+  bubble(A, [dot("S")]); bubble(B, [dot("S")]);
+  for (const k of [A, B]) BUB[k].el.animate([{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: RM ? 1 : 900, easing: "ease-in-out" });
+  say("S6", "Same colour on both sides.", "It never crossed the Wi‑Fi.", 3);
+  await wait(1800);
+  await button("What about Eve?");
+
+  /* S7: Eve tries */
+  actor(Ev);
+  say("S7", "Eve tries to pull a private colour out.", "", 3);
+  bubble(Ev, [dot("MA"), op("−"), { t: "d", k: "P", c: "#777" }, op("="), { t: "q" }]);
+  for (let i = 0; i < (RM ? 1 : 10); i++) {
+    const s = BUB[Ev].el.querySelectorAll(".d")[1], r = crypto.getRandomValues(new Uint8Array(3));
+    if (s) s.style.background = `rgb(${90 + (r[0] % 120)},${80 + (r[1] % 120)},${80 + (r[2] % 120)})`;
+    await wait(170);
+  }
+  await wait(300);
+  bubble(Ev, [dot("MA"), op("+"), dot("MB"), op("="), dot("E", true), { t: "ne" }, dot("S")]);
+  say("S7", "Eve has both mixtures, but no private colour.", "Mixing her copies puts yellow in twice, so she gets the wrong colour. With the real maths, unmixing isn’t possible in practice.", 3);
+  await button("Send a message");
+
+  /* S8: use the shared colour */
+  actor(A); bubble(Ev, [dot("MA"), dot("MB")]);
+  bubble(A, [dot("S"), { t: "msg" }]); bubble(B, [dot("S")]);
+  say("S8", "Now the shared colour can lock a message.", "Tap Alice’s bubble.", 4);
+  await gate(A);
+  await messagePhone();
+  await closePhone(A);
+  bubble(A, [dot("S")]);
+  await send(A, "#8fb6ff", () => bubble(Ev, [dot("MA"), dot("MB"), { t: "blk" }, { t: "q" }]));
+  actor(B);
+  bubble(B, [dot("S"), { t: "blk" }]);
+  await wait(600);
+  await bobOpens();
+  bubble(B, [dot("S"), { t: "msg" }]);
+  actor(null);
+  say("S8", "Bob opens it. Eve can’t.", "She copied the locked message, but the key never travelled.", 4);
+  await button("Recap");
+
+  /* S9: recap */
+  bubble(A, [dot("A"), op("→"), dot("S")]); bubble(B, [dot("B"), op("→"), dot("S")]); bubble(Ev, [dot("MA"), dot("MB"), op("→"), { t: "q" }]);
+  say("S9", "Their colours never left. Eve only saw mixtures.", "", 4);
+  const r = document.createElement("button"); r.className = "btn"; r.textContent = "Start over"; r.id = "restart"; r.onclick = () => location.reload(); K.act.appendChild(r);
+  const m = document.createElement("button"); m.className = "link"; m.textContent = "See the real maths"; m.id = "mathsb"; m.onclick = showMaths; K.act.appendChild(m);
+  K.cap.focus({ preventScroll: true });
+  window.__done = true;
+}
+
+function showMaths() {
+  const t = S.toy, m = $("#maths"), sh = $("#msheet");
+  const row = (c, sym, val, tag) => `<tr><td><i class="d" style="--c:${c}"></i></td><td><code>${sym}</code></td><td><code>${val}</code></td><td class="tag">${tag}</td></tr>`;
+  sh.innerHTML = `<h2 id="mh">The real maths behind the paint</h2>
+    <p>Each colour stands for a number. These are tiny ones, so every step fits on screen.</p>
+    <table>
+      ${row(C("P"), "g, p", `g = ${t.g}, p = ${t.p}`, "public")}
+      ${row(C("A"), "a", `a = ${t.a}`, "Alice only")}
+      ${row(C("B"), "b", `b = ${t.b}`, "Bob only")}
+      ${row(C("MA"), "A = gᵃ mod p", `${t.g}^${t.a} mod ${t.p} = ${t.A}`, "sent")}
+      ${row(C("MB"), "B = gᵇ mod p", `${t.g}^${t.b} mod ${t.p} = ${t.B}`, "sent")}
+      ${row(C("S"), "Bᵃ = Aᵇ mod p", `${t.B}^${t.a} ≡ ${t.A}^${t.b} ≡ ${t.sA}`, "never sent")}
+    </table>
+    <p>Going forward is quick. Going back, finding <code>a</code> from <code>A</code>, is the discrete logarithm problem. With p = 23 Eve could simply try every value. Real systems use standard groups with numbers hundreds of digits long, or elliptic curves like P‑256 (what your browser just used for the message), where trying them all would take longer than the age of the universe.</p>
+    <p>Paint is only a picture: real paint can be unmixed, and colours are not secure. The exchange itself locks nothing; it gives both sides the same key, and a cipher (AES‑GCM here) locks the message.</p>
+    <button class="btn" id="mclose">Back to the café</button>`;
+  m.hidden = false; $(".app").setAttribute("inert", ""); $("#mclose").focus();
+  const close = () => { m.hidden = true; $(".app").removeAttribute("inert"); $("#mathsb").focus(); document.removeEventListener("keydown", key); };
+  const key = (e) => { if (e.key === "Escape") close(); if (e.key === "Tab") { e.preventDefault(); $("#mclose").focus(); } };
+  $("#mclose").onclick = close; m.onclick = (e) => e.target === m && close(); document.addEventListener("keydown", key);
+}
+
+window.__story = { S, INGC, PL, BUB, C };
+addEventListener("resize", fit);
+(async () => { newToy(); fit(); await newKeys(); await seal(); story(); })();
 </script>
 </body>
 </html>
