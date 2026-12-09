@@ -3,29 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<title>How two strangers agree on a secret · Alice, Bob and Eve</title>
+<title>How two strangers agree on a secret · Diffie‑Hellman, step by step</title>
 <style>
 :root{
-  /* black canvas, white type, one blue for actions; light is used only for what travels */
   --bg:#000; --ink:#f5f5f7; --dim:#a1a1a6; --faint:#6e6e73; --line:#2c2c2e;
   --act:#0071e3; --act-h:#0077ed; --link:#2997ff; --fail:#ff6961;
-  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace; --vvh:100dvh; --vvt:0px;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif;
-  /* two text sizes, nothing else: --t1 for the one headline, --t2 for everything (scene labels included) */
+  /* two text sizes: --t1 for the one headline, --t2 for everything else (scene labels included) */
   --t1:22px; --t2:16px;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 var(--t2)/1.47 var(--sans);letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 var(--t2)/1.47 var(--sans);letter-spacing:-.011em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow:hidden;overscroll-behavior:none}
 button,input{font:inherit;color:inherit;letter-spacing:inherit}
 :focus-visible{outline:2px solid var(--link);outline-offset:3px;border-radius:4px}
 #title:focus{outline:none}
-
-.app{position:fixed;left:0;right:0;top:0;height:100vh;height:100dvh;display:grid;
-  grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "scene" "card";max-width:1680px;margin:0 auto}
-/* progress: four quiet words, the current one in white, a hairline under each */
+.app{position:fixed;inset:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:"top" "scene" "card";max-width:1680px;margin:0 auto}
 .top{grid-area:top;display:flex;gap:4px;padding:calc(env(safe-area-inset-top,0px) + 4px) 20px 0;align-items:flex-end}
-.top button{flex:1;min-width:0;border:0;background:none;padding:12px 0 8px;min-height:44px;display:flex;flex-direction:column;gap:8px;text-align:left;cursor:default;color:var(--faint);font-size:var(--t2);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top button{flex:1;min-width:0;border:0;background:none;padding:12px 0 8px;min-height:44px;display:flex;flex-direction:column;gap:8px;text-align:left;cursor:default;color:var(--faint);font-size:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .top button i{display:block;height:1px;background:var(--line)}
 .top button.done{cursor:pointer;color:var(--dim)}
 .top button.done:hover{color:var(--ink)}
@@ -37,83 +33,70 @@ button,input{font:inherit;color:inherit;letter-spacing:inherit}
 .ref{position:absolute;top:4px;left:20px;font:var(--t2) var(--mono);color:var(--dim);pointer-events:none;display:none}
 html.labels .ref{display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-
-/* the words: on the page, never in a box */
-.card{grid-area:card;display:flex;flex-direction:column;gap:8px;background:var(--bg);
-  padding:14px 24px calc(env(safe-area-inset-bottom,0px) + 16px);min-height:min(29dvh,250px);max-height:46dvh;overflow:auto;overscroll-behavior:contain}
+.card{grid-area:card;display:flex;flex-direction:column;gap:8px;background:var(--bg);padding:14px 24px calc(env(safe-area-inset-bottom,0px) + 16px);min-height:min(27dvh,230px);max-height:46dvh;overflow:auto;overscroll-behavior:contain}
 .card h2{margin:0;font-size:var(--t1);line-height:1.18;font-weight:600;letter-spacing:-.022em;text-wrap:balance}
 .body{margin:0;color:var(--dim);text-wrap:pretty}
-.body b{color:var(--ink);font-weight:600}
-.card a:not(.btn){color:var(--link);text-decoration:none}
-.card a:not(.btn):hover{text-decoration:underline}
+.body b,.body .f{color:var(--ink);font-weight:500}
+.f{font-family:var(--mono);font-size:var(--t2);white-space:nowrap}
+.f sub,.f sup{font-size:.72em;line-height:0}
 .body .pct{font-variant-numeric:tabular-nums;color:var(--ink)}
-.aside{margin:0;color:var(--dim);text-wrap:pretty}
-.act{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-top:auto;padding-top:12px;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));background:var(--bg);padding-bottom:2px;z-index:1}
+.act{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-top:auto;padding-top:12px;position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));background:var(--bg);padding-bottom:2px;z-index:1}
 .act:empty{display:none}
-.act.flow{position:static;padding-bottom:0}
+.act.flow{padding-bottom:0}
 .card.tall{max-height:62dvh}
-@media (min-aspect-ratio:1/1) and (min-width:600px){.card.tall{max-height:calc(100% - 16px)}}
-.btn{display:inline-flex;align-items:center;justify-content:center;border:0;background:var(--act);color:#fff;border-radius:980px;padding:0 22px;min-height:44px;cursor:pointer;font-weight:400;text-decoration:none;transition:background-color .2s}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:var(--act);color:#fff;border-radius:980px;padding:0 22px;min-height:44px;cursor:pointer;text-decoration:none;transition:background-color .2s}
 .btn:hover{background:var(--act-h)}
-.btn[disabled]{opacity:.35;cursor:default}
-/* the secondary action is a link, as on a product page */
-.btn.quiet{background:none;color:var(--link);padding:0 2px}
-.btn.quiet::after{content:"›";margin-left:5px;font-size:1.15em;line-height:1}
-.btn.quiet:hover{background:none;text-decoration:underline}
 .pal{display:flex;gap:10px;flex-wrap:wrap}
 .pal button{width:44px;height:44px;border-radius:50%;border:0;cursor:pointer;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-.msg{width:100%;border:1px solid #48484a;background:#1c1c1e;border-radius:12px;padding:11px 14px;min-height:44px}
-.msg:focus{border-color:var(--link);outline:none}
+.pairs{display:flex;gap:10px;flex-wrap:wrap}
+.pairs button{display:flex;gap:4px;align-items:center;justify-content:center;min-width:88px;min-height:44px;border-radius:980px;border:1px solid #48484a;background:none;cursor:pointer;padding:0 14px}
+.pairs button:hover{border-color:var(--dim)}
+.pairs i{width:22px;height:22px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
 details{color:var(--dim)}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--link);list-style:none}
 details summary:hover{text-decoration:underline}
 details summary::-webkit-details-marker{display:none}
 details summary::after{content:"+";margin-left:6px}
 details[open] summary::after{content:"−"}
+details p{margin:0 0 10px}
 .vals{font:var(--t2)/1.7 var(--mono)}
 .vals div{display:flex;gap:12px;min-width:0}
-.vals .k{flex:none;width:7.5em;color:var(--faint);font-family:var(--sans)}
+.vals .k{flex:none;width:7em;color:var(--faint);font-family:var(--sans)}
 .vals .v{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;color:var(--ink)}
-.who-a,.who-b,.who-e{color:var(--ink)!important}
-.bad{color:var(--fail)!important}
 .recap{margin:0;padding-left:20px}
 .recap li{margin:0 0 6px;animation:rin .5s both}
 .recap li::marker{color:var(--faint)}
-.recap li:nth-child(2){animation-delay:.2s}.recap li:nth-child(3){animation-delay:.4s}.recap li:nth-child(4){animation-delay:.6s}.recap li:nth-child(5){animation-delay:.8s}
+.recap li:nth-child(2){animation-delay:.2s}.recap li:nth-child(3){animation-delay:.4s}.recap li:nth-child(4){animation-delay:.6s}
 @keyframes rin{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.recap li{animation:none}}
-/* scene labels: --k is set from the live camera scale so every label renders at exactly --t2 on screen */
-.cap{font-size:calc(11px * var(--k,1));fill:var(--dim);paint-order:stroke;stroke:#000;stroke-width:3px;stroke-linejoin:round}
-.nm{font-size:calc(11px * var(--k,1));font-weight:500;fill:var(--ink);letter-spacing:-.01em}
-.wl{font-size:calc(11px * var(--k,1));fill:var(--faint)}
-.chipt{font-size:calc(11px * var(--k,1));font-family:ui-monospace,"SF Mono",Menlo,monospace}
+/* scene labels: --k follows the live camera so every label renders at --t2 on screen */
+.nm{font-size:calc(11px * var(--k,1));font-weight:500;fill:var(--ink)}
+.chipt{font-family:var(--mono)}
+.big{font-weight:300;fill:var(--ink)}
+.layer{transition:opacity .6s}
 .who{transition:opacity .6s}
+.who.off{opacity:.3}
 .fig{transform-box:fill-box;transform-origin:50% 100%}
-.ios text{font-family:var(--sans)}
-.caret{animation:caret 1s steps(2) infinite}@keyframes caret{50%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.caret{animation:none}}
-.fig.px{image-rendering:pixelated}
-/* people act: a lift when they do something, Eve leans in to copy, and shakes her head when she can't */
 .fig.hop{animation:hop .6s cubic-bezier(.3,.7,.3,1)}
 @keyframes hop{40%{transform:translateY(-4px)}}
 .fig.lean{animation:lean 1.2s ease-in-out}
-@keyframes lean{30%,70%{transform:translateY(3px) scale(1.03)}}
+@keyframes lean{30%,70%{transform:translateY(3px) scale(1.04)}}
 .fig.no{animation:no .8s ease-in-out}
 @keyframes no{20%{transform:translateX(-2px)}40%{transform:translateX(2px)}60%{transform:translateX(-1.5px)}80%{transform:translateX(1px)}}
-.who.off{opacity:.3}
+.ios text{font-family:var(--sans)}
 /* the one thing you may move breathes in its own colour */
 .grab{animation:grab 2s ease-out infinite;stroke:var(--own)!important}
 @keyframes grab{0%{stroke-width:0;stroke-opacity:.7}100%{stroke-width:12;stroke-opacity:0}}
+.pulse{animation:pulse 1.6s ease-in-out 2}
+@keyframes pulse{50%{opacity:.45}}
 .drag{cursor:grab;touch-action:none}
 .drag:active{cursor:grabbing}
 .drag:focus{outline:none}
-.drag:focus-visible > .shape{stroke:var(--link)!important;stroke-width:2px!important;stroke-opacity:1!important}
-
-/* wider than tall: the scene on the left, the words in a column beside it */
+.drag:focus-visible .shape{stroke:var(--link)!important;stroke-width:2px!important;stroke-opacity:1!important}
 @media (min-aspect-ratio:1/1) and (min-width:600px){
-  .app{grid-template-columns:minmax(0,1fr) clamp(300px,30vw,420px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "scene card";padding:0 0 0 env(safe-area-inset-left,0px)}
-  .top{padding-left:32px;padding-right:32px;max-width:none}
+  .app{grid-template-columns:minmax(0,1fr) clamp(300px,30vw,420px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"top top" "scene card";padding-left:env(safe-area-inset-left,0px)}
+  .top{padding-left:32px;padding-right:32px}
   .card{margin:24px calc(env(safe-area-inset-right,0px) + 32px) 24px 8px;align-self:center;max-height:calc(100% - 48px);min-height:0;padding:0;gap:12px}
+  .card.tall{max-height:calc(100% - 16px)}
   .act{bottom:0;padding-top:16px}
 }
 @media (min-aspect-ratio:1/1) and (min-width:1100px) and (min-height:700px){:root{--t1:30px;--t2:18px}}
@@ -121,25 +104,24 @@ details[open] summary::after{content:"−"}
   .card{gap:6px;margin:12px calc(env(safe-area-inset-right,0px) + 20px) 12px 20px}
   :root{--t1:19px;--t2:15px}
 }
-body.typing .card{min-height:0}
-@media (prefers-reduced-motion:reduce){.grab{animation:none;stroke-width:2.5;stroke-opacity:.9}.who{transition:none}.btn{transition:none}}
+@media (prefers-reduced-motion:reduce){.grab{animation:none;stroke-width:2.5;stroke-opacity:.9}.pulse{animation:none}.who,.layer,.btn{transition:none}.recap li{animation:none}}
 @media (prefers-contrast:more){:root{--dim:#d2d2d7;--faint:#a1a1a6;--line:#6e6e73}}
-@media (forced-colors:active){.pal button{forced-color-adjust:none;outline:1px solid CanvasText}.btn{border:1px solid ButtonText}}
+@media (forced-colors:active){.pal button,.pairs i{forced-color-adjust:none;outline:1px solid CanvasText}.btn{border:1px solid ButtonText}}
 </style>
 </head>
 <body>
 <div class="app">
   <nav class="top" aria-label="Story progress">
     <button data-ch="0" disabled><i></i>Problem</button>
-    <button data-ch="1" disabled><i></i>Agree</button>
-    <button data-ch="2" disabled><i></i>Seal</button>
-    <button data-ch="3" disabled><i></i>Send</button>
+    <button data-ch="1" disabled><i></i>Idea</button>
+    <button data-ch="2" disabled><i></i>Swap</button>
+    <button data-ch="3" disabled><i></i>Maths</button>
+    <button data-ch="4" disabled><i></i>Message</button>
   </nav>
-  <div class="scene"><svg viewBox="0 0 420 246" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alice on the left, Eve at the middle of the Wi‑Fi connection, Bob on the right"></svg><span class="ref" aria-hidden="true"></span></div>
+  <div class="scene"><svg viewBox="0 0 360 378" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Alice on the left, Eve in the middle, Bob on the right; under each, what they hold"></svg><span class="ref" aria-hidden="true"></span></div>
   <section class="card" aria-label="Story">
     <h2 id="title" tabindex="-1"></h2>
     <p class="body" id="body"></p>
-    <p class="aside" id="aside" hidden></p>
     <div id="more"></div>
     <div class="act" id="act"></div>
     <p class="sr" id="sr" aria-live="polite"></p>
@@ -150,335 +132,288 @@ body.typing .card{min-height:0}
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let FAST = false; /* rebuilding the story up to a chapter you already finished: no time passes */
+let FAST = false; /* replaying chapters you already finished: no time passes */
 const enc = new TextEncoder(), dec = new TextDecoder();
 const hx = (b) => b.toString(16).padStart(2, "0");
 const hexs = (a, n = a.length) => [...a.slice(0, n)].map(hx).join(" ");
 const b64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-const wait = (ms) => (FAST ? Promise.resolve() : new Promise((r) => setTimeout(r, ms)));
+const wait = (ms) => (FAST ? Promise.resolve() : new Promise((r) => setTimeout(r, RM ? Math.min(ms, 600) : ms)));
 const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const CANCEL = Symbol("cancel");
-const FAILC = "#ff6961";
-
-/* byte colours: hue from the byte, kept out of the accent band and the failure-red band, quiet */
 function byteHue(b) { let h = (b / 256) * 360; if (h > 118 && h < 172) h = h < 145 ? 118 : 172; if (h > 335 || h < 25) h = h > 180 ? 335 : 25; return h; }
 const byteCol = (b) => `hsl(${byteHue(b).toFixed(0)} 26% 33%)`;
 
-/* ───────── paint: a pot is a multiset of ingredients; its colour is their mean ───────── */
-const PUB = [232, 201, 58]; /* the public yellow — not in the palette */
-const SW = [["blue", "#3b6fe0"], ["orange", "#e8743b"], ["magenta", "#c8429b"], ["violet", "#8a5ad8"], ["teal", "#2a9fb8"], ["brown", "#9a6a44"]];
+/* ───────── paint, as a picture only. A pot is a multiset of ingredients; its colour is their geometric mean,
+   which looks like paint (yellow + blue → green) and is order-free, so {P,A}+{B} and {P,B}+{A} are the same pot.
+   This is a drawing of the idea, not cryptography. ───────── */
+const INGC = { P: [232, 201, 58], y: [232, 201, 58], b: [59, 111, 224], A: null, B: null };
+const SW = [["blue", "#3b6fe0"], ["red", "#d8453a"], ["magenta", "#c8429b"], ["violet", "#8a5ad8"], ["teal", "#2a9fb8"], ["white", "#ece8e0"]];
 const rgbOf = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-const ING = { P: PUB, A: null, B: null };
 const addI = (a, b) => { const o = { ...a }; for (const k in b) o[k] = (o[k] || 0) + b[k]; return o; };
-function mixRGB(ing) { let n = 0, c = [0, 0, 0]; for (const k in ing) { if (!ING[k]) continue; for (let j = 0; j < 3; j++) c[j] += ING[k][j] * ing[k]; n += ing[k]; } return c.map((v) => Math.round(v / n)); }
+function mixRGB(ing) {
+  let n = 0; const c = [0, 0, 0];
+  for (const k in ing) { const v = INGC[k]; if (!v) continue; for (let j = 0; j < 3; j++) c[j] += ing[k] * Math.log(Math.max(v[j], 6) / 255); n += ing[k]; }
+  return c.map((v) => Math.round(255 * Math.exp(v / (n || 1))));
+}
 const css = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
 const mixCol = (ing) => css(mixRGB(ing));
 const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
-function pickBob() {
-  /* Bob chooses his own — never one whose mixture looks like yours, or whose shared colour looks like a mixture,
-     and preferably one where Eve's wrong mix is clearly wrong */
-  const ok = SW.filter(([, h]) => {
-    if (rgbOf(h).join() === ING.A.join()) return false;
-    ING.B = rgbOf(h);
-    const ma = mixRGB({ P: 1, A: 1 }), mb = mixRGB({ P: 1, B: 1 }), z = mixRGB({ P: 1, A: 1, B: 1 });
-    return dist(ma, mb) > 55 && dist(z, ma) > 30 && dist(z, mb) > 30;
+/* three different pairs that make the same mixture: the backwards question has no single answer */
+(function pairs() {
+  const T = mixRGB({ y: 1, b: 1 });
+  [[1.75, 0.78, 1.0], [1.0, 1.45, 0.62]].forEach((f, i) => {
+    INGC["p" + i + "a"] = T.map((v, j) => Math.min(255, Math.round(v * f[j])));
+    INGC["p" + i + "b"] = T.map((v, j) => Math.min(255, Math.round((v * v) / INGC["p" + i + "a"][j])));
   });
-  const eveGap = ([, h]) => { ING.B = rgbOf(h); return dist(mixRGB({ P: 1, A: 1, B: 1 }), mixRGB({ P: 2, A: 1, B: 1 })); };
-  const pool = (ok.length ? ok : SW.filter(([, h]) => rgbOf(h).join() !== ING.A.join())).sort((x, y) => eveGap(y) - eveGap(x)).slice(0, 2);
-  const [name, h] = pool[S.dB[0] % pool.length]; /* a byte of Bob's real private key picks from his tray */
-  ING.B = rgbOf(h); S.bobName = name;
+})();
+function pickBob() {
+  /* Bob chooses his own: never Alice's colour, never one whose results would be hard to tell apart */
+  const ok = SW.filter(([, h]) => {
+    if (rgbOf(h).join() === INGC.A.join()) return false;
+    INGC.B = rgbOf(h);
+    const ma = mixRGB({ P: 1, A: 1 }), mb = mixRGB({ P: 1, B: 1 }), z = mixRGB({ P: 1, A: 1, B: 1 }), e = mixRGB({ P: 2, A: 1, B: 1 });
+    return dist(ma, mb) > 50 && dist(z, ma) > 22 && dist(z, mb) > 22 && dist(z, e) > 18;
+  });
+  const pool = ok.length ? ok : SW.filter(([, h]) => rgbOf(h).join() !== INGC.A.join());
+  const [name, h] = pool[S.toy.b % pool.length];
+  INGC.B = rgbOf(h); S.bobName = name;
 }
 
-/* ───────── real crypto ───────── */
+/* ───────── the real numbers ─────────
+   The maths chapter uses classic Diffie‑Hellman with deliberately tiny numbers (p = 23, g = 5) so every value fits on
+   screen. The message chapter uses what this browser really does: ECDH on P‑256 → HKDF → AES‑GCM. */
 const S = { msg: "meet me at six" };
+const powmod = (g, e, p) => { let r = 1, x = g % p; while (e > 0) { if (e & 1) r = (r * x) % p; x = (x * x) % p; e >>= 1; } return r; };
+function newToy() {
+  const p = 23, g = 5; let a, b, A, B;
+  do { const r = crypto.getRandomValues(new Uint8Array(2)); a = 2 + (r[0] % 19); b = 2 + (r[1] % 19); A = powmod(g, a, p); B = powmod(g, b, p); } while (a === b || A === B || powmod(B, a, p) <= 1);
+  S.toy = { p, g, a, b, A, B, sA: powmod(B, a, p), sB: powmod(A, b, p) };
+}
 const P256 = { name: "ECDH", namedCurve: "P-256" };
 const aesKey = (raw, use) => crypto.subtle.importKey("raw", raw, "AES-GCM", false, [use]);
 async function hkdf(Z) {
   const base = await crypto.subtle.importKey("raw", Z, "HKDF", false, ["deriveBits"]);
-  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: enc.encode("three-steps v1") }, base, 256));
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: enc.encode("dh-story v2") }, base, 256));
 }
 async function newKeys() {
   const gen = () => crypto.subtle.generateKey(P256, true, ["deriveBits"]);
   const [a, b] = await Promise.all([gen(), gen()]);
   const pub = async (k) => new Uint8Array(await crypto.subtle.exportKey("raw", k.publicKey));
-  const priv = async (k) => b64u((await crypto.subtle.exportKey("jwk", k.privateKey)).d);
-  S.QA = await pub(a); S.QB = await pub(b); S.dA = await priv(a); S.dB = await priv(b);
+  S.QA = await pub(a); S.QB = await pub(b);
   const imp = (raw) => crypto.subtle.importKey("raw", raw, P256, false, []);
   S.ZA = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: await imp(S.QB) }, a.privateKey, 256));
   S.ZB = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: await imp(S.QA) }, b.privateKey, 256));
   S.KA = await hkdf(S.ZA); S.KB = await hkdf(S.ZB);
 }
 async function seal() {
-  S.nonce = crypto.getRandomValues(new Uint8Array(12)); /* every version of the message gets a fresh nonce */
+  S.nonce = crypto.getRandomValues(new Uint8Array(12));
   S.PT = enc.encode(S.msg);
   S.C = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: S.nonce, tagLength: 128 }, await aesKey(S.KA, "encrypt"), S.PT));
 }
 async function openWith(key, bytes) {
   try { return dec.decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: S.nonce, tagLength: 128 }, await aesKey(key, "decrypt"), bytes)); }
-  catch (e) { return null; }
+  catch { return null; }
 }
 
-/* ───────── the world: Alice — the connection — Eve listening at its midpoint — Bob ───────── */
+/* ───────── the world ─────────
+   Three people in a row, each with a column under them: what they hold. Rows mean the same thing in every column:
+   public, private, mixtures, result. The wire exists only while something is being sent. */
 const NS = "http://www.w3.org/2000/svg";
 function E(tag, at, p) { const n = document.createElementNS(NS, tag); for (const k in at) n.setAttribute(k, at[k]); p && p.appendChild(n); return n; }
-const VW = 420, VH = 246;
-/* one row, read left to right: Alice beside her iPhone, Eve peering over her laptop, Bob beside his iPhone,
-   one wire under all three. People are the film's own portraits (src/app.tsx SPRITE), each sized by its own ratio. */
-const SPR = {
-  A: { src: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAElCAMAAACWK11EAAAAqFBMVEXy1a9dIx6bKR338OHTsZyhaF7gTiDHbkSxm5KiTizhmF0pICVjWFTxlzLdOh+th3f9zXBxRC1aPESGOEU0Nkc4QzinfYH+wTkAAAAOCQsrGBjLc0JJKCMaERTVOyE6IiGPFxbFazuxJRr76czlSCTQNh05IB7aQiRvNSXwVCd0FBVMJBuTRSnKcT2uWDK6ZTlNFxSHOiWmHBcsCgrIqJbFLBtsDA9tKRpakpYYAAAAOHRSTlP///////////////////////////////8A//////////////////////////////////////////Wap1EAADdmSURBVHja1Z2JYtrI0qiR2AzYOJ5zzn8jgZDAIBTEIpAx7/9mt7beJIFx4mRmeiaO9+ijlq6urq5uff+bR17keT5NwzSMf+n3tP52kBBA8hBAwn83CCCkBYCE/3KQvAhTkAioVvxrJH8zSO55UzPifylIDs+eT22QX9CvPwgCTwoWDS5qKtaB7qoGMgqj6J8PkofpVIOUCDKtgoRh8I+XCJg0+qg8FYngDKJQYnr7rwDJPDKJFB9ZJDKtDAQNR1HwjwbJthkOL03jmNxTEBJIntKIcRBIHAXBPxgkvxAHaA+BkA5NkQBEFAMHk7Bq/ZNBwBhYIPjwMdtCCOLAuZBx0ioIfPhPlEhBIB6qFjxzGBFIjj4MxaG0ywYJ1fjHgXiEAooEEglCYJmS00IAVC0Qy78CpECn5XkIEsZKtcjxsp1rzfqHg1CcDn84zk2ZQXmsVBCQIQiiKApp+uTvuNNU/hwITYbp1BZGip8CnQodEHovFhBy0X8rSM5Lv9ABiesgrFSpAYnMd6QCco+C/UaQvApCc6F+zJgeMI1jFyQyILlo4N8NUhQQ34bWQjA1qkVPP2U4x87RQCD+hWkfNO4fIZGLvJiKg1aBqbz0KlJEA4mvq9b0HyCRPKMgcZqyK51SggEfld7NMglY8ClFHCgG7dEknkwpxOT55W8BgSchjhhA8BkpGEkZBHVGQLTeEAj4qzRWAKJU7J7/PonEIYOgREDrg9SWCFpKEwhJBL9ombmZZf4eEPiHBWRKILGjWggCc7xSLcZgieC6S08f+EUSyT8HZNoAMnUkAt+EIClLZGqDhH8viEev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", w: 200, h: 293, k: 1 },
-  B: { src: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAECCAMAAACMgmjKAAAAqFBMVEXVZC6gUCnw06rtmVBXLR/Or5YqHyL48d5hW1/tmi+nmZEpXJdvRy6RdGMbMlijiXOWNx3heET7yWssSXJTb49th6AGPIShydm2hDdEPEFyyOZ8qsk4gruNtM54g3j/wjmQf4CvwLcAAAAJBwolWZj758kwGRX8q2pOJxtsNiP9s3EpYqQWExYVOGwNFysZSYgxJyklXaFVLCEQKE8aQnkcU5X2l1b6pzOAaKsuAAAAOHRSTlP/////////////////////////////////////////////AP///////////////////////////24PXI0AAC5cSURBVHja7Z0Le9pKsq4REm1AF0xwsldmz545J8JCgBA3gf//Pzv1VfVNIN9i7Kw5z+61ktgJYL2qa1dXt3q//uQoy5t9VO9/Qf4XxI3o8P8HyHK5/FuDvOE2l2WwBMbfWiJR+armF2WZLHn8zUFee0lRRMu/P8gbPFEZlctlkiTLv7NqLQ9vMXIeSVkUf08QVpaiW0wylsvosLTjPxEkMiCH/wSQiGy4+9qiqIjKqNAw/xEgL6tWRDgCEf2NQfgCO68tCO7x/33ghFGWh0N+wx/euyUEg7irO0QHGQRBFPSP9/8BIFF0CXI4GIW6vwcIUbQlUub53w8kugYpy5dBSgLJteGQV7v6wLJ8T5Z/I5DIKE3igViJBHZcSiQvIhmX16zf+cUgfKlyu5NCFb7VeAyBgT3Q/S/04NDCHrkrJBVfDoJrTLRq5Yr/7gpkaTlIGsSQc1jht8krrhygfNIXghQMIpeqcmg+3U62magDJNIgJA768mBxl5E1NP1CVXw5yNKCFLkx4edASgdiAn03SKG+XiLJNUj5HAgFlmVEGIokUhQORJt95IWkL5dIsXQ2om/1wbMRc2WB87w6YaGJiSW9d+/QIF8eR2TGJwmu05lDeYi0IhlNc6/wNOjey1w87VPvi5a3k0i0vAAhez9IiaHlsOQVlL4QGxQJ0bIL5J1R/2YgkQ9yEBCyhuhiKmVRI/nrCBL5oyB0kbaaQyCRBmF3FGkQbQZlF4gOIdC4TtUqvgrETyGMakECuE5hQNkKkiLVijpAiBxWjcQ4uL8C+bKkMfB+oDEK8UTla6MdQoy7lVz5oK3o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", w: 200, h: 258, k: 0.880 },
-  E: { src: "data:image/png;base64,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", w: 200, h: 260, k: 0.887 },
+
+const VW = 360, VH = 378;
+const CX = { A: 60, E: 180, B: 300 };
+const ROW = { pub: 162, priv: 206, mix: 256, res: 302 };
+const IN = { A: CX.A + 22, B: CX.B - 22 }, OUT = { A: CX.A - 22, B: CX.B + 22 };
+const R = 16, WY = 362, TOP = 136, FRONT = 330, EDGE_H = 8, TAPY = FRONT + EDGE_H, FIG_S = 1.45;
+const NY = 20; /* names sit above the heads */
+const COL = { A: "#ffb45e", B: "#6ac4ff", E: "#d18cff" }; /* light for travelling things only */
+const HAIR = "#4a4a4e", EDGE = "#6e6e73";
+/* light comes from the upper left; everything is a soft, low-detail solid */
+const hexRGB = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const shade = (h, f) => css(hexRGB(h).map((v) => Math.max(0, Math.min(255, Math.round(f > 0 ? v + (255 - v) * f : v * (1 + f))))));
+const PEOPLE = {
+  A: { skin: "#9c6644", hair: "#2b1a14", top: "#d9573a", bun: true, smile: true },
+  B: { skin: "#e6b08a", hair: "#6a4426", top: "#3d78d8", smile: true },
+  E: { skin: "#d59c7c", hair: "#251c30", top: "#4a3468", hood: "#5c3f86" },
 };
-const FIGW = 61.4;                        /* the three portraits share one width; heights follow each sprite (Bob ×0.880, Eve ×0.887) */
-const PH = { w: 84, h: 176, top: 8 };     /* an iPhone, 390 × 844 points scaled into the world */
-const X = { A: 4 + FIGW - 10 + PH.w / 2, E: VW / 2 }; X.B = VW - X.A;
-const R = 14, WY = 222, NY = 204;
-const PT = (PH.w - 6) / 390;
-const SCR = (k) => ({ x: X[k] - PH.w / 2 + 3, y: PH.top + 3, w: PH.w - 6, h: PH.h - 6 });
-const wy = (pt) => PH.top + 3 + pt * PT;
-const wx = (k, pt) => SCR(k).x + pt * PT;
-const ROW = [wy(330), wy(500), wy(670)];
-const EVS = { x: X.E - 56, y: 60, w: 112, h: 118 };
-const EROW = [EVS.y + 38, EVS.y + 62, EVS.y + 90];
-/* where each device meets the wire: the bottom edge, at its centre */
-const BOT = { A: PH.top + PH.h, B: PH.top + PH.h, E: EVS.y + EVS.h + 10 };
-/* the portraits: Alice and Bob stand at the outer side of their phones (the phone overlaps the shoulder),
-   Eve's head shows over her laptop's lid */
-const FIG = { A: { x: 4, base: BOT.A }, B: { x: VW - 4 - FIGW, base: BOT.B }, E: { x: X.E - FIGW / 2, top: 2 } };
-const SIDE = { AE: (X.A + PH.w / 2 + EVS.x) / 2, EB: (EVS.x + EVS.w + X.B - PH.w / 2) / 2 };
-const COL = { A: "#ffb45e", B: "#6ac4ff", E: "#d18cff" }; /* light for routes only, never for text */
-const INK = "#000", HAIR = "#3a3a3c", EDGE = "#6e6e73";
-/* the camera reframes the same world; it never replaces it. A close-up frames one person and their device. */
-const CAM = { wide: [0, 0, VW, VH], A: [0, 2, 146, 190], E: [X.E - 72, 0, 144, 192], B: [VW - 146, 2, 146, 190] };
+const CAM = {
+  wide: [0, 0, VW, VH],
+  lab: [30, 110, 300, 240],
+  A: [0, 136, 124, 214], B: [VW - 124, 136, 124, 214],
+  phA: [0, TOP - 7, 120, 210], phB: [VW - 120, TOP - 7, 120, 210], meA: [0, 30, 124, 306],
+};
 const ease = (q) => q * q * (3 - 2 * q), lin = (q) => q, inout = (q) => (q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2);
 function overlapFrac(d, r) { if (d >= 2 * r) return 0; if (d <= 0) return 1; const a = 2 * r * r * Math.acos(d / (2 * r)) - (d / 2) * Math.sqrt(4 * r * r - d * d); return a / (Math.PI * r * r); }
-const short = (s, n = 10) => "“" + ([...s].length > n ? [...s].slice(0, n - 1).join("") + "…" : s) + "”";
 
-/* ───────── the devices ─────────
-   Alice and Bob hold iPhones; what they do happens in iMessage. Their screens are drawn in iPhone points (390 × 844)
-   and scaled into the world, so the same picture holds at every size. Message type is set large (like iOS's
-   larger text settings) because it is a phone shown inside a screen. Eve is not in the conversation: she has a
-   capture laptop tapped into the café Wi‑Fi, and it shows only what an observer can actually see. */
+/* ───────── iMessage, only where the human stakes are: the start and the end ───────── */
 const MONO = "ui-monospace,SFMono-Regular,Menlo,monospace";
 const IOS = { blue: "#0A84FF", grey: "#262628", sub: "#8E8E93", sep: "#2C2C2E", head: "#111113" };
-const FS = 24, LH = 30;   /* one step up from iOS's default 17 pt, the "Larger Text" a phone shown in a picture needs; nothing bigger */
-const KBY = 554;           /* the keyboard's top edge, in points */
+const FS = 24, LH = 30;
+const PH = { w: 94, h: 200 };
 function T(p, x, y, s, size, at = {}) { const t = E("text", { x, y, "font-size": size, fill: "#fff", ...at }, p); t.textContent = s; return t; }
 function wrapText(s, maxW, fs = FS) {
   const cpl = Math.max(6, Math.floor(maxW / (fs * 0.53))), out = []; let cur = "";
   for (const w of s.split(" ")) { const nx = cur ? cur + " " + w : w; if (nx.length > cpl && cur) { out.push(cur); cur = w; } else cur = nx; }
   if (cur) out.push(cur);
-  return out.length ? out.slice(0, 3) : [""];
+  return out.slice(0, 3);
 }
-const KEYS = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 class Phone {
   constructor(k, parent, defs) {
     this.k = k; this.peer = k === "A" ? "Bob" : "Alice";
-    const s = SCR(k);
-    this.g = E("g", { class: "phone" }, parent);
-    E("rect", { x: X[k] - PH.w / 2, y: PH.top, width: PH.w, height: PH.h, rx: 13, fill: "#0b0b0c", stroke: EDGE, "stroke-width": 0.7 }, this.g);
-    const cp = E("clipPath", { id: "scr" + k }, defs); E("rect", { x: s.x, y: s.y, width: s.w, height: s.h, rx: 10 }, cp);
-    const clip = E("g", { "clip-path": `url(#scr${k})` }, this.g);
-    this.ui = E("g", { transform: `translate(${s.x} ${s.y}) scale(${PT})`, class: "ios" }, clip);
-    this.st = { msgs: [], draft: "", kb: false, sheet: null, key: null, pressed: "", sealedDraft: null };
-    this.at = [];
-    this.render();
+    const x = CX[k] - PH.w / 2, y = TOP - 6; this.box = { x, y };
+    this.pt = (PH.w - 6) / 390;
+    this.g = E("g", { class: "layer", opacity: 0 }, parent);
+    E("rect", { x, y, width: PH.w, height: PH.h, rx: 15, fill: "#0b0b0c", stroke: EDGE, "stroke-width": 0.7 }, this.g);
+    const cp = E("clipPath", { id: "scr" + k }, defs); E("rect", { x: x + 3, y: y + 3, width: PH.w - 6, height: PH.h - 6, rx: 12 }, cp);
+    this.ui = E("g", { transform: `translate(${x + 3} ${y + 3}) scale(${this.pt})`, class: "ios" }, E("g", { "clip-path": `url(#scr${k})` }, this.g));
+    this.st = { msgs: [], draft: "", key: null, sealedDraft: null };
+    this.at = []; this.render();
   }
+  show(on) { this.g.setAttribute("opacity", on ? 1 : 0); }
   set(p) { Object.assign(this.st, p); this.render(); }
-  push(m) { this.st.msgs = [...this.st.msgs, m]; this.render(); }
-  get compY() { return this.st.kb ? KBY - 50 : 844 - 34 - 46; }
+  world(i) { const a = this.at[i]; return { x: this.box.x + 3 + a.x * this.pt, y: this.box.y + 3 + a.y * this.pt }; }
+  get keyAt() { return { x: this.box.x + 3 + 335 * this.pt, y: this.box.y + 3 + 81 * this.pt }; }
+  get compAt() { return { x: this.box.x + 3 + 200 * this.pt, y: this.box.y + 3 + 783 * this.pt }; }
   render() {
     const u = this.ui, st = this.st; u.replaceChildren(); this.at = [];
     E("rect", { x: 0, y: 0, width: 390, height: 844, fill: "#000" }, u);
-    /* the conversation, newest at the bottom, just above the composer */
-    let y = (st.sheet ? 172 : this.compY) - 14, prev = null;
+    let y = 750, prev = null;
     for (let i = st.msgs.length - 1; i >= 0 && y > 190; i--) {
       const m = st.msgs[i];
       if (prev !== null && prev !== !!m.me) y -= 8; prev = !!m.me;
-      if (m.sys) { const L = wrapText(m.sys, 330, 16); L.forEach((l, j) => T(u, 195, y - (L.length - 1 - j) * 21, l, 16, { "text-anchor": "middle", fill: m.col || IOS.sub })); y -= 21 * L.length + 12; continue; }
-      if (m.me && m.status) { T(u, 368, y, m.status, 15, { "text-anchor": "end", fill: m.statusCol || IOS.sub, "font-weight": 500 }); y -= 22; }
+      if (m.me && m.status) { T(u, 368, y, m.status, 15, { "text-anchor": "end", fill: IOS.sub, "font-weight": 500 }); y -= 22; }
       let w, h, lines = null;
-      if (m.sealed) { w = 8 * 22 + 7 * 4 + 28; h = 2 * 22 + 4 + 24; }
+      if (m.sealed) { w = 8 * 26 + 24; h = 2 * 26 + 20; }
       else { lines = wrapText(m.text, 262); w = Math.min(300, Math.max(...lines.map((l) => l.length)) * FS * 0.53 + 32); h = lines.length * LH + 14; }
       const x = m.me ? 370 - w : 20, top = y - h, g = E("g", {}, u);
       if (m.sealed) {
-        /* sealed bytes look like nothing: a bubble of byte colours, no words */
         E("rect", { x, y: top, width: w, height: h, rx: 18, fill: IOS.grey }, g);
         for (let j = 0; j < 16 && j < m.sealed.length; j++) E("rect", { x: x + 14 + (j % 8) * 26, y: top + 12 + Math.floor(j / 8) * 26, width: 22, height: 22, rx: 4, fill: byteCol(m.sealed[j]) }, g);
       } else {
         const fill = m.me ? IOS.blue : IOS.grey, tx = m.me ? x + w : x, d = m.me ? 1 : -1;
-        E("path", { d: `M${tx - 14 * d},${y - 18} Q${tx - 1 * d},${y - 2} ${tx + 6 * d},${y} Q${tx - 7 * d},${y + 2} ${tx - 20 * d},${y - 7} Z`, fill }, g);
+        E("path", { d: `M${tx - 14 * d},${y - 18} Q${tx - d},${y - 2} ${tx + 6 * d},${y} Q${tx - 7 * d},${y + 2} ${tx - 20 * d},${y - 7} Z`, fill }, g);
         E("rect", { x, y: top, width: w, height: h, rx: 18, fill }, g);
-        lines.forEach((l, j) => T(g, x + 16, top + 7 + LH * (j + 1) - 8, l, FS, { fill: "#fff" }));
+        lines.forEach((l, j) => T(g, x + 16, top + 7 + LH * (j + 1) - 8, l, FS));
       }
       this.at[i] = { x: x + w / 2, y: top + h / 2 };
       y = top - 6;
     }
-    /* one system cue, as iMessage shows it: when the conversation started */
-    if (!st.sheet && st.msgs.length && y > 200) T(u, 195, y - 12, "Today 9:41", 15, { "text-anchor": "middle", fill: IOS.sub, "font-weight": 500 });
-    /* the chat header: who this conversation is with */
     E("rect", { x: 0, y: 0, width: 390, height: 150, fill: IOS.head }, u);
     E("line", { x1: 0, y1: 150, x2: 390, y2: 150, stroke: IOS.sep, "stroke-width": 1 }, u);
     E("path", { d: "M34 64 L22 78 L34 92", fill: "none", stroke: IOS.blue, "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round" }, u);
     E("circle", { cx: 195, cy: 82, r: 27, fill: "#636366" }, u);
     T(u, 195, 92, this.peer[0], 26, { "text-anchor": "middle", "font-weight": 600 });
-    T(u, 195, 134, this.peer, 15, { "text-anchor": "middle", fill: "#fff" });
-    if (st.key) {
-      E("rect", { x: 296, y: 66, width: 78, height: 30, rx: 15, fill: byteCol(st.key[0]) }, u);
-      T(u, 335, 87, "K " + hexs(st.key, 2), 15, { "text-anchor": "middle", "font-family": MONO });
-    }
-    if (!st.sheet) {
-      /* the composer: + and the message field; the keyboard only while Alice is typing */
-      const cy = this.compY;
-      E("circle", { cx: 38, cy: cy + 19, r: 17, fill: "#2c2c2e" }, u);
-      E("path", { d: `M38 ${cy + 11} V${cy + 27} M30 ${cy + 19} H46`, stroke: "#aeaeb2", "stroke-width": 2.6, "stroke-linecap": "round" }, u);
-      E("rect", { x: 64, y: cy, width: 308, height: 38, rx: 19, fill: "none", stroke: "#3a3a3c", "stroke-width": 1.5 }, u);
-      if (st.sealedDraft) {
-        for (let j = 0; j < 8; j++) E("rect", { x: 78 + j * 26, y: cy + 8, width: 22, height: 22, rx: 4, fill: byteCol(st.sealedDraft[j]) }, u);
-      } else if (st.draft) {
-        const chars = [...st.draft], d = chars.length > 19 ? "…" + chars.slice(-18).join("") : st.draft;
-        T(u, 80, cy + 26, d, 20);
-        if (st.kb) E("rect", { x: 82 + [...d].length * 10.4, y: cy + 9, width: 2.5, height: 21, rx: 1.2, fill: IOS.blue, class: "caret" }, u);
-      } else {
-        T(u, 80, cy + 26, "iMessage", 20, { fill: "#636366" });
-        if (st.kb) E("rect", { x: 78, y: cy + 9, width: 2.5, height: 21, rx: 1.2, fill: IOS.blue, class: "caret" }, u);
-      }
-      if (st.draft || st.sealedDraft) {
-        const on = st.pressed === "send";
-        E("circle", { cx: 354, cy: cy + 19, r: on ? 16 : 14, fill: IOS.blue }, u);
-        E("path", { d: `M354 ${cy + 27} V${cy + 11} M347 ${cy + 17} L354 ${cy + 10} L361 ${cy + 17}`, fill: "none", stroke: "#fff", "stroke-width": 2.8, "stroke-linecap": "round", "stroke-linejoin": "round" }, u);
-      }
-      if (st.kb) {
-        E("rect", { x: 0, y: KBY, width: 390, height: 844 - KBY, fill: "#161618" }, u);
-        const kw = 33, gap = 5.6;
-        KEYS.forEach((row, r) => {
-          const n = row.length, x0 = (390 - n * kw - (n - 1) * gap) / 2, yy = KBY + 10 + r * 54;
-          [...row].forEach((c, i) => {
-            const on = st.pressed === c;
-            E("rect", { x: x0 + i * (kw + gap), y: yy, width: kw, height: 44, rx: 6, fill: on ? "#8e8e93" : "#4a4a4c" }, u);
-            T(u, x0 + i * (kw + gap) + kw / 2, yy + 30, c, 21, { "text-anchor": "middle" });
-          });
-        });
-        const by = KBY + 10 + 3 * 54;
-        E("rect", { x: 6, y: by - 54, width: 44, height: 44, rx: 6, fill: "#2c2c2e" }, u);
-        E("rect", { x: 340, y: by - 54, width: 44, height: 44, rx: 6, fill: "#2c2c2e" }, u);
-        E("rect", { x: 6, y: by, width: 88, height: 44, rx: 6, fill: "#2c2c2e" }, u);
-        E("rect", { x: 100, y: by, width: 190, height: 44, rx: 6, fill: st.pressed === " " ? "#8e8e93" : "#4a4a4c" }, u);
-        E("rect", { x: 296, y: by, width: 88, height: 44, rx: 6, fill: "#2c2c2e" }, u);
-      }
-    } else {
-      /* under the hood: before this chat can be private, the phones agree a secret — a sheet over the conversation */
-      E("rect", { x: 0, y: 172, width: 390, height: 700, rx: 28, fill: "#1C1C1E" }, u);
-      E("rect", { x: 177, y: 181, width: 36, height: 5, rx: 2.5, fill: "#48484A" }, u);
-      T(u, 24, 224, st.sheet.title, 20, { "font-weight": 600 });
-      T(u, 24, 250, st.sheet.sub, 16, { fill: st.sheet.col || IOS.sub });
+    T(u, 195, 134, this.peer, 15, { "text-anchor": "middle" });
+    if (st.key) { E("rect", { x: 296, y: 66, width: 78, height: 30, rx: 15, fill: byteCol(st.key[0]) }, u); T(u, 335, 87, "K " + hexs(st.key, 2), 15, { "text-anchor": "middle", "font-family": MONO }); }
+    const cy = 764;
+    E("circle", { cx: 38, cy: cy + 19, r: 17, fill: "#2c2c2e" }, u);
+    E("path", { d: `M38 ${cy + 11} V${cy + 27} M30 ${cy + 19} H46`, stroke: "#aeaeb2", "stroke-width": 2.6, "stroke-linecap": "round" }, u);
+    E("rect", { x: 64, y: cy, width: 308, height: 38, rx: 19, fill: "none", stroke: "#3a3a3c", "stroke-width": 1.5 }, u);
+    if (st.sealedDraft) for (let j = 0; j < 8; j++) E("rect", { x: 78 + j * 26, y: cy + 8, width: 22, height: 22, rx: 4, fill: byteCol(st.sealedDraft[j]) }, u);
+    else T(u, 80, cy + 26, st.draft || "iMessage", 20, { fill: st.draft ? "#fff" : "#636366" });
+    if (st.draft || st.sealedDraft) {
+      E("circle", { cx: 354, cy: cy + 19, r: 14, fill: IOS.blue }, u);
+      E("path", { d: `M354 ${cy + 27} V${cy + 11} M347 ${cy + 17} L354 ${cy + 10} L361 ${cy + 17}`, fill: "none", stroke: "#fff", "stroke-width": 2.8, "stroke-linecap": "round", "stroke-linejoin": "round" }, u);
     }
     E("rect", { x: 128, y: 830, width: 134, height: 5, rx: 2.5, fill: "#fff", opacity: 0.6 }, u);
   }
 }
-class Capture {
-  constructor(parent) {
-    const s = EVS;
-    this.g = E("g", { class: "capture" }, parent);
-    /* a laptop, drawn as plainly as the phones: lid in ink, screen of paper, base */
-    E("path", { d: `M${s.x - 12},${s.y + s.h + 5} L${s.x + s.w + 12},${s.y + s.h + 5} L${s.x + s.w + 5},${s.y + s.h + 10} L${s.x - 5},${s.y + s.h + 10} Z`, fill: "#0b0b0c", stroke: EDGE, "stroke-width": 0.7, "stroke-linejoin": "round" }, this.g);
-    E("rect", { x: s.x - 4, y: s.y - 4, width: s.w + 8, height: s.h + 9, rx: 6, fill: "#0b0b0c", stroke: EDGE, "stroke-width": 0.7 }, this.g);
-    E("rect", { x: s.x, y: s.y, width: s.w, height: s.h, rx: 2.5, fill: "#000" }, this.g);
-    this.c = E("g", {}, this.g);
-    this.st = { rows: [], status: null };
-    this.render();
-  }
-  set(p) { Object.assign(this.st, p); this.render(); }
-  log(r) { this.st.rows = [...this.st.rows, r].slice(-4); this.render(); }
-  render() {
-    const c = this.c, s = EVS, st = this.st; c.replaceChildren();
-    T(c, s.x + 6, s.y + 11, "Copied from the Wi‑Fi", 6.6, { fill: "#f5f5f7", "font-weight": 600 });
-    E("line", { x1: s.x + 6, y1: s.y + 15.5, x2: s.x + s.w - 6, y2: s.y + 15.5, stroke: "#2c2c2e", "stroke-width": 0.5 }, c);
-    st.rows.forEach((r, i) => {
-      const y = s.y + 25 + i * 9;
-      if (r.sw) E("circle", { cx: s.x + s.w - 9, cy: y - 2.2, r: 3.2, fill: r.sw, stroke: "none" }, c);
-      T(c, s.x + 6, y, r.t, 6, { fill: r.col || "#a1a1a6", "font-family": MONO });
-    });
-    if (st.status) {
-      const f = st.status.fail, y = s.y + s.h - 4;
-      T(c, s.x + 6, y, st.status.t, 6.6, { fill: f ? FAILC : "#f5f5f7", "font-weight": 600 });
-    }
-  }
-}
 
+/* a table seen from the front and a little above: back edge narrower than the front, a lit top and a darker edge,
+   and a soft shadow on the floor */
+function table(cx, p, top = TOP, front = FRONT, back = 46, fw = 54) {
+  E("ellipse", { cx: cx + 3, cy: front + EDGE_H + 3, rx: fw + 4, ry: 6, fill: "#000", opacity: 0.7, filter: "url(#soft)" }, p);
+  E("path", { d: `M${cx - fw},${front} L${cx + fw},${front} L${cx + fw},${front + EDGE_H} Q${cx + fw},${front + EDGE_H + 2} ${cx + fw - 2},${front + EDGE_H + 2} L${cx - fw + 2},${front + EDGE_H + 2} Q${cx - fw},${front + EDGE_H + 2} ${cx - fw},${front + EDGE_H} Z`, fill: "#18181b" }, p);
+  E("path", { d: `M${cx - back + 4},${top} L${cx + back - 4},${top} Q${cx + back},${top} ${cx + back + 0.6},${top + 4} L${cx + fw},${front} L${cx - fw},${front} L${cx - back - 0.6},${top + 4} Q${cx - back},${top} ${cx - back + 4},${top} Z`, fill: "url(#tabletop)", stroke: "#45454b", "stroke-width": 0.5 }, p);
+}
+/* a person: rounded, low-detail, lit from the upper left; only head and shoulders show above their table */
+function person(k, p, d) {
+  const P = PEOPLE[k], x = CX[k], hy = TOP - 48, outer = E("g", { class: "fig" }, p);
+  const g = E("g", { transform: `translate(${x} ${TOP}) scale(${FIG_S}) translate(${-x} ${-TOP})` }, outer);
+  const rg = (id, c) => { const r = E("radialGradient", { id, cx: "38%", cy: "32%", r: "75%" }, d); E("stop", { offset: "0", "stop-color": shade(c, 0.28) }, r); E("stop", { offset: ".65", "stop-color": c }, r); E("stop", { offset: "1", "stop-color": shade(c, -0.35) }, r); return `url(#${id})`; };
+  /* body: rounded shoulders going down behind the table */
+  E("path", { d: `M${x - 25},${TOP + 6} L${x - 25},${hy + 34} Q${x - 25},${hy + 18} ${x - 9},${hy + 16} L${x + 9},${hy + 16} Q${x + 25},${hy + 18} ${x + 25},${hy + 34} L${x + 25},${TOP + 6} Z`, fill: rg("top" + k, P.top) }, g);
+  if (P.hood) E("path", { d: `M${x - 19},${hy + 8} Q${x - 22},${hy - 20} ${x},${hy - 22} Q${x + 22},${hy - 20} ${x + 19},${hy + 8} Q${x + 10},${hy + 20} ${x},${hy + 20} Q${x - 10},${hy + 20} ${x - 19},${hy + 8} Z`, fill: rg("hood" + k, P.hood) }, g);
+  E("rect", { x: x - 5, y: hy + 8, width: 10, height: 10, rx: 3, fill: shade(P.skin, -0.2) }, g);
+  if (P.bun) { E("circle", { cx: x + 3, cy: hy - 21, r: 8, fill: rg("bun" + k, P.hair) }, g); E("circle", { cx: x - 13, cy: hy - 2, r: 8, fill: rg("cl" + k, P.hair) }, g); E("circle", { cx: x + 13, cy: hy - 2, r: 8, fill: rg("cr" + k, P.hair) }, g); }
+  E("circle", { cx: x, cy: hy, r: 13, fill: rg("skin" + k, P.skin) }, g);
+  if (!P.hood) E("path", { d: k === "A" ? `M${x - 14},${hy - 1} Q${x - 15},${hy - 16} ${x},${hy - 16} Q${x + 15},${hy - 16} ${x + 14},${hy - 1} Q${x + 7},${hy - 9} ${x - 2},${hy - 8} Q${x - 9},${hy - 7} ${x - 14},${hy - 1} Z`
+    : `M${x - 14},${hy - 2} Q${x - 16},${hy - 17} ${x - 1},${hy - 17} Q${x + 16},${hy - 17} ${x + 14},${hy - 3} Q${x + 9},${hy - 10} ${x + 2},${hy - 9} L${x - 4},${hy - 12} Q${x - 8},${hy - 7} ${x - 14},${hy - 2} Z`, fill: rg("hair" + k, P.hair) }, g);
+  else E("path", { d: `M${x - 13},${hy - 3} Q${x - 10},${hy - 13} ${x + 1},${hy - 13} Q${x + 12},${hy - 12} ${x + 13},${hy - 2} Q${x + 4},${hy - 8} ${x - 13},${hy - 3} Z`, fill: P.hair }, g);
+  if (k === "A") E("path", { d: `M${x - 13},${hy - 7} Q${x},${hy - 13} ${x + 13},${hy - 7}`, fill: "none", stroke: "#e2553b", "stroke-width": 2.2, "stroke-linecap": "round" }, g);
+  if (k === "B") E("rect", { x: x - 11, y: hy - 15, width: 22, height: 5, rx: 2.5, fill: "#2f4f6e", stroke: "#9fd2ff", "stroke-width": 0.6 }, g);
+  for (const dx of [-4.6, 4.6]) E("ellipse", { cx: x + dx, cy: hy + 2, rx: 1.5, ry: 1.9, fill: "#1a1210" }, g);
+  E("path", { d: P.smile ? `M${x - 3.5},${hy + 7} Q${x},${hy + 9.5} ${x + 3.5},${hy + 7}` : `M${x - 3},${hy + 8} L${x + 3},${hy + 7.4}`, fill: "none", stroke: "#3a1f18", "stroke-width": 1, "stroke-linecap": "round" }, g);
+  return outer;
+}
 class Scene {
   constructor(svg) {
-    this.svg = svg; this.o = {}; this.tw = []; this.token = 0; this.k = 1;
-    this.vb = CAM.wide.slice(); this.camT = null;
-    this.defs = E("defs", {}, svg);
-    const w = (this.gWorld = E("g", {}, svg));
-    this.mk = E("defs", {}, svg);
-    /* the only glow on the page: a thin line of light where something is travelling */
-    const bf = E("filter", { id: "beam", x: "-20%", y: "-20%", width: "140%", height: "140%" }, this.mk);
+    this.svg = svg; this.o = {}; this.tw = []; this.token = 0; this.k = 1; this.a = 1;
+    this.vb = CAM.wide.slice(); this.camT = null; this.camName = "wide"; this.focus = null;
+    const d = (this.mk = E("defs", {}, svg)); this.defs = E("defs", {}, svg);
+    /* the only glow: a thin line of light under something travelling */
+    const bf = E("filter", { id: "beam", x: "-20%", y: "-20%", width: "140%", height: "140%" }, d);
     E("feGaussianBlur", { in: "SourceGraphic", stdDeviation: 1.1, result: "b" }, bf);
     const fm = E("feMerge", {}, bf); E("feMergeNode", { in: "b" }, fm); E("feMergeNode", { in: "b" }, fm); E("feMergeNode", { in: "SourceGraphic" }, fm);
-    /* the connection: one line from the bottom of Alice's phone, under everyone, up to the bottom of Bob's */
-    this.wire = E("path", { d: `M${X.A},${BOT.A} V${WY} H${X.B} V${BOT.B}`, fill: "none", stroke: HAIR, "stroke-width": 0.8, "stroke-linejoin": "round" }, w);
-    this.who = {}; this.fig = {}; this.dev = {};
+    /* paint has a soft sheen, so it reads as material, not as a UI dot */
+    const sh = E("radialGradient", { id: "sheen", cx: "35%", cy: "30%", r: "75%" }, d);
+    E("stop", { offset: "0", "stop-color": "#fff", "stop-opacity": 0.22 }, sh); E("stop", { offset: ".55", "stop-color": "#fff", "stop-opacity": 0 }, sh); E("stop", { offset: "1", "stop-color": "#000", "stop-opacity": 0.18 }, sh);
+    /* the floor: one soft pool of light the whole café stands in */
+    const fl = E("radialGradient", { id: "floor", cx: "50%", cy: "50%", r: "50%" }, d);
+    E("stop", { offset: "0", "stop-color": "#2a2a2f", "stop-opacity": 1 }, fl); E("stop", { offset: "1", "stop-color": "#000", "stop-opacity": 0 }, fl);
+    E("ellipse", { cx: VW / 2, cy: 352, rx: 230, ry: 70, fill: "url(#floor)" }, svg);
+    const soft = E("filter", { id: "soft", x: "-50%", y: "-50%", width: "200%", height: "200%" }, d); E("feGaussianBlur", { stdDeviation: 2.2 }, soft);
+    const tg = E("linearGradient", { id: "tabletop", x1: 0, y1: 0, x2: 0, y2: 1 }, d);
+    E("stop", { offset: "0", "stop-color": "#2b2b30" }, tg); E("stop", { offset: "1", "stop-color": "#36363c" }, tg);
+    /* the people: each stands behind their own table; what they hold sits on it */
+    this.gCast = E("g", { class: "layer" }, svg); this.who = {}; this.fig = {};
     for (const k of ["A", "E", "B"]) {
-      const g = (this.who[k] = E("g", { class: "who" }, w));
-      const sp = SPR[k], f = FIG[k], fh = (FIGW * sp.h) / sp.w;
-      /* the person first, the device in front of them */
-      this.fig[k] = E("image", { href: sp.src, x: f.x, y: f.top ?? f.base - fh, width: FIGW, height: fh, class: "fig", "aria-hidden": "true" }, g);
-      this.dev[k] = k === "E" ? new Capture(g) : new Phone(k, g, this.mk);
-      if (k === "E") {
-        /* Eve's tap: dashed because it is not a connection anyone agreed to; it meets the wire at one marked point */
-        E("line", { x1: X.E, y1: BOT.E, x2: X.E, y2: WY, stroke: "#8e8e93", "stroke-width": 0.8, "stroke-dasharray": "1.6 1.6" }, g);
-        E("circle", { cx: X.E, cy: WY, r: 1.7, fill: "#8e8e93" }, g);
-      }
-      g.nm = E("text", { x: k === "A" ? FIG.A.x : k === "B" ? FIG.B.x + FIGW : X.E - 8, y: NY, "text-anchor": k === "A" ? "start" : "end", class: "nm" }, g);
-      g.nm.textContent = k === "A" ? "Alice · you" : k === "B" ? "Bob" : "Eve";
+      const g = (this.who[k] = E("g", { class: "who" }, this.gCast));
+      this.fig[k] = person(k, g, d);
+      table(CX[k], g);
+      const t = E("text", { x: CX[k], y: NY, "text-anchor": "middle", class: "nm" }, g); t.textContent = k === "A" ? "Alice" : k === "B" ? "Bob" : "Eve";
     }
-    this.wl = E("text", { x: X.E, y: WY + 15, "text-anchor": "middle", class: "wl" }, w);
-    this.wl.textContent = "café Wi‑Fi";
-    /* what crossed stays drawn: the route each thing took, in its sender's colour */
-    this.gTrail = E("g", {}, svg);
-    this.gObj = E("g", {}, svg); this.gLens = E("g", {}, svg);
+    this.gLab = E("g", { class: "layer", opacity: 0 }, svg); table(180, this.gLab, 150, 320, 132, 152);
+    /* the connection: Alice's end, Bob's end, and Eve's tap meeting it at one marked point */
+    this.gNet = E("g", { class: "layer", opacity: 0 }, svg);
+    E("path", { d: `M${CX.A},${TAPY} V${WY} H${CX.B} V${TAPY}`, fill: "none", stroke: HAIR, "stroke-width": 0.9, "stroke-linejoin": "round" }, this.gNet);
+    E("line", { x1: CX.E, y1: TAPY, x2: CX.E, y2: WY, stroke: "#8e8e93", "stroke-width": 0.9, "stroke-dasharray": "1.6 1.6" }, this.gNet);
+    E("circle", { cx: CX.E, cy: WY, r: 1.8, fill: "#8e8e93" }, this.gNet);
+    this.gPh = E("g", {}, svg);
+    this.ph = { A: new Phone("A", this.gPh, d), B: new Phone("B", this.gPh, d) };
+    this.gTrail = E("g", {}, svg); this.gObj = E("g", {}, svg); this.gLens = E("g", {}, svg); this.gTop = E("g", {}, svg);
     new ResizeObserver(() => { if (!this.camT) { this.vb = this.shot(this.camName); svg.setAttribute("viewBox", this.vb.join(" ")); } this.fit(); }).observe(svg);
     requestAnimationFrame((t) => this.frame(t));
   }
-  /* every scene label renders at --t2 on screen whatever the camera does; geometry scales freely */
   fit() {
     const m = this.svg.getScreenCTM(); if (!m || !m.a) return;
     const t2 = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--t2")) || 16;
     const a = m.a, k = t2 / (11 * a); this.a = a;
-    for (const f of Object.values(this.fig)) f.classList.toggle("px", (a * FIGW) / 200 > 1);
     if (Math.abs(k - this.k) > 0.005) { this.k = k; this.svg.style.setProperty("--k", k.toFixed(3)); for (const id in this.o) this.place(this.o[id]); }
   }
-  /* the camera reframes the same world: a close-up frames the active phone (or Eve's laptop) and the person holding it */
   shot(name) {
-    if (!name || name === "wide") return CAM.wide.slice(); /* the whole model, always */
+    if (!name || name === "wide") return CAM.wide.slice();
     const r = this.svg.getBoundingClientRect(), asp = r.width && r.height ? r.width / r.height : 1;
     let [x, y, w, h] = CAM[name];
-    if (w / h < asp) { const nw = Math.min(VW + 120, h * asp); x -= (nw - w) / 2; w = nw; }
-    else { const nh = Math.min(VH, w / asp); y -= (nh - h) / 2; h = nh; }
-    x = Math.max(-60, Math.min(VW + 60 - w, x)); y = Math.max(-6, Math.min(VH - h, y));
+    if (w / h < asp) { const nw = Math.min(VW, h * asp); x -= (nw - w) / 2; w = nw; } else { const nh = Math.min(VH, w / asp); y -= (nh - h) / 2; h = nh; }
+    x = Math.max(0, Math.min(VW - w, x)); y = Math.max(0, Math.min(VH - h, y));
+    if (w >= VW && h < VH) { /* wider than the world: keep it centred */ }
     return [x, y, w, h];
   }
-  /* whoever acts is framed and lit; the others stay where they are, dimmed */
   cam(name, dur = 1000) {
-    this.camName = name; this.focus = name;
+    this.camName = name; this.focus = /^(A|B|phA|phB|meA)$/.test(name) ? name.slice(-1) : null;
     const to = this.shot(name);
     if (FAST || RM || !dur) { this.vb = to; this.camT = null; this.svg.setAttribute("viewBox", to.join(" ")); this.fit(); }
     else this.camT = { from: this.vb.slice(), to, t0: performance.now(), dur };
-    for (const k in this.who) { this.who[k].classList.toggle("off", name !== "wide" && k !== name); this.who[k].classList.toggle("on", k === name); }
+    for (const k in this.who) this.who[k].classList.toggle("off", !!this.focus && k !== this.focus);
     for (const id in this.o) this.place(this.o[id]);
   }
-  /* the actor moves: a small lift of the figure whenever they do something */
+  cast(on) { this.gCast.setAttribute("opacity", on ? 1 : 0); }
+  net(on) { this.gNet.setAttribute("opacity", on ? 1 : 0); }
   hop(k, how = "hop") { if (FAST || RM) return; const f = this.fig[k]; f.classList.remove("hop", "lean", "no"); f.getBoundingClientRect(); f.classList.add(how); }
-  /* a route drawn as it is travelled */
-  trail(k) {
-    const el = E("polyline", { fill: "none", stroke: COL[k], "stroke-width": 0.9, filter: "url(#beam)", "stroke-linejoin": "round", "stroke-linecap": "round" }, this.gTrail);
-    return { el, base: [] };
-  }
+  trail(k) { return { el: E("polyline", { fill: "none", stroke: COL[k], "stroke-width": 0.9, filter: "url(#beam)", "stroke-linejoin": "round", "stroke-linecap": "round" }, this.gTrail), base: [] }; }
   fadeTrail(t) { const el = t.el; el.style.transition = "opacity .7s"; requestAnimationFrame(() => (el.style.opacity = 0)); setTimeout(() => el.remove(), 750); }
-  clearTrails() { this.gTrail.replaceChildren(); }
-  /* move along a polyline at constant speed; the trail follows */
   travel(id, pts, speed = 0.2, tr = null) {
     const o = this.o[id]; if (!o) return Promise.resolve();
     const all = [[o.x, o.y], ...pts], seg = []; let L = 0;
@@ -493,76 +428,73 @@ class Scene {
     if (FAST || RM) { step(1); this.place(o); return Promise.resolve(); }
     return new Promise((res) => this.tw.push({ o, step, t0: performance.now(), dur: Math.max(200, L / speed), fn: lin, res }));
   }
-  showEve(on) { const g = this.who.E; g.style.opacity = on ? "" : "0"; }
-  clear() { $(".card").style.height = ""; this.token++; this.gTrail.replaceChildren(); this.o = {}; this.tw = []; this.gObj.replaceChildren(); this.gLens.replaceChildren(); this.defs.replaceChildren(); }
+  clear() { this.token++; this.wipe(); }
+  /* empty the stage without cancelling the story that is running */
+  wipe() {
+    $(".card").style.height = ""; this.o = {}; this.tw = [];
+    for (const g of [this.gTrail, this.gObj, this.gLens, this.gTop, this.defs]) g.replaceChildren();
+    for (const k of ["A", "B"]) this.ph[k].show(false);
+  }
   ck(tok) { if (tok !== this.token) throw CANCEL; }
   add(id, spec) {
     if (this.o[id]) this.remove(id);
     const g = E("g", {}, this.gObj);
-    const o = { id, x: 0, y: 0, s: 1, op: 1, cap: "", ...spec, g, shape: null, txt: null, stripEl: null, pipsEl: null };
-    if (o.kind === "paint" || o.kind === "slot") o.shape = E("circle", { r: R, class: "shape" }, g);
-    else { o.shape = E("rect", { rx: 6, class: "shape" }, g); if (o.strip) o.stripEl = E("rect", { rx: 1.5 }, g); o.txt = E("text", { "text-anchor": "middle", class: "chipt" }, g); }
-    if (o.pips) o.pipsEl = E("g", {}, g);
-    o.capEl = E("text", { "text-anchor": "middle", class: "cap" }, g);
+    const o = { id, x: 0, y: 0, s: 1, op: 1, ...spec, g };
+    o.shadow = E("ellipse", { fill: "#000", opacity: 0.55, filter: "url(#soft)" }, g);
+    if (o.kind === "paint" || o.kind === "slot") { o.shape = E("circle", { class: "shape" }, g); o.sheen = E("circle", { fill: "url(#sheen)", "pointer-events": "none" }, g); }
+    else o.shape = E("rect", { class: "shape" }, g);
+    o.strip = E("rect", { rx: 1 }, g);
+    o.txt = E("text", { "text-anchor": "middle", class: "chipt" }, g);
     this.o[id] = o; this.paint(o); this.place(o);
     return o;
   }
   remove(id) { const o = this.o[id]; if (!o) return; o.g.remove(); delete this.o[id]; }
+  colourOf(o) { return o.col || mixCol(o.ing); }
   paint(o) {
     const sh = o.shape;
-    if (o.kind === "paint") { const c = o.col || mixCol(o.ing); sh.setAttribute("fill", c); sh.style.setProperty("--own", c); sh.setAttribute("stroke", "rgba(255,255,255,.14)"); sh.setAttribute("stroke-width", 0.5); }
-    if (o.kind === "slot") { sh.setAttribute("fill", "none"); sh.setAttribute("stroke", HAIR); sh.setAttribute("stroke-width", 1); sh.setAttribute("stroke-dasharray", "2.5 2.5"); }
-    if (o.kind === "chip") {
-      sh.setAttribute("fill", o.plain ? "#f5f5f7" : o.fill || "#1c1c1e");
-      sh.setAttribute("stroke", o.plain ? "none" : "#3a3a3c"); sh.setAttribute("stroke-width", 0.5);
-      o.txt.setAttribute("fill", o.plain ? "#000" : "#f5f5f7");
-      o.txt.textContent = o.text;
-      if (o.stripEl) o.stripEl.setAttribute("fill", o.strip);
-    }
-    if (o.copy) { sh.setAttribute("stroke", COL.E); sh.setAttribute("stroke-width", 0.8); sh.removeAttribute("stroke-dasharray"); }
-    if (o.fail) { sh.setAttribute("stroke", FAILC); sh.setAttribute("stroke-width", 1.2); sh.removeAttribute("stroke-dasharray"); }
-    if (o.pipsEl) {
-      o.pipsEl.replaceChildren();
-      for (const k of ["P", "A", "B"]) for (let i = 0; i < (o.ing[k] || 0); i++) E("circle", { fill: css(ING[k]), stroke: "#000", "stroke-width": 1 }, o.pipsEl);
-    }
-    o.capEl.textContent = o.cap;
-    o.capEl.setAttribute("fill", o.capCol || "#a1a1a6");
+    if (o.kind === "paint") { const c = this.colourOf(o); sh.setAttribute("fill", c); sh.style.setProperty("--own", c); sh.setAttribute("stroke", "rgba(255,255,255,.12)"); sh.setAttribute("stroke-width", 0.5); }
+    if (o.kind === "slot") { sh.setAttribute("fill", "none"); sh.setAttribute("stroke", "#8e8e93"); sh.setAttribute("stroke-width", 0.9); sh.setAttribute("stroke-dasharray", "2.4 2.4"); }
+    if (o.kind === "chip") { sh.setAttribute("fill", o.fill || "#1c1c1e"); sh.setAttribute("stroke", o.ring || "#48484a"); sh.setAttribute("stroke-width", o.ring ? 1 : 0.5); o.strip.setAttribute("fill", o.stripCol || "none"); }
+    o.txt.setAttribute("fill", o.kind === "slot" ? "#8e8e93" : "#f5f5f7");
+    o.txt.textContent = o.text || "";
   }
   set(id, props) { const o = this.o[id]; if (!o) return; Object.assign(o, props); this.paint(o); this.place(o); }
   place(o) {
-    const k = this.k;
-    const side = o.x < SIDE.AE ? "A" : o.x > SIDE.EB ? "B" : "E";
-    o.g.setAttribute("opacity", o.op * (this.focus && this.focus !== "wide" && side !== this.focus ? 0.45 : 1));
+    const k = this.k, side = o.x < 120 ? "A" : o.x > 240 ? "B" : "E";
+    o.g.setAttribute("opacity", o.op * (this.focus && side !== this.focus ? 0.35 : 1));
+    const kk = Math.min(k, 1.05);
+    o.txt.style.fontSize = 11 * kk + "px";
     if (o.kind === "paint" || o.kind === "slot") {
-      o.shape.setAttribute("cx", o.x); o.shape.setAttribute("cy", o.y); o.shape.setAttribute("r", R * o.s);
-      o.capEl.setAttribute("x", o.x); o.capEl.setAttribute("y", o.y + R * o.s + 13 * k);
-      if (o.pipsEl) { const ps = [...o.pipsEl.children], n = ps.length; ps.forEach((c, i) => { c.setAttribute("cx", o.x + (i - (n - 1) / 2) * 7.2 * o.s); c.setAttribute("cy", o.y + R * 0.5 * o.s); c.setAttribute("r", 2.9 * o.s); }); }
+      const r = R * o.s * (o.big || 1);
+      for (const c of [o.shape, o.sheen]) { c.setAttribute("cx", o.x); c.setAttribute("cy", o.y); c.setAttribute("r", r); }
+      o.shadow.setAttribute("cx", o.x + r * 0.15); o.shadow.setAttribute("cy", o.y + r * 0.82); o.shadow.setAttribute("rx", r * 0.9); o.shadow.setAttribute("ry", r * 0.3);
+      o.shadow.setAttribute("opacity", o.kind === "paint" ? 0.55 : 0);
+      o.sheen.setAttribute("opacity", o.kind === "paint" ? 1 : 0);
+      o.txt.setAttribute("x", o.x); o.txt.setAttribute("y", o.y + 3.8 * kk);
+      o.strip.setAttribute("width", 0);
     } else {
-      /* a chip is a byte label where it rests; on the wire it travels as a small capsule of its colour,
-         and it never grows past the devices it sits in */
-      const kk = Math.min(k, 0.75), moving = o.s < 0.7, m = (o.s < 1 ? 0.8 : o.s) * kk;
-      let w = Math.max(40, [...o.text].length * 6.8 + 18) * m, h = 24 * m;
+      /* a chip is a value where it rests; on the wire it travels as a small capsule */
+      const moving = o.s < 0.7, m = (o.s < 1 ? 0.8 : o.s) * kk;
+      let w = Math.max(34, [...(o.text || "")].length * 6.7 + (o.stripCol ? 24 : 16)) * m, h = 22 * m;
       if (moving) { w = 16 * kk; h = 8 * kk; }
-      o.txt.style.fontSize = 11 * kk + "px";
+      o.shadow.setAttribute("cx", o.x + 1.5); o.shadow.setAttribute("cy", o.y + h / 2); o.shadow.setAttribute("rx", w / 2); o.shadow.setAttribute("ry", h * 0.22);
+      o.shape.setAttribute("x", o.x - w / 2); o.shape.setAttribute("y", o.y - h / 2); o.shape.setAttribute("width", w); o.shape.setAttribute("height", h); o.shape.setAttribute("rx", Math.min(h / 2, 6 * m));
+      const sw = o.stripCol && !moving ? 4 * m : 0;
+      o.strip.setAttribute("x", o.x - w / 2 + 4 * m); o.strip.setAttribute("y", o.y - h / 2 + 4 * m); o.strip.setAttribute("width", sw); o.strip.setAttribute("height", Math.max(0, h - 8 * m));
+      o.txt.setAttribute("x", o.x + sw); o.txt.setAttribute("y", o.y + 3.8 * kk);
       o.txt.setAttribute("opacity", moving ? 0 : 1);
-      o.shape.setAttribute("x", o.x - w / 2); o.shape.setAttribute("y", o.y - h / 2); o.shape.setAttribute("width", w); o.shape.setAttribute("height", h);
-      if (o.stripEl) { o.stripEl.setAttribute("x", o.x - w / 2 + 3 * m); o.stripEl.setAttribute("y", o.y - h / 2 + 3 * m); o.stripEl.setAttribute("width", 5 * m); o.stripEl.setAttribute("height", h - 6 * m); }
-      o.txt.setAttribute("x", o.x + (o.stripEl ? 3 * m : 0)); o.txt.setAttribute("y", o.y + 3.8 * m);
-      o.capEl.setAttribute("x", o.x); o.capEl.setAttribute("y", o.y + h / 2 + 13 * k);
     }
-    o.capEl.setAttribute("opacity", o.s > 0.97 ? 1 : 0);
   }
   tween(id, to, dur, fn = ease) {
     const o = this.o[id]; if (!o) return Promise.resolve();
     if (FAST || RM) { Object.assign(o, to); this.place(o); return Promise.resolve(); }
-    return new Promise((res) => this.tw.push({ o, from: { x: o.x, y: o.y, s: o.s, op: o.op }, to, t0: performance.now(), dur, fn, res }));
+    const from = {}; for (const p in to) from[p] = o[p];
+    return new Promise((res) => this.tw.push({ o, from, to, t0: performance.now(), dur, fn, res }));
   }
   frame(now) {
     if (this.camT) {
       const c = this.camT, q = Math.min(1, (now - c.t0) / c.dur), e = inout(q);
-      this.vb = c.from.map((v, i) => v + (c.to[i] - v) * e);
-      this.svg.setAttribute("viewBox", this.vb.join(" "));
-      this.fit();
+      this.vb = c.from.map((v, i) => v + (c.to[i] - v) * e); this.svg.setAttribute("viewBox", this.vb.join(" ")); this.fit();
       if (q >= 1) this.camT = null;
     }
     this.tw = this.tw.filter((t) => {
@@ -573,17 +505,18 @@ class Scene {
       return true;
     });
     for (const id in this.o) this.place(this.o[id]);
-    /* direct contact: wherever a moving pot overlaps its target, that area IS the mixture */
+    /* direct contact: wherever a moving pot overlaps its target, that area IS the mixture — no contact, no blend */
     this.gLens.replaceChildren(); this.defs.replaceChildren();
     for (const id in this.o) {
       const m = this.o[id]; if (!m.target) continue;
       const t = this.o[m.target]; if (!t) continue;
-      const d = Math.hypot(m.x - t.x, m.y - t.y), f = overlapFrac(d, R);
+      const r = R * t.s * (t.big || 1), f = overlapFrac(Math.hypot(m.x - t.x, m.y - t.y), r);
       if (m.onFrac) m.onFrac(f);
       if (f <= 0) continue;
-      const cid = `clip-${t.id}`;
-      const cp = E("clipPath", { id: cid }, this.defs); E("circle", { cx: t.x, cy: t.y, r: R * t.s }, cp);
-      E("circle", { cx: m.x, cy: m.y, r: R * m.s, fill: mixCol(addI(m.ing, t.ing)), "clip-path": `url(#${cid})` }, this.gLens);
+      const cp = E("clipPath", { id: "clip-" + t.id }, this.defs); E("circle", { cx: t.x, cy: t.y, r }, cp);
+      const g = E("g", { "clip-path": `url(#clip-${t.id})`, opacity: m.op }, this.gLens);
+      E("circle", { cx: m.x, cy: m.y, r: R * m.s * (m.big || 1), fill: mixCol(addI(m.ing, t.ing)) }, g);
+      E("circle", { cx: m.x, cy: m.y, r: R * m.s * (m.big || 1), fill: "url(#sheen)" }, g);
     }
     requestAnimationFrame((t) => this.frame(t));
   }
@@ -592,33 +525,29 @@ class Scene {
 const sc = new Scene($(".scene svg"));
 
 /* ───────── motions ───────── */
-async function slideMix(tok, mId, tId, dur = 1900) {
-  const m = sc.o[mId], t = sc.o[tId]; m.target = tId;
-  await sc.tween(mId, { x: t.x, y: t.y }, dur, inout); sc.ck(tok);
-}
-/* your hand: drag until the edges line up. Keyboard: Enter/Space makes the same move. */
 let kbd = false;
 addEventListener("keydown", (e) => {
   kbd = true;
-  /* the first Tab goes straight to whatever the story is waiting for */
   const at = document.activeElement;
   if (e.key === "Tab" && !e.shiftKey && (!at || at === document.body || at.id === "title")) {
-    const g = document.querySelector(".drag") || document.querySelector("#act button, #act input, .pal button");
+    const g = document.querySelector(".drag") || document.querySelector("#act button, .pal button, .pairs button");
     if (g) { e.preventDefault(); g.focus({ preventScroll: true }); }
   }
 }, true);
 addEventListener("pointerdown", () => (kbd = false), true);
+/* a pot you may move is a copy lifted off the source: the source stays where it is */
+function lift(src, id) { const o = sc.o[src]; return sc.add(id, { kind: "paint", ing: o.ing, col: o.col, x: o.x, y: o.y, s: o.s, big: o.big }); }
 function dragMix(tok, mId, tId, label, onFrac) {
-  if (FAST) { const t = sc.o[tId]; sc.o[mId].target = tId; return sc.tween(mId, { x: t.x, y: t.y }, 1); }
+  window.__drag = { m: mId, t: tId };
+  if (FAST) { const t = sc.o[tId]; return sc.tween(mId, { x: t.x, y: t.y }, 1); }
   return new Promise((res, rej) => {
-    const m = sc.o[mId], t = sc.o[tId];
+    const m = sc.o[mId], t = sc.o[tId], r = R * m.s * (m.big || 1);
     const home = { x: m.x, y: m.y };
     m.target = tId; let touched = false;
     m.onFrac = (f) => { if (f > 0 && !touched) { touched = true; navigator.vibrate && navigator.vibrate(8); } if (f <= 0) touched = false; onFrac && onFrac(f); };
     m.g.classList.add("drag"); m.shape.classList.add("grab");
-    m.g.setAttribute("tabindex", "0"); m.g.setAttribute("role", "button"); m.g.setAttribute("aria-label", label);
-    const hit = E("circle", { cx: m.x, cy: m.y, r: R + 10, fill: "transparent" }, m.g);
-    /* nothing re-lays out under your finger: the card keeps its height (with room for the live line) until the drag is done */
+    m.g.setAttribute("tabindex", "0"); m.g.setAttribute("role", "button"); m.g.setAttribute("aria-label", label + ". Press Enter to do it.");
+    const hit = E("circle", { cx: m.x, cy: m.y, r: r + 10, fill: "transparent" }, m.g);
     const card = $(".card"); card.style.height = Math.ceil(card.getBoundingClientRect().height + (innerWidth < 600 ? 24 : 0)) + "px";
     if (kbd) m.g.focus({ preventScroll: true });
     let grab = null, done = false;
@@ -626,7 +555,7 @@ function dragMix(tok, mId, tId, label, onFrac) {
       if (done) return; done = true; grab = null; navigator.vibrate && navigator.vibrate([0, 18]);
       m.shape.classList.remove("grab"); m.g.classList.remove("drag"); hit.remove(); card.style.height = "";
       m.g.onpointerdown = m.g.onpointermove = m.g.onpointerup = m.g.onpointercancel = m.g.onkeydown = null;
-      m.g.removeAttribute("tabindex"); m.g.removeAttribute("role");
+      m.g.removeAttribute("tabindex"); m.g.removeAttribute("role"); window.__drag = null;
       await sc.tween(mId, { x: t.x, y: t.y }, 160);
       tok === sc.token ? res() : rej(CANCEL);
     };
@@ -634,416 +563,346 @@ function dragMix(tok, mId, tId, label, onFrac) {
     m.g.onpointermove = (e) => {
       if (!grab) return;
       const q = sc.pt(e), vb = sc.vb;
-      m.x = Math.max(vb[0] + R, Math.min(vb[0] + vb[2] - R, q.x + grab.dx)); m.y = Math.max(vb[1] + R, Math.min(vb[1] + vb[3] - R, q.y + grab.dy));
+      m.x = Math.max(vb[0] + r, Math.min(vb[0] + vb[2] - r, q.x + grab.dx)); m.y = Math.max(vb[1] + r, Math.min(vb[1] + vb[3] - r, q.y + grab.dy));
       hit.setAttribute("cx", m.x); hit.setAttribute("cy", m.y);
-      if (Math.hypot(m.x - t.x, m.y - t.y) < R * 0.28) finish(); /* the edges line up: it becomes one */
+      if (Math.hypot(m.x - t.x, m.y - t.y) < r * 0.28) finish();
     };
     m.g.onpointerup = m.g.onpointercancel = () => {
       if (!grab || done) return; grab = null;
-      if (Math.hypot(m.x - t.x, m.y - t.y) >= 2 * R) { sc.tween(mId, home, 320).then(() => { hit.setAttribute("cx", m.x); hit.setAttribute("cy", m.y); }); m.shape.classList.add("grab"); }
+      if (Math.hypot(m.x - t.x, m.y - t.y) >= 2 * r) { sc.tween(mId, home, 320).then(() => { hit.setAttribute("cx", m.x); hit.setAttribute("cy", m.y); }); m.shape.classList.add("grab"); }
       else { hit.setAttribute("cx", m.x); hit.setAttribute("cy", m.y); }
     };
     m.g.onkeydown = async (e) => { if ((e.key === "Enter" || e.key === " ") && !done) { e.preventDefault(); await sc.tween(mId, { x: t.x, y: t.y }, 1500); finish(); } };
   });
 }
-/* Bob chooses: his tray appears on his device, one colour is taken, the rest go */
-async function bobPicks(tok) {
-  sc.cam("B"); sc.hop("B");
-  const tray = SW.filter(([, h]) => rgbOf(h).join() !== ING.A.join());
-  const ids = tray.map(([n, h], i) => { const id = "bt" + i; sc.add(id, { kind: "paint", col: h, ing: {}, x: X.B + (i - (tray.length - 1) / 2) * 17, y: ROW[1], s: 0.33, op: 0 }); return id; });
-  await Promise.all(ids.map((id) => sc.tween(id, { op: 1 }, 300))); sc.ck(tok);
-  await wait(700); sc.ck(tok);
-  const pick = ids[tray.findIndex(([n]) => n === S.bobName)];
-  await Promise.all(ids.map((id) => (id === pick ? sc.tween(id, { x: X.B, s: 1 }, 520) : sc.tween(id, { op: 0 }, 300)))); sc.ck(tok);
-  ids.forEach((id) => sc.remove(id));
-  sc.add("Bpriv", { kind: "paint", ing: { B: 1 }, x: X.B, y: ROW[1] });
-}
-/* a key does its work by touching: down onto the thing, a pulse, and back (a wrong key shakes the thing and drops) */
-async function keyTouch(tok, kId, tId, fail = false) {
-  const k = sc.o[kId], t = sc.o[tId]; if (!k || !t) return;
-  const home = { x: k.x, y: k.y };
-  k.g.parentNode.appendChild(k.g); /* the key is in front of what it touches */
-  await sc.tween(kId, { x: t.x, y: t.y + (home.y < t.y ? -10 : 10) }, 380); sc.ck(tok);
-  if (fail) { const x0 = t.x; for (const dx of [5, -5, 4, -3, 0]) await sc.tween(tId, { x: x0 + dx }, 55); }
-  else { await sc.tween(tId, { s: 1.12 }, 130); await sc.tween(tId, { s: 1 }, 170); }
-  sc.ck(tok);
-  await sc.tween(kId, home, 340); sc.ck(tok);
-}
-/* the two pots are now one circle: that's the mixture; the moving pot is used up, the target stays */
-async function becomeOne(tok, mId, tId, rId, extra = {}) {
+async function slideMix(tok, mId, tId, dur = 1700) { sc.o[mId].target = tId; const t = sc.o[tId]; await sc.tween(mId, { x: t.x, y: t.y }, dur, inout); sc.ck(tok); }
+async function becomeOne(tok, mId, tId, rId) {
   const m = sc.o[mId], t = sc.o[tId];
-  const r = sc.add(rId, { kind: "paint", ing: addI(m.ing, t.ing), x: t.x, y: t.y, ...extra });
+  sc.add(rId, { kind: "paint", ing: addI(m.ing, t.ing), x: t.x, y: t.y, big: t.big });
   sc.remove(mId);
   await sc.tween(rId, { s: 1.1 }, 200); await sc.tween(rId, { s: 1 }, 220); sc.ck(tok);
-  return r;
 }
-/* anything that crosses leaves the bottom of its sender's device, runs along the wire past Eve's tap — where she
-   copies it — and enters the receiver's device from below. The beam is drawn only while it travels. */
-async function cross(tok, id, to, toY, copy, atEve) {
-  const o = sc.o[id], from = to === "B" ? "A" : "B";
-  sc.hop(from);
-  sc.tween(id, { s: 0.62 }, 400);
-  await sc.travel(id, [[X[from], BOT[from]]], 0.22); sc.ck(tok);
+/* sending: out of the sender's column to Alice's or Bob's end of the wire, along it past Eve's tap (where she
+   copies it; the original goes on), and up into the receiver's column. Light only on the wire, only while it moves. */
+async function send(tok, id, from, to, dest, copy, atEve) {
+  const o = sc.o[id];
+  sc.hop(from); sc.tween(id, { s: 0.62 }, 400);
+  await sc.travel(id, [[CX[from], TAPY]], 0.24); sc.ck(tok);
   const tr = sc.trail(from);
-  await sc.travel(id, [[X[from], WY], [X.E, WY]], 0.22, tr); sc.ck(tok);
+  await sc.travel(id, [[CX[from], WY], [CX.E, WY]], 0.22, tr); sc.ck(tok);
   if (copy) {
-    const spec = { kind: o.kind, ing: o.ing, text: o.text, fill: o.fill, plain: o.plain, strip: o.strip };
-    sc.add(copy.id, { ...spec, x: o.x, y: o.y, s: o.s, copy: true, cap: "" });
+    sc.add(copy.id, { kind: o.kind, ing: o.ing, col: o.col, text: o.text, fill: o.fill, stripCol: o.stripCol, x: o.x, y: o.y, s: o.s });
     sc.hop("E", "lean");
     const ctr = sc.trail("E");
-    sc.travel(copy.id, [[X.E, BOT.E]], 0.2, ctr).then(() => { sc.fadeTrail(ctr); return sc.travel(copy.id, [[copy.x ?? X.E, copy.y]], 0.2); }).then(() => sc.tween(copy.id, { s: 1 }, 260)).then(() => sc.set(copy.id, { cap: copy.cap || "" }));
+    sc.travel(copy.id, [[CX.E, TAPY]], 0.2, ctr).then(() => { sc.fadeTrail(ctr); return sc.travel(copy.id, [[copy.x, copy.y]], 0.2); }).then(() => sc.tween(copy.id, { s: 1 }, 260));
   }
   if (atEve) await atEve();
-  await sc.travel(id, [[X[to], WY], [X[to], BOT[to]]], 0.22, tr); sc.ck(tok);
+  await sc.travel(id, [[CX[to], WY], [CX[to], TAPY]], 0.22, tr); sc.ck(tok);
   sc.fadeTrail(tr); sc.hop(to);
-  await sc.travel(id, [[X[to], toY]], 0.22); sc.ck(tok);
+  await sc.travel(id, [dest], 0.24); sc.ck(tok);
   await sc.tween(id, { s: 1 }, 260); sc.ck(tok);
 }
-async function fadeOut(tok, ids, dur = 380) { await Promise.all(ids.map((id) => sc.tween(id, { op: 0 }, dur))); ids.forEach((id) => sc.remove(id)); sc.ck(tok); }
+async function fadeOut(tok, ids, dur = 400) { ids = ids.filter((id) => sc.o[id]); await Promise.all(ids.map((id) => sc.tween(id, { op: 0 }, dur))); ids.forEach((id) => sc.remove(id)); sc.ck(tok); }
+async function fadeIn(tok, ids, dur = 400) { await Promise.all(ids.map((id) => sc.tween(id, { op: 1 }, dur))); sc.ck(tok); }
+function big(text, x, y) { const t = E("text", { x, y, "text-anchor": "middle", class: "big", "font-size": 30 }, sc.gTop); t.textContent = text; return t; }
 
-/* ───────── the story card: one idea, one action, one consequence ───────── */
-const K = { title: $("#title"), body: $("#body"), aside: $("#aside"), more: $("#more"), act: $("#act"), ref: $(".ref"), sr: $("#sr") };
-if (/[?&#]labels/.test(location.href)) document.documentElement.classList.add("labels"); /* review labels: ?labels */
+/* ───────── the words: one question, one action, one consequence ───────── */
+const K = { title: $("#title"), body: $("#body"), more: $("#more"), act: $("#act"), ref: $(".ref"), sr: $("#sr") };
+if (/[?&#]labels/.test(location.href)) document.documentElement.classList.add("labels");
 const plain = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent.trim(); };
-/* one polite announcement per beat (the visible heading and body are not live regions, so drags don't chatter) */
-const announce = (...parts) => { if (FAST) return; K.sr.textContent = parts.map(plain).filter(Boolean).join(" "); };
-let chNow = 0, chMax = 0;
+const announce = (...p) => { if (!FAST) K.sr.textContent = p.map(plain).filter(Boolean).join(" "); };
+let chMax = 0;
 function setChapter(ch) {
-  chNow = ch; chMax = Math.max(chMax, ch);
+  chMax = Math.max(chMax, ch);
   document.querySelectorAll(".top button").forEach((b, i) => {
-    b.classList.toggle("now", i === ch); b.classList.toggle("done", i < chMax || (i < ch));
-    b.disabled = !(i < chMax && i !== ch) && !(i < ch);
+    b.classList.toggle("now", i === ch); b.classList.toggle("done", i < chMax || i < ch);
+    b.disabled = !(i <= chMax && i !== ch);
     b.setAttribute("aria-current", i === ch ? "step" : "false");
   });
 }
-function say({ ref, title, body = "", aside = "", more = "", tall = false }) {
+function say({ ref, title, body = "", more = "", tall = false }) {
   if (FAST) return;
   $(".card").classList.toggle("tall", tall); K.act.classList.toggle("flow", tall); $(".card").scrollTop = 0;
   if (ref) K.ref.textContent = ref;
-  if (title !== undefined) K.title.innerHTML = title;
-  announce(title || "", body);
-  K.body.innerHTML = body;
-  K.aside.hidden = !aside; K.aside.innerHTML = aside;
-  K.more.innerHTML = more;
-  K.act.replaceChildren();
+  K.title.innerHTML = title; K.body.innerHTML = body; K.more.innerHTML = more; K.act.replaceChildren();
+  announce(title, body);
 }
 const live = (h) => { if (!FAST) K.body.innerHTML = h; };
-function button(label, { quiet = false } = {}) {
+function button(label) {
   if (FAST) return Promise.resolve();
   return new Promise((res) => {
-    const b = document.createElement("button"); b.className = "btn" + (quiet ? " quiet" : ""); b.textContent = label;
-    b.onclick = () => { K.act.replaceChildren(); K.title.focus({ preventScroll: true }); res(); }; /* acted: the button goes, the consequence plays */
-    K.act.replaceChildren(b); if (kbd) b.focus({ preventScroll: true }); /* keyboard users land on the next step; touch users see no ring */
+    const b = document.createElement("button"); b.className = "btn"; b.textContent = label;
+    b.onclick = () => { K.act.replaceChildren(); K.title.focus({ preventScroll: true }); res(); };
+    K.act.replaceChildren(b); if (kbd) b.focus({ preventScroll: true });
+  });
+}
+function choosePair(pairs) {
+  if (FAST) return Promise.resolve(0);
+  return new Promise((res) => {
+    const w = document.createElement("div"); w.className = "pairs"; w.setAttribute("role", "group"); w.setAttribute("aria-label", "Which two colours made it?");
+    pairs.forEach(([a, b, name], i) => {
+      const bt = document.createElement("button"); bt.setAttribute("aria-label", name);
+      bt.innerHTML = `<i style="background:${css(INGC[a])}"></i><i style="background:${css(INGC[b])}"></i>`;
+      bt.onclick = () => { K.act.replaceChildren(); K.title.focus({ preventScroll: true }); res(i); };
+      w.appendChild(bt);
+    });
+    K.act.replaceChildren(w); if (kbd) w.firstChild.focus({ preventScroll: true });
   });
 }
 function pickColour() {
-  if (FAST) { if (!ING.A) choose(SW[0]); return Promise.resolve(); }
+  if (FAST) { if (!INGC.A) choose(SW[0]); return Promise.resolve(); }
   return new Promise((res) => {
-    const pal = document.createElement("div"); pal.className = "pal"; pal.setAttribute("role", "group"); pal.setAttribute("aria-label", "Choose your private colour");
-    SW.forEach((sw) => {
-      const b = document.createElement("button"); b.style.background = sw[1]; b.setAttribute("aria-label", sw[0]);
-      b.onclick = () => { choose(sw); res(); };
-      pal.appendChild(b);
-    });
+    const pal = document.createElement("div"); pal.className = "pal"; pal.setAttribute("role", "group"); pal.setAttribute("aria-label", "Choose Alice's private colour");
+    SW.forEach((sw) => { const b = document.createElement("button"); b.style.background = sw[1]; b.setAttribute("aria-label", sw[0]); b.onclick = () => { choose(sw); K.act.replaceChildren(); K.title.focus({ preventScroll: true }); res(); }; pal.appendChild(b); });
     K.act.replaceChildren(pal); if (kbd) pal.firstChild.focus({ preventScroll: true });
   });
 }
-function choose([name, h]) { ING.A = rgbOf(h); S.aliceName = name; pickBob(); }
-const row = (k, v, cls = "") => `<div><span class="k ${cls}">${k}</span><span class="v">${v}</span></div>`;
-function realValues(level) {
-  let h = row("your private", hexs(S.dA, 6) + " …", "who-a") + row("public (yours)", "04 " + hexs(S.QA.slice(1), 5) + " …", "who-a") + row("public (Bob’s)", "04 " + hexs(S.QB.slice(1), 5) + " …", "who-b");
-  h += row("Eve copied", "both public values", "who-e");
-  h += row("secret · you", hexs(S.ZA, 6) + " …", "who-a") + row("secret · Bob", hexs(S.ZB, 6) + " … " + (hexs(S.ZA) === hexs(S.ZB) ? "same ✓" : "✗"), "who-b");
-  if (level > 1) h += row("key K", hexs(S.KA, 6) + " …");
-  return h;
-}
-const details = (summary, inner) => `<details><summary>${summary}</summary>${inner}</details>`;
+function choose([name, h]) { INGC.A = rgbOf(h); S.aliceName = name; pickBob(); }
+const sub = (v, s) => `${v}<sub>${s}</sub>`;
+const sup = (v, s) => `${v}<sup>${s}</sup>`;
+const supN = (n) => String(n).replace(/\d/g, (d) => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+const f = (h) => `<span class="f">${h}</span>`;
+const row = (k, v) => `<div><span class="k">${k}</span><span class="v">${v}</span></div>`;
 
 /* ═════════ THE STORY ═════════
-   familiar messaging → the cryptography underneath it → familiar messaging again */
-const THREAD_A = () => [{ me: false, text: "Are you at the café?" }, { me: true, text: "Yes, by the window" }];
-const THREAD_B = () => [{ me: true, text: "Are you at the café?" }, { me: false, text: "Yes, by the window" }];
-const clearStatus = (ph) => ph.st.msgs.forEach((m) => delete m.status);
-function worldOf(ph, i) { const a = ph.at[i], s = SCR(ph.k); return a ? { x: s.x + a.x * PT, y: s.y + a.y * PT } : { x: X[ph.k], y: wy(560) }; }
-const keyPos = (k) => ({ x: wx(k, 335), y: wy(81) });
-const composerPos = (ph) => ({ x: wx(ph.k, 200), y: wy(ph.compY + 19) });
-async function typeOn(tok, ph, text) {
-  const cs = [...text];
-  for (let i = 1; i <= cs.length; i++) { ph.set({ draft: cs.slice(0, i).join(""), pressed: cs[i - 1].toLowerCase() }); await wait(70); sc.ck(tok); }
-  ph.set({ pressed: "" });
-}
-/* a phone's key K leaves the chat header, touches what it works on, and goes back (a wrong key shakes) */
-async function keyTo(tok, k, to, fail = false) {
-  const key = k === "A" ? S.KA : S.KB, p = keyPos(k), id = "kt" + k;
-  sc.add(id, { kind: "chip", text: "K " + hexs(key, 2), fill: byteCol(key[0]), x: p.x, y: p.y, s: 0.8 });
-  await sc.tween(id, { x: to.x, y: to.y }, 420); sc.ck(tok);
-  if (fail) { for (const dx of [5, -5, 4, -3, 0]) await sc.tween(id, { x: to.x + dx }, 55); sc.set(id, { fail: true }); }
-  else { await sc.tween(id, { s: 1.15 }, 130); await sc.tween(id, { s: 1 }, 160); }
-  sc.ck(tok);
-  await sc.tween(id, { x: p.x, y: p.y, s: 0.8, op: 0 }, 360); sc.remove(id);
-}
-const sheet = (peer, sub, col) => ({ title: "Private chat with " + peer, sub, col });
-
+   human → simple numbers → paint → colour objects → beams → equations → human again */
 async function story(start = 0) {
   sc.clear(); const tok = sc.token; const ck = () => sc.ck(tok);
   FAST = start > 0;
   const at = (ch) => { if (ch === start) FAST = false; setChapter(ch); };
-  document.body.classList.remove("typing");
-  const A = sc.dev.A, B = sc.dev.B, V = sc.dev.E;
+  const t = S.toy, A = sc.ph.A, B = sc.ph.B;
   try {
-    /* ── PROLOGUE: you want to lock a message for Bob, but you have never met; any key you send, Eve copies ── */
+    /* ── 0 · PROBLEM: why key exchange, and why not just send the key ── */
     at(0);
-    sc.cam("A", 0); sc.showEve(false);
-    A.set({ msgs: THREAD_A(), draft: "", kb: true, sheet: null, key: null, sealedDraft: null, pressed: "" });
-    B.set({ msgs: THREAD_B(), draft: "", kb: false, sheet: null, key: null, sealedDraft: null, pressed: "" });
-    V.set({ rows: [], status: null });
-    say({ ref: "P1", title: "You’re Alice. You want to lock this message so only Bob can read it.", body: "Bob needs the same key to open it. You’ve never met, so the only way to give him one is over the café Wi‑Fi." });
+    sc.cast(true); sc.net(false); sc.cam("meA", 0);
+    A.set({ msgs: [{ me: false, text: "Are you at the café?" }, { me: true, text: "Yes, by the window" }], draft: S.msg, key: null, sealedDraft: null }); A.show(true);
+    B.set({ msgs: [{ me: true, text: "Are you at the café?" }, { me: false, text: "Yes, by the window" }], draft: "", key: null, sealedDraft: null });
+    say({ ref: "A1", title: "Alice wants to send Bob a message only he can read.", body: "To lock and unlock it, they both need the same secret." });
+    await button("Continue"); ck();
+    A.show(false); sc.cam("wide"); sc.net(true);
+    say({ ref: "B1", title: "They’ve never met, and Eve can copy anything they send.", body: "If Alice simply sends a secret, Eve has it too." });
+    sc.add("sk", { kind: "chip", text: "secret", x: CX.A, y: ROW.mix });
     await wait(600); ck();
-    await typeOn(tok, A, S.msg); ck();
-    await button("Send Bob a key"); ck();
-    const fk = crypto.getRandomValues(new Uint8Array(2));
-    sc.add("key", { kind: "chip", text: "key " + hexs(fk), fill: "#1c1c1e", x: wx("A", 250), y: wy(420) });
-    await wait(500); ck(); sc.cam("wide");
-    await cross(tok, "key", "B", wy(420), { id: "keyE", y: EROW[1] }, async () => {
-      sc.showEve(true); V.log({ t: "Alice → Bob  key " + hexs(fk) + " …" });
-      say({ ref: "P1", title: "Eve is on the same Wi‑Fi.", body: "She copies everything that passes. The original carries on to Bob." });
-      await wait(1200);
-    });
-    V.set({ status: { t: "Has the key", fail: true } }); sc.hop("E");
-    say({ ref: "P2", title: "Now Eve has the key too.", body: "A key sent in the open is a key Eve has. Alice and Bob have never met, so they need a secret they both hold but never send." });
-    await button("Agree on a secret"); ck();
-    sc.clearTrails(); await fadeOut(tok, ["key", "keyE"]);
-
-    /* ── CHAPTER 1 · AGREE: under the chat, the phones agree a secret ── */
-    at(1);
-    sc.cam("wide"); sc.showEve(true);
-    A.set({ msgs: THREAD_A(), kb: false, draft: S.msg, sheet: sheet("Bob", "agreeing a secret") });
-    B.set({ sheet: sheet("Alice", "agreeing a secret") });
-    V.set({ rows: [{ t: "public  yellow", sw: css(PUB) }], status: null });
-    for (const k of ["A", "B"]) sc.add(k + "pub", { kind: "paint", ing: { P: 1 }, x: X[k], y: ROW[0] });
-    say({ ref: "M1", title: "Both phones start with the same public colour, yellow.", body: "Paint stands in for the numbers phones use. Eve sees the yellow too. Pick a private colour. It will stay on your phone." });
-    await pickColour(); ck();
-    sc.cam("A");
-    sc.add("Apriv", { kind: "paint", ing: { A: 1 }, x: X.A, y: ROW[1], s: 0.3 }); sc.hop("A");
-    await sc.tween("Apriv", { s: 1 }, 320); ck();
-    say({ ref: "M1", title: `You picked ${S.aliceName}. Bob picks his own colour.`, body: "Eve sees neither choice." });
+    await send(tok, "sk", "A", "B", [CX.B, ROW.mix], { id: "skE", x: CX.E, y: ROW.mix });
     await wait(500); ck();
-    await bobPicks(tok); ck();
-    await wait(800); ck();
+    say({ ref: "B1", title: "So how can two people agree on a secret without ever sending it?", body: "Eve has a copy of everything that crossed." });
+    await button("Try hiding it"); ck();
+
+    /* ── a reversible attempt: Eve simply undoes it ── */
+    await fadeOut(tok, ["sk", "skE"]);
+    for (const k of ["A", "E", "B"]) sc.add("n17" + k, { kind: "chip", text: "17", x: CX[k], y: ROW.pub, op: 0 });
+    sc.add("n42", { kind: "chip", text: "42", x: CX.A, y: ROW.priv, op: 0 });
+    await fadeIn(tok, ["n17A", "n17E", "n17B", "n42"]);
+    say({ ref: "C1", title: "Alice hides her secret number by adding a public one.", body: `Everyone knows 17. Only Alice knows 42. She sends ${f("17 + 42 = 59")}.` });
+    sc.add("n59", { kind: "chip", text: "59", x: OUT.A, y: ROW.mix, op: 0 }); await fadeIn(tok, ["n59"]);
+    await button("Send 59"); ck();
+    await send(tok, "n59", "A", "B", [CX.B, ROW.mix], { id: "n59E", x: CX.E, y: ROW.mix });
+    await wait(300); ck();
+    sc.hop("E");
+    sc.add("eSub", { kind: "chip", text: "59 − 17 = 42", x: CX.E, y: ROW.res, op: 0 }); await fadeIn(tok, ["eSub"]); await wait(700); ck();
+    sc.add("e42", { kind: "chip", text: "42", x: CX.E, y: ROW.res, ring: "#ff6961" });
+    await sc.tween("e42", { y: ROW.priv }, 900); ck();
+    say({ ref: "C2", title: "Eve just subtracts.", body: "She now holds Alice’s secret number. Addition is easy to undo, so it hides nothing." });
+    await button("Continue"); ck();
+
+    /* ── 1 · IDEA: what they need is a step that's easy forward and hard backward; paint pictures it ── */
+    at(1);
+    sc.wipe(); sc.cast(false); sc.net(false); sc.gLab.setAttribute("opacity", 1); sc.cam("lab");
+    sc.add("ly", { kind: "paint", ing: { y: 1 }, x: 130, y: 200, big: 2.4 });
+    sc.add("lb", { kind: "paint", ing: { b: 1 }, x: 236, y: 200, big: 2.4 });
+    say({ ref: "D1", title: "They need a step that’s easy to do and hard to undo.", body: "Paint is a good picture of one. Drag the yellow onto the blue." });
+    const live0 = (fr) => { if (tok !== sc.token) return; const p = Math.round(fr * 100); live(p <= 0 ? "Paint is a good picture of one. Drag the yellow onto the blue." : p < 96 ? `They mix where they touch. <span class="pct">${p}%</span>` : "Mixed."); };
+    lift("ly", "lyd"); sc.o.ly.op = 0;
+    await dragMix(tok, "lyd", "lb", "Drag the yellow onto the blue", live0); ck();
+    sc.remove("ly");
+    await becomeOne(tok, "lyd", "lb", "lmix");
+    sc.remove("lb");
+    await sc.tween("lmix", { x: 180, y: 196 }, 700); ck();
+    const PAIRS = [["p0a", "p0b", "coral and green"], ["y", "b", "yellow and blue"], ["p1a", "p1b", "lime and violet"]];
+    PAIRS.forEach(([a, b], i) => { const x = 90 + i * 90; sc.add("pa" + i, { kind: "paint", ing: { [a]: 1 }, x: x - 17, y: 290, op: 0 }); sc.add("pb" + i, { kind: "paint", ing: { [b]: 1 }, x: x + 17, y: 290, op: 0 }); });
+    await fadeIn(tok, [0, 1, 2].flatMap((i) => ["pa" + i, "pb" + i]));
+    say({ ref: "E2", title: "Now go backwards. Which two colours made this?", body: "Choose a pair." });
+    await choosePair(PAIRS); ck();
+    await Promise.all([0, 1, 2].map(async (i) => { await slideMix(tok, "pa" + i, "pb" + i, 1300); await becomeOne(tok, "pa" + i, "pb" + i, "pm" + i); sc.remove("pb" + i); }));
+    say({ ref: "E3", title: "All three make it.", body: "Mixing is easy. Working back from the mixture to what went in is not. Hold on to that." });
+    await button("Start the exchange"); ck();
+
+    /* ── 2 · EXCHANGE: the whole idea, in paint ── */
+    at(2);
+    sc.wipe(); sc.gLab.setAttribute("opacity", 0); sc.cast(true); sc.net(false); sc.cam("wide");
+    for (const k of ["A", "E", "B"]) sc.add("pub" + k, { kind: "paint", ing: { P: 1 }, x: CX[k], y: ROW.pub, s: 0.2 });
+    await Promise.all(["A", "E", "B"].map((k, i) => wait(i * 120).then(() => sc.tween("pub" + k, { s: 1 }, 420)))); ck();
+    say({ ref: "F1", title: "Everyone starts with the same public colour.", body: "Alice, Bob and Eve all have it." });
+    await button("Continue"); ck();
+    say({ ref: "F2", title: "Each picks a private colour that never leaves them.", body: "Choose Alice’s. Bob chooses his own." });
+    await pickColour(); ck();
+    sc.add("Apriv", { kind: "paint", ing: { A: 1 }, x: CX.A, y: ROW.priv, s: 0.2 }); sc.hop("A");
+    await sc.tween("Apriv", { s: 1 }, 360); ck();
+    await wait(400); ck();
+    sc.add("Bpriv", { kind: "paint", ing: { B: 1 }, x: CX.B, y: ROW.priv, s: 0.2 }); sc.hop("B");
+    await sc.tween("Bpriv", { s: 1 }, 360); ck();
+    await wait(700); ck();
     sc.cam("A");
-    say({ ref: "M2", title: `Drag the yellow onto your ${S.aliceName}.`, body: "Only your phone has your private colour." });
-    const live1 = (f) => {
-      if (tok !== sc.token) return; const pct = Math.round(f * 100);
-      if (pct <= 0) live("Only your phone has your private colour.");
-      else if (pct < 96) live(`Where they overlap, they’re already mixed. <span class="pct">${pct}%</span>${pct > 65 ? ". Line up the edges." : ""}`);
-      else live("Edges lined up.");
-    };
-    await dragMix(tok, "Apub", "Apriv", "Drag the public yellow onto your private colour", live1);
-    await becomeOne(tok, "Apub", "Apriv", "Amix");
-    await sc.tween("Amix", { y: ROW[2] }, 800); ck();
-    A.set({ sheet: sheet("Bob", "mixture ready") });
-    say({ ref: "M3", title: `This is your mixture: yellow and ${S.aliceName}.`, body: "Your private colour is still on your phone, unchanged. Bob mixes his." });
-    await wait(1200); ck();
+    say({ ref: "F3", title: "Mix the public colour into Alice’s.", body: "Drag the yellow onto her colour." });
+    const live1 = (fr) => { if (tok !== sc.token) return; const p = Math.round(fr * 100); live(p <= 0 ? "Drag the yellow onto her colour." : p < 96 ? `They blend where they touch. <span class="pct">${p}%</span>` : "Mixed."); };
+    lift("pubA", "Adrag");
+    await dragMix(tok, "Adrag", "Apriv", "Drag the public yellow onto Alice's private colour", live1); ck();
+    await becomeOne(tok, "Adrag", "Apriv", "Amix");
+    await sc.tween("Amix", { x: OUT.A, y: ROW.mix }, 800); ck();
     sc.cam("B"); sc.hop("B");
-    await slideMix(tok, "Bpub", "Bpriv", 1600);
-    await becomeOne(tok, "Bpub", "Bpriv", "Bmix");
-    await sc.tween("Bmix", { y: ROW[2] }, 800); ck();
-    B.set({ sheet: sheet("Alice", "mixture ready") });
-    sc.cam("wide");
-    say({ ref: "M4", title: "Swap mixtures. Eve will copy both.", body: "Mixtures cross the Wi‑Fi. Private colours never do." });
-    await button("Send my mixture"); ck();
-    say({ ref: "M4", title: "Swap mixtures. Eve will copy both.", body: "Each mixture passes Eve. She keeps a copy and the original goes on." });
-    await cross(tok, "Amix", "B", ROW[0], { id: "EcA", x: X.E - 22, y: EROW[1] }, async () => V.log({ t: "Alice → Bob  mixture", sw: mixCol({ P: 1, A: 1 }) }));
-    await cross(tok, "Bmix", "A", ROW[0], { id: "EcB", x: X.E + 22, y: EROW[1] }, async () => V.log({ t: "Bob → Alice  mixture", sw: mixCol({ P: 1, B: 1 }) }));
-    A.set({ sheet: sheet("Bob", "Bob’s mixture arrived") }); B.set({ sheet: sheet("Alice", "Alice’s mixture arrived") });
-    say({ ref: "M5", title: "You have Bob’s mixture. Eve has copies of both.", body: "" });
-    await wait(1600); ck();
-    sc.cam("A");
-    say({ ref: "M5", title: "Drag Bob’s mixture onto your private colour.", body: "" });
-    const live2 = (f) => {
-      if (tok !== sc.token) return; const pct = Math.round(f * 100);
-      if (pct <= 0) live("Only your phone can make this mix. It needs your private colour.");
-      else if (pct < 96) live(`The overlap is yellow, Bob’s colour and yours. <span class="pct">${pct}%</span>`);
-      else live("Edges lined up.");
-    };
-    live2(0);
-    await dragMix(tok, "Bmix", "Apriv", "Drag Bob's mixture onto your private colour", live2);
-    await becomeOne(tok, "Bmix", "Apriv", "Ashared", { pips: true });
-    await sc.tween("Ashared", { y: ROW[2] }, 800); ck();
-    A.set({ sheet: sheet("Bob", "secret made on this phone") });
+    say({ ref: "F4", title: "Bob does the same with his.", body: "" });
+    lift("pubB", "Bdrag");
+    await slideMix(tok, "Bdrag", "Bpriv");
+    await becomeOne(tok, "Bdrag", "Bpriv", "Bmix");
+    await sc.tween("Bmix", { x: OUT.B, y: ROW.mix }, 800); ck();
+    sc.cam("wide"); sc.net(true);
+    say({ ref: "F5", title: "Only the mixtures are sent.", body: "The private colours stay where they are." });
+    await button("Send the mixtures"); ck();
+    say({ ref: "F5", title: "Only the mixtures are sent.", body: "Eve copies each one as it passes. The original carries on." });
+    await send(tok, "Amix", "A", "B", [IN.B, ROW.mix], { id: "EcA", x: CX.E - 22, y: ROW.mix });
+    await send(tok, "Bmix", "B", "A", [IN.A, ROW.mix], { id: "EcB", x: CX.E + 22, y: ROW.mix });
+    await wait(700); ck();
+    sc.net(false); sc.cam("A");
+    say({ ref: "F6", title: "Now Alice adds her private colour to Bob’s mixture.", body: "Drag her colour onto it." });
+    const live2 = (fr) => { if (tok !== sc.token) return; const p = Math.round(fr * 100); live(p <= 0 ? "Drag her colour onto it." : p < 96 ? `Yellow, Bob’s colour and hers. <span class="pct">${p}%</span>` : "Mixed."); };
+    lift("Apriv", "Adrag2");
+    await dragMix(tok, "Adrag2", "Bmix", "Drag Alice's private colour onto Bob's mixture", live2); ck();
+    await becomeOne(tok, "Adrag2", "Bmix", "Ares");
+    await sc.tween("Ares", { x: CX.A, y: ROW.res }, 800); ck();
     sc.cam("B"); sc.hop("B");
-    say({ ref: "M6", title: "Bob adds his private colour to your mixture.", body: "" });
-    await slideMix(tok, "Amix", "Bpriv", 1600);
-    await becomeOne(tok, "Amix", "Bpriv", "Bshared", { pips: true });
-    await sc.tween("Bshared", { y: ROW[2] }, 800); ck();
+    say({ ref: "F7", title: "Bob adds his private colour to Alice’s mixture.", body: "" });
+    lift("Bpriv", "Bdrag2");
+    await slideMix(tok, "Bdrag2", "Amix");
+    await becomeOne(tok, "Bdrag2", "Amix", "Bres");
+    await sc.tween("Bres", { x: CX.B, y: ROW.res }, 800); ck();
     sc.cam("wide");
-    A.set({ sheet: sheet("Bob", "secret ready", "#30d158") }); B.set({ sheet: sheet("Alice", "secret ready", "#30d158") });
-    say({ ref: "M6", title: "Both phones now hold the same colour. It never crossed the Wi‑Fi.", body: "Both are yellow, your colour and Bob’s, added in a different order." });
-    await button("Show what Eve can make"); ck();
-    sc.cam("E"); sc.hop("E");
-    say({ ref: "M7", title: "Eve mixes her two copies.", body: "" });
-    await slideMix(tok, "EcA", "EcB", 1600);
-    await becomeOne(tok, "EcA", "EcB", "Etry", { copy: true, pips: true });
-    await sc.tween("Etry", { x: X.E, y: EROW[2] }, 800); ck();
-    sc.set("Etry", { fail: true }); V.set({ status: { t: "Can’t make the secret", fail: true } }); sc.hop("E", "no");
+    await wait(500); ck();
+    const eq = big("=", CX.E, ROW.res + 10); eq.style.opacity = 0; eq.style.transition = "opacity .8s"; requestAnimationFrame(() => (eq.style.opacity = 1));
+    for (const id of ["Ares", "Bres"]) sc.o[id].g.classList.add("pulse");
+    say({ ref: "G1", title: "Same secret. Never sent.", body: "Both are yellow, Alice’s colour and Bob’s. Each added their own last, so the colour never crossed the wire." });
+    await wait(2600); ck();
+    await button("Continue"); ck();
+    eq.remove();
+    sc.add("slotA", { kind: "slot", x: CX.E - 18, y: ROW.priv, text: "?", op: 0 }); sc.add("slotB", { kind: "slot", x: CX.E + 18, y: ROW.priv, text: "?", op: 0 });
+    await fadeIn(tok, ["slotA", "slotB"]);
+    say({ ref: "H1", title: "Eve saw everything they sent. What is she missing?", body: "Compare the three columns." });
+    await button("Show me"); ck();
+    for (const id of ["Apriv", "Bpriv", "slotA", "slotB"]) { sc.o[id].g.classList.remove("pulse"); sc.o[id].g.getBoundingClientRect(); sc.o[id].g.classList.add("pulse"); }
+    sc.cam("wide");
+    lift("EcA", "Ed1"); lift("EcB", "Ed2");
+    await sc.tween("Ed1", { x: CX.E, y: ROW.res }, 800); ck();
+    await slideMix(tok, "Ed2", "Ed1", 900);
+    await becomeOne(tok, "Ed2", "Ed1", "Etry"); sc.remove("Ed1");
+    sc.hop("E", "no");
+    say({ ref: "H2", title: "A private colour. She has neither.", body: "Her best try, both mixtures together, has yellow twice and no private colour of her own. It isn’t theirs." });
+    await button("Continue"); ck();
+
+    /* ── 3 · MATHS: the same story with numbers ── */
+    at(3);
+    sc.cast(true); sc.cam("wide");
+    const keep = ["pubA", "pubE", "pubB", "Apriv", "Bpriv", "Bmix", "Amix", "EcA", "EcB", "Ares", "Bres"];
+    await fadeOut(tok, Object.keys(sc.o).filter((id) => !keep.includes(id)));
+    say({ ref: "I1", title: "Paint makes the idea visible. Diffie‑Hellman does it with numbers.", body: "Its one-way step is raising a number to a power and keeping only the remainder. That’s easy forward and, with the right numbers, very hard backward." });
+    await button("Show the numbers"); ck();
+    /* each colour is replaced, where it stands, by the number it stood for; a strip of the colour stays on it */
+    const NUM = {
+      pubA: `g=${t.g} p=${t.p}`, pubE: `g=${t.g} p=${t.p}`, pubB: `g=${t.g} p=${t.p}`,
+      Apriv: `a = ${t.a}`, Bpriv: `b = ${t.b}`, Bmix: `B = ${t.B}`, Amix: `A = ${t.A}`, EcA: `A = ${t.A}`, EcB: `B = ${t.B}`, Ares: `s = ${t.sA}`, Bres: `s = ${t.sB}`,
+    };
+    const POS = { EcA: [CX.E, ROW.mix - 14], EcB: [CX.E, ROW.mix + 14], Bmix: [CX.A, ROW.mix], Amix: [CX.B, ROW.mix] };
+    const toNum = async (ids) => {
+      await Promise.all(ids.map((id) => sc.tween(id, { op: 0 }, 350))); ck();
+      for (const id of ids) { const o = sc.o[id]; const c = sc.colourOf(o), [x, y] = POS[id] || [o.x, o.y]; sc.add(id, { kind: "chip", text: NUM[id], stripCol: c, x, y, op: 0 }); }
+      await fadeIn(tok, ids, 450);
+    };
+    await toNum(["pubA", "pubE", "pubB"]);
+    say({ ref: "I2", title: "The public colour becomes two public numbers.", body: `A prime ${f("p = " + t.p)} and a base ${f("g = " + t.g)}. Everyone, Eve included, knows them.` });
+    await button("Continue"); ck();
+    await toNum(["Apriv", "Bpriv"]);
+    say({ ref: "I3", title: "Each private colour becomes a private number.", body: `Alice’s is ${f("a = " + t.a)}. Bob’s is ${f("b = " + t.b)}. They never leave them.` });
+    await button("Continue"); ck();
+    await toNum(["Bmix", "Amix", "EcA", "EcB"]);
+    say({ ref: "I4", title: "Each mixture becomes a public number.", body: `${f(`A = ${sup("g", "a")} mod p = ${sup(t.g, t.a)} mod ${t.p} = ${t.A}`)}<br>${f(`B = ${sup("g", "b")} mod p = ${sup(t.g, t.b)} mod ${t.p} = ${t.B}`)}<br>A and B are what crossed. Eve copied both.` });
+    await button("Continue"); ck();
+    await toNum(["Ares", "Bres"]);
+    say({ ref: "I5", title: "Both reach the same number.", body: `Alice: ${f(`${sup("B", "a")} mod p = ${sup(t.B, t.a)} mod ${t.p} = ${t.sA}`)}<br>Bob: ${f(`${sup("A", "b")} mod p = ${sup(t.A, t.b)} mod ${t.p} = ${t.sB}`)}<br>Both are ${f(`${sup("g", "ab")} mod p`)}, the shared secret, and it never crossed.` });
+    await button("Why can’t Eve do it?"); ck();
+    sc.cam("wide");
+    say({ ref: "J1", title: "Eve knows p, g, A and B. She needs a or b.", body: `Getting ${f("a")} back from ${f(`A = ${sup("g", "a")} mod p`)} means working the one-way step backward. That’s called the <b>discrete logarithm problem</b>. With p = ${t.p}, she can just try every a.` });
+    await button("Let Eve try"); ck();
+    let found = 0;
+    sc.add("eTry", { kind: "chip", text: "", x: CX.E, y: ROW.res, op: 1 }); sc.hop("E", "lean");
+    for (let a = 1; a < t.p; a++) {
+      const v = powmod(t.g, a, t.p);
+      sc.set("eTry", { text: `${t.g}${supN(a)} mod ${t.p} = ${v}`, ring: v === t.A ? "#ff6961" : null });
+      await wait(v === t.A ? 0 : 140); ck();
+      if (v === t.A) { found = a; break; }
+    }
+    sc.add("eA", { kind: "chip", text: `a = ${found}`, x: CX.E, y: ROW.res, ring: "#ff6961" });
+    await sc.tween("eA", { y: ROW.priv }, 900); ck();
     say({
-      ref: "M7", title: "Eve gets a different colour.",
-      body: "Hers has yellow twice and neither private colour. Without one of them she can’t make the secret.",
-      aside: "Real paint could be separated again. Phones use elliptic‑curve maths (P‑256), which can’t feasibly be reversed. That’s the part paint can’t show.",
-      more: details("Real values from this visit", `<div class="vals">${realValues(1)}</div>`),
+      ref: "J2", title: "With tiny numbers, Eve wins in moments.",
+      body: `She found ${f("a = " + found)} by trying them all. The real thing uses a p over 600 digits long, where trying every a would take longer than the age of the universe. The toy numbers here are for seeing, never for security.`,
+      more: `<details><summary>What makes the maths secure?</summary><p>Not just the ${f("mod")} and the power. The numbers have to be chosen well: a very large prime p (2048 bits or more), and a base g that generates a large group whose size has a big prime factor, so no shortcut works.</p><p>Real systems don’t let anyone pick them. They use published, vetted groups (for example the ffdhe groups in RFC 7919), and today most use elliptic curves instead, such as X25519 or P‑256. This page’s own browser just ran P‑256 for the next step.</p></details>`,
     });
     await button("Use the secret"); ck();
 
-    /* ── CHAPTER 2 · SEAL: back to the chat; the secret becomes the key K in each phone ── */
-    at(2);
-    sc.cam("wide"); sc.clearTrails();
-    await fadeOut(tok, ["Apriv", "Bpriv", "EcB"].filter((id) => sc.o[id]));
-    const ka = keyPos("A"), kb = keyPos("B");
-    A.set({ sheet: sheet("Bob", "making the key") }); B.set({ sheet: sheet("Alice", "making the key") });
-    await Promise.all([sc.tween("Ashared", { x: ka.x, y: ka.y, s: 0.3 }, 900), sc.tween("Bshared", { x: kb.x, y: kb.y, s: 0.3 }, 900)]); ck();
-    sc.remove("Ashared"); sc.remove("Bshared");
-    A.set({ sheet: null, key: S.KA, draft: "", kb: false }); B.set({ sheet: null, key: S.KB });
-    V.set({ status: { t: "No key", fail: true } });
-    say({ ref: "S1", title: "Each phone turns the secret into the same key, K.", body: "K sits at the top right of each chat. It is never sent.", more: details("How the key is made", `<p class="aside" style="margin:6px 0">On a real phone the shared secret is a 32‑byte number. A key‑derivation step, HKDF, turns it into K. Both phones get the same K.</p><div class="vals">${realValues(2)}</div>`) });
-    await button("Write to Bob"); ck();
-    await typeAndSeal(tok); ck();
-
-    /* ── CHAPTER 3 · SEND: sealed bytes cross; Eve copies them; Bob's phone opens them ── */
-    at(3);
-    if (FAST || !A.st.sealedDraft) A.set({ draft: S.msg, sealedDraft: S.C, kb: false, key: S.KA });
-    sc.cam("A");
-    say({ ref: "D1", title: "Send it. Eve is still copying everything.", body: "What leaves your phone: the sealed bytes, a 12‑byte nonce and a 16‑byte tag. Never K." });
+    /* ── 4 · MESSAGE: why it matters ── */
+    at(4);
+    sc.wipe(); sc.gLab.setAttribute("opacity", 0); sc.cast(true); sc.net(false); sc.cam("wide");
+    A.set({ draft: S.msg, key: null, sealedDraft: null }); A.show(true); B.show(true);
+    say({ ref: "L1", title: "The shared secret becomes a key.", body: "Real phones run the same exchange with huge numbers (here, elliptic curve P‑256), then turn the secret into a key, K. A cipher, AES‑GCM, uses K to lock the message. The key exchange itself locks nothing." });
+    await wait(500); ck();
+    A.set({ key: S.KA }); B.set({ key: S.KB }); sc.hop("A"); sc.hop("B");
+    await wait(600); ck();
+    sc.cam("phA");
+    A.set({ sealedDraft: S.C });
     await button("Send"); ck();
-    await sendRun(tok, { beats: true });
-    say({ ref: "D3", title: "Bob reads it. Eve can’t.", body: "She has every byte that crossed, but not K, and nothing that crossed lets her make K." });
+    const p0 = A.compAt;
+    A.set({ draft: "", sealedDraft: null, msgs: [...A.st.msgs, { me: true, text: S.msg, status: "Sending…" }] });
+    sc.add("pkt", { kind: "chip", text: hexs(S.C, 3), fill: byteCol(S.C[0]), x: p0.x, y: p0.y });
+    sc.cam("wide"); sc.net(true);
+    await send(tok, "pkt", "A", "B", [CX.B, 280], { id: "pktE", x: CX.E, y: ROW.mix }, async () => {
+      sc.add("eK", { kind: "slot", text: "K", x: CX.E, y: ROW.priv, op: 0 }); fadeIn(tok, ["eK"]);
+    });
+    sc.remove("pkt");
+    B.set({ msgs: [...B.st.msgs, { me: false, sealed: S.C }] });
+    sc.cam("phB");
+    await wait(900); ck();
+    const bob = await openWith(S.KB, S.C); ck();
+    const eve = await openWith(crypto.getRandomValues(new Uint8Array(32)), S.C); ck();
+    B.st.msgs[B.st.msgs.length - 1] = bob !== null ? { me: false, text: bob } : { me: false, text: "(could not be opened)" }; B.render();
+    if (bob !== null) { A.st.msgs.at(-1).status = "Delivered"; A.render(); }
+    sc.hop("B");
+    S.eveOpened = eve;
+    say({ ref: "L2", title: "Bob reads it. Eve can’t.", body: "She has every byte that crossed, but no K, and nothing that crossed lets her make it." });
     await button("Recap"); ck();
-    recap(tok);
+    sc.cam("wide");
+    recap();
   } catch (e) { if (e !== CANCEL) console.error(e); }
 }
-
-/* ── chapter 2: you type in your chat; K seals the draft in the composer ── */
-function typeAndSeal(tok) {
-  const A = sc.dev.A;
-  if (FAST) { A.set({ draft: S.msg, sealedDraft: S.C }); return Promise.resolve(); }
-  sc.cam("A"); A.set({ kb: true, draft: S.msg, sealedDraft: null });
-  return new Promise((res) => {
-    say({ ref: "S2", title: "Write Bob a message.", body: "" });
-    const inp = document.createElement("input");
-    Object.assign(inp, { className: "msg", value: S.msg, maxLength: 40, autocomplete: "off", spellcheck: false });
-    inp.setAttribute("aria-label", "Your message to Bob");
-    const go = document.createElement("button"); go.className = "btn"; go.textContent = "Seal it";
-    const wrap = document.createElement("div"); wrap.style.cssText = "display:flex;flex-direction:column;gap:10px;width:100%";
-    wrap.append(inp, go); K.act.replaceChildren(wrap);
-    let n = 0, kt = 0;
-    const show = () => {
-      const len = S.PT.length, letters = [...S.msg].length;
-      A.set({ draft: S.msg });
-      live(len ? (letters === len ? `${len} letters, ${len} bytes.` : `${letters} letters, ${len} bytes. Some letters take more than one.`) : "Type something for Bob.");
-      go.disabled = !len;
-    };
-    inp.addEventListener("focus", () => document.body.classList.add("typing"));
-    inp.addEventListener("blur", () => document.body.classList.remove("typing"));
-    inp.addEventListener("input", async (e) => {
-      const me = ++n; const next = inp.value;
-      const ch = e.data ? [...e.data].pop().toLowerCase() : ""; A.set({ draft: next, pressed: ch }); clearTimeout(kt); kt = setTimeout(() => A.set({ pressed: "" }), 140);
-      S.msg = next; await seal(); if (me !== n || tok !== sc.token) return;
-      show();
-    });
-    inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !go.disabled) go.click(); });
-    go.addEventListener("pointerdown", (e) => { if (document.activeElement === inp) e.preventDefault(); });
-    go.onclick = async () => {
-      go.disabled = true; inp.disabled = true; inp.blur(); document.body.classList.remove("typing");
-      try {
-        sc.cam("A"); sc.hop("A");
-        await keyTo(tok, "A", composerPos(A)); sc.ck(tok);
-        A.set({ sealedDraft: S.C, pressed: "" });
-        say({ ref: "S3", title: "Sealed. Only K can open it.", body: `“${esc(S.msg)}” is now ${S.PT.length + 28} bytes: ${S.PT.length} sealed bytes, a 12‑byte nonce and a 16‑byte tag.` });
-        await wait(1500); sc.ck(tok);
-        res();
-      } catch (e) { /* a newer run took over */ }
-    };
-    show();
-    inp.focus({ preventScroll: true });
-  });
-}
-
-/* ── chapter 3: you tap Send; sealed bytes cross; Eve copies; Bob's phone opens them; Eve's laptop can't ── */
-async function sendRun(tok, { beats = false } = {}) {
-  const ck = () => sc.ck(tok), A = sc.dev.A, B = sc.dev.B, V = sc.dev.E;
-  const beat = (ref, t) => { if (beats && !FAST) { K.ref.textContent = ref; K.title.textContent = t; announce(t); } };
-  for (const id of ["pkt", "Ecopy", "Eout", "Etry"]) sc.remove(id);
-  sc.clearTrails();
-  const wire = S.C.slice();
-  sc.cam("A");
-  if (!A.st.draft) A.set({ draft: S.msg, sealedDraft: S.C });
-  await wait(250); ck();
-  clearStatus(A); A.set({ pressed: "send" }); await wait(170); ck();
-  A.set({ pressed: "", draft: "", sealedDraft: null, kb: false, msgs: [...A.st.msgs, { me: true, text: S.msg, status: "Sending…" }] });
-  V.set({ rows: [], status: null });
-  const p0 = worldOf(A, A.st.msgs.length - 1);
-  sc.add("pkt", { kind: "chip", text: hexs(wire, 3), fill: byteCol(wire[0]), x: p0.x, y: p0.y });
-  await wait(450); ck(); sc.cam("wide");
-  await cross(tok, "pkt", "B", wy(560), { id: "Ecopy", y: EROW[1] }, async () => {
-    beat("D2", "Eve copies every byte.");
-    V.log({ t: `Alice → Bob · ${wire.length + 12} bytes` }); V.log({ t: "nonce  " + hexs(S.nonce, 4) + " …" });
-    V.log({ t: "data   " + hexs(wire, 4) + " …" }); V.log({ t: "tag    " + hexs(wire.slice(-16), 4) + " …" });
-    live("Nonce, sealed bytes and tag. The original goes on to Bob.");
-    await wait(1100);
-  });
-  sc.remove("pkt");
-  sc.cam("B"); beat("D2", "Bob’s K opens it.");
-  B.push({ me: false, sealed: wire }); live("It arrives sealed. Bob’s phone checks the tag with his K.");
-  await wait(700); ck();
-  const bob = await openWith(S.KB, wire); ck();
-  const bi = B.st.msgs.length - 1; sc.hop("B");
-  await keyTo(tok, "B", worldOf(B, bi), bob === null); ck();
-  B.st.msgs[bi] = bob !== null ? { me: false, text: bob } : { sys: "A message couldn’t be verified and was discarded.", col: FAILC };
-  B.render();
-  if (bob !== null) { A.st.msgs.at(-1).status = "Delivered"; A.render(); live("The tag checks out, so Bob sees your message."); }
-  await wait(1200); ck();
-  sc.cam("E"); sc.hop("E"); beat("D2", "Eve tries keys she guessed.");
-  live("Each guess is a real attempt to open her copy.");
-  for (let i = 0; i < 3; i++) {
-    const guess = crypto.getRandomValues(new Uint8Array(32));
-    const got = await openWith(guess, S.C); ck(); /* real attempts: every one fails the tag check */
-    sc.add("Eout", { kind: "chip", text: "K? " + hexs(guess, 2), fill: "#1c1c1e", x: X.E, y: EROW[2] });
-    await keyTouch(tok, "Eout", "Ecopy", got === null); ck();
-    sc.set("Eout", { fail: true }); await wait(240); ck();
-  }
-  sc.remove("Eout"); V.set({ status: { t: "Can’t read it", fail: true } }); sc.hop("E", "no");
-  await wait(900); ck();
-  sc.cam("wide");
-  return bob;
-}
-
-/* ── the end: the story in four lines ── */
-function recap(tok) {
+function recap() {
   say({
     ref: "R", title: "What happened", tall: true,
     body: `<ol class="recap">
-      <li>You and Bob had never met, and Eve copied everything on the Wi‑Fi.</li>
-      <li>You swapped mixtures, never private colours, and both phones made the same secret.</li>
-      <li>Each phone turned that secret into K, and K sealed your message.</li>
-      <li>Eve copied the sealed bytes. Bob’s K opened them. Her guesses failed.</li></ol>`,
-    aside: "Phones and browsers do this with numbers, not paint, before every private chat and https page. Here Eve only listens; if she could pose as Bob during the swap, certificates would stop her.",
-    more: details("Real values from this visit", `<div class="vals">${realValues(2)}${row("packet", (S.C.length + 12) + " bytes · " + hexs(S.C, 5) + " …")}</div>`),
+      <li>Alice and Bob needed a secret they could agree on in front of Eve.</li>
+      <li>Simple arithmetic failed: Eve could undo it. They needed a step that’s easy forward and hard backward.</li>
+      <li>Each kept a private value, sent only a transformed public value, then applied their own private value to the other’s. Both got the same secret; it never crossed.</li>
+      <li>Eve saw every public value but had neither private one. Real systems make undoing the step infeasible with large, standard groups.</li></ol>`,
+    more: `<details><summary>Real values from this visit</summary><div class="vals">${row("toy A, B", S.toy.A + ", " + S.toy.B)}${row("toy secret", S.toy.sA)}${row("P‑256 secret", hexs(S.ZA, 6) + " …")}${row("key K", hexs(S.KA, 6) + " …")}${row("packet", (S.C.length + 12) + " bytes")}</div></details>`,
   });
   const again = document.createElement("button"); again.className = "btn"; again.textContent = "Start over"; again.onclick = () => restart();
   K.act.replaceChildren(again);
   K.title.focus({ preventScroll: true });
 }
-function restart() { ING.A = null; ING.B = null; S.msg = "meet me at six"; chMax = 0; seal().then(() => story(0)); }
+function restart() { INGC.A = null; INGC.B = null; chMax = 0; newToy(); seal().then(() => story(0)); }
 
-/* ───────── chrome ───────── */
-document.querySelectorAll(".top button").forEach((b) => (b.onclick = () => { const ch = +b.dataset.ch; if (!b.disabled) story(ch); }));
-/* the on-screen keyboard: the viewport meta asks browsers to resize the layout (interactive-widget=resizes-content),
-   so the café shrinks above the keyboard and the card stays in view. Nothing scrolls the page. */
+document.querySelectorAll(".top button").forEach((b) => (b.onclick = () => { if (!b.disabled) story(+b.dataset.ch); }));
 addEventListener("scroll", () => { if (scrollY) scrollTo(0, 0); });
-
 (async () => {
-  await newKeys(); await seal();
+  newToy(); await newKeys(); await seal();
   setChapter(0); story(0);
-  window.__story = { S, ING, sc, story, get FAST() { return FAST; } };
+  window.__story = { S, INGC, sc, story, get FAST() { return FAST; } };
 })();
 </script>
 </body>
