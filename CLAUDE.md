@@ -76,7 +76,7 @@ earlier ones; read from the bottom when debugging.
 
 ```bash
 # build  (from the repo root)
-cd src && ./make.sh          # esbuild app.tsx -> app.js (pinned 0.28.2), inline -> ../film/index.html, copy ../three/index.html -> ../index.html
+cd src && ./make.sh          # esbuild app.tsx -> app.js and styles.css -> styles.min.css, both minified (pinned 0.28.2), inline -> ../film/index.html, copy ../three/index.html -> ../index.html
 
 # preview
 open index.html              # macOS; it is a static file with no server needed
@@ -110,7 +110,7 @@ When I describe a change in plain English:
 1. **Inspect first.** Find the beat in `FILM`, its JSX in `Cinema`, and the
    `.flm` rules involved; read the guardrails below that touch it.
 2. **Edit canonical source only**: `src/app.tsx`, `src/styles.css`. Never
-   `index.html`, `src/app.js` or `src/storyboard.html`.
+   `index.html`, `src/app.js`, `src/styles.min.css` or `src/storyboard.html`.
 3. **Rebuild**: `cd src && ./make.sh`.
 4. **Run the targeted harnesses** for what changed (table below), not the
    whole suite.
@@ -571,7 +571,7 @@ A1–A4 in Figma are alternate compositions, not in the film.
 
 ## Do not
 
-- Edit `index.html`, `src/app.js` or `src/storyboard.html` by hand. They are
+- Edit `index.html`, `src/app.js`, `src/styles.min.css` or `src/storyboard.html` by hand. They are
   generated. Edit `src/app.tsx` / `src/styles.css` and rebuild.
 - Re-introduce padlock or key illustrations, neon pills, purple panels for
   Eve, nested rounded containers, or coloured outer shadows. These were

@@ -13,7 +13,7 @@ out_path.parent.mkdir(exist_ok=True)
 
 shell = (here / "shell.html").read_text(encoding="utf-8")
 out = (shell
-       .replace("@@STYLES@@", (here / "styles.css").read_text(encoding="utf-8"))
+       .replace("@@STYLES@@", (here / "styles.min.css").read_text(encoding="utf-8"))
        .replace("@@REACT@@", (here / "vendor-react.js").read_text(encoding="utf-8"))
        .replace("@@REACTDOM@@", (here / "vendor-react-dom.js").read_text(encoding="utf-8"))
        .replace("@@APP@@", (here / "app.js").read_text(encoding="utf-8")))

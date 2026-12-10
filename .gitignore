@@ -4,6 +4,7 @@ Claude outputs/
 
 # build intermediate: app.tsx compiles to this, then it is inlined into index.html
 src/app.js
+src/styles.min.css
 src/storyboard.html
 
 # harness dependencies

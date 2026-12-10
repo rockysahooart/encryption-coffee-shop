@@ -5,7 +5,9 @@
 # Run it from anywhere; it cd's to its own directory.
 set -e
 cd "$(dirname "$0")"
-npx --yes esbuild@0.28.2 app.tsx --jsx=transform --format=iife --target=es2019 --outfile=app.js --log-level=warning
+npx --yes esbuild@0.28.2 app.tsx --jsx=transform --format=iife --target=es2019 --minify --outfile=app.js --log-level=warning
+# the stylesheet is minified on the way in (whitespace, comments, shorter colours); cascade order is kept
+npx --yes esbuild@0.28.2 styles.css --minify --outfile=styles.min.css --log-level=warning
 python3 assemble.py
 cp ../three/index.html ../index.html
 echo "root index.html = three/index.html (the guided story)"
