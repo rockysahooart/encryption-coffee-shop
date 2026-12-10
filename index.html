@@ -2610,43 +2610,68 @@ function radial(c, o) { const id = "g" + gid++; const r = E("radialGradient", { 
 { const f = E("filter", { id: "soft", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs); E("feGaussianBlur", { stdDeviation: 4 }, f); }
 { const f = E("filter", { id: "glow", x: "-100%", y: "-100%", width: "300%", height: "300%" }, defs); E("feGaussianBlur", { stdDeviation: 6 }, f); }
 
-/* where everyone is, in the illustration's own coordinates. Eve sits a little forward of where the illustration
-   drew her, so the line between Alice and Bob passes clear of her: she taps it, she never blocks it. */
-const EVE_SHIFT = [-44, 25];
-$("#art-E").setAttribute("transform", `translate(${EVE_SHIFT.join(" ")})`);
+/* the world, rebuilt (Figma "Scene+ · Spatial rebuild"): the room is the illustration's room at 1.45×, so the café
+   is wide and quiet; people keep their size. The counter keeps its size and moves into the back corner. Alice and
+   Bob sit mirrored at the same depth on either side; Eve sits behind the exact middle of the line, which runs in
+   front of everyone along the floor's two axes, so no one ever stands in front of it. */
+const ROOM = "translate(-275.4 -329.4) scale(1.45)";
+$("#art-room").setAttribute("transform", ROOM); $("#art-router").setAttribute("transform", ROOM);
+$("#art-bar").setAttribute("transform", "translate(-32.4 -154.8)");
+/* the two floor lights drawn with the counter belong to Alice and Eve: they move with them */
+{ const lt = [...$("#art-bar").children].slice(-2); $("#art-A").prepend(lt[0]); $("#art-E").prepend(lt[1]); }
+const SHIFT = { A: [-287.3, 49.4], B: [323.5, -10.6], E: [-47, -362.8] };
+for (const k in SHIFT) $("#art-" + k).setAttribute("transform", `translate(${SHIFT[k].join(" ")})`);
+const mvp = (k, [x, y]) => [x + SHIFT[k][0], y + SHIFT[k][1]];
 const PL = {
-  A: { head: [314, 430], port: [380, 590], base: [380, 740], g: $("#art-A"), body: $("#art-A-body") },
-  B: { head: [874, 500], port: [808, 650], base: [810, 800], g: $("#art-B"), body: $("#art-B-body") },
-  E: { head: [654, 733], port: [566, 792], base: [616, 1000], g: $("#art-E"), body: $("#art-E-body") },
+  A: { head: mvp("A", [314, 430]), port: [92.7, 639.4], base: [92.7, 789.4], g: $("#art-A"), body: $("#art-A-body") },
+  B: { head: mvp("B", [874, 500]), port: [1133.5, 639.4], base: [1133.5, 789.4], g: $("#art-B"), body: $("#art-B-body") },
+  E: { head: mvp("E", [698, 708]), port: mvp("E", [610, 767]), base: mvp("E", [660, 975]), g: $("#art-E"), body: $("#art-E-body") },
 };
 /* the illustration's own backdrop is a finite diamond; the stage paints that colour edge to edge instead */
 [...$("#art-room").children].slice(0, 3).forEach((n) => n.remove());
 const L = { spot: E("g", {}, null), net: E("g", {}, null), fx: E("g", {}, svg) };
 $("#art-room").after(L.net); $("#art-bar").after(L.spot);
 
-/* the line: from each laptop down its table leg, then along the floor's two axes, in front of the counter.
-   MID is the exact halfway point (both halves are the same length); Eve's tap clamps on there. */
-const MID = [595, 676];
+/* the line: down each table post, then along the floor's two axes with three deliberate turns. MID is the exact
+   halfway point (both halves are 751 units long). Eve's tap branches from MID along the same two axes and climbs her
+   table post: the line continues, she only listens in. */
+const MID = [613.1, 748.8];
 const NET = {};
-const WIRE = { A: "M380 590 L380 740 L543 646 L595 676", B: "M808 650 L810 800 L595 676", E: "M566 792 Q584 735 595 676" };
-for (const k of ["A", "B"]) E("path", { d: WIRE[k], fill: "none", stroke: "#f3c15a", "stroke-width": 9, opacity: 0.1, filter: "url(#soft)" }, L.net);
+const WIRE = {
+  A: "M92.7 639.4 L92.7 789.4 L317.7 919.3 L613.1 748.8",
+  B: "M1133.5 639.4 L1133.5 789.4 L838.1 618.9 L613.1 748.8",
+  E: "M585 420.2 L585 570.2 L444.3 651.4 L613.1 748.8",
+};
+const GLOW = [];
+for (const k of ["A", "B"]) GLOW.push(E("path", { d: WIRE[k], fill: "none", stroke: "#f3c15a", opacity: 0.12, filter: "url(#soft)", "stroke-linejoin": "round" }, L.net));
 for (const k of ["A", "B", "E"]) {
   const eve = k === "E";
-  NET[k] = E("path", { d: WIRE[k], fill: "none", stroke: eve ? "#e5484d" : "#f6cf6a", "stroke-width": eve ? 2.5 : 3, "stroke-dasharray": eve ? "5 6" : "7 7", "stroke-linecap": "round", opacity: eve ? 0 : 0.8 }, L.net);
+  NET[k] = E("path", { d: WIRE[k], fill: "none", stroke: eve ? "#e5484d" : "#f6cf6a", "stroke-linecap": "round", "stroke-linejoin": "round", opacity: eve ? 0 : 0.85 }, L.net);
 }
 /* Eve's clamp on the line. It appears the first time something reaches the middle. */
-const TAP = E("circle", { cx: MID[0], cy: MID[1], r: 0, fill: "#e5484d", stroke: "#1b1412", "stroke-width": 1.5 }, L.net);
-let TAPPED = false;
+const TAP = E("circle", { cx: MID[0], cy: MID[1], r: 0, fill: "#e5484d", stroke: "#1b1412" }, L.net);
+let TAPPED = false, TAPPING = false;
+/* the line, the tap and the clamp keep one on-screen weight whatever the camera does */
+function lineWeights() {
+  const s = VB.s;
+  GLOW.forEach((g) => g.setAttribute("stroke-width", 12 / s));
+  for (const k of ["A", "B"]) { NET[k].setAttribute("stroke-width", 3.4 / s); NET[k].setAttribute("stroke-dasharray", `${9 / s} ${8 / s}`); }
+  NET.E.setAttribute("stroke-width", 2.8 / s);
+  if (!TAPPING) NET.E.setAttribute("stroke-dasharray", `${6 / s} ${6 / s}`);
+  TAP.setAttribute("stroke-width", 2 / s);
+  if (TAPPED && !TAPPING) TAP.setAttribute("r", 7 / s);
+}
 async function tapIn() {
-  if (TAPPED) { TAP.animate([{ r: 5 }, { r: 10 }, { r: 5 }], { duration: RM ? 1 : 500 }); return; }
-  TAPPED = true;
+  const R = 7 / VB.s;
+  if (TAPPED) { TAP.animate([{ r: R }, { r: 2 * R }, { r: R }], { duration: RM ? 1 : 500 }); return; }
+  TAPPED = TAPPING = true;
   const Lw = NET.E.getTotalLength();
-  NET.E.setAttribute("opacity", 0.9);
+  NET.E.setAttribute("opacity", 0.95);
+  NET.E.setAttribute("stroke-dasharray", `0 ${Lw}`);
   NET.E.animate([{ strokeDasharray: `0 ${Lw}` }, { strokeDasharray: `${Lw} 0` }], { duration: RM ? 1 : 600 });
   await wait(600);
-  NET.E.style.strokeDasharray = "5 6";
-  TAP.setAttribute("r", 5);
-  TAP.animate([{ r: 0 }, { r: 11 }, { r: 5 }], { duration: RM ? 1 : 450 });
+  TAPPING = false; lineWeights();
+  TAP.animate([{ r: 0 }, { r: 2.2 * R }, { r: R }], { duration: RM ? 1 : 450 });
   PL.E.body.animate([{ transform: "translateX(0)" }, { transform: "translateX(5px)" }, { transform: "translateX(0)" }], { duration: RM ? 1 : 500 });
 }
 
@@ -2657,21 +2682,21 @@ let VB = { x: 0, y: 0, s: 1 };
 const isLand = () => innerWidth / innerHeight >= 1 && innerHeight <= 620 && innerWidth >= 560;
 const isWide = () => innerWidth / innerHeight >= 1 && innerWidth >= 700 && !isLand();
 const SHOTS = {
-  wide: { x0: 20, x1: 1265, y0: 70, y1: 1075 },
-  mid: { x0: 160, x1: 1010, y0: 300, y1: 1000 },
-  A: { x0: 170, x1: 790, y0: 380, y1: 1000 },
-  B: { x0: 560, x1: 1040, y0: 440, y1: 1010 },
-  E: { x0: 360, x1: 900, y0: 520, y1: 1040 },
-  tap: { x0: 300, x1: 900, y0: 420, y1: 1000 },
+  wide: { x0: -90, x1: 1320, y0: 190, y1: 1060 },
+  mid: { x0: -60, x1: 1290, y0: 250, y1: 1040 },
+  A: { x0: -150, x1: 560, y0: 330, y1: 990 },
+  B: { x0: 660, x1: 1370, y0: 330, y1: 990 },
+  E: { x0: 320, x1: 900, y0: 250, y1: 830 },
+  tap: { x0: 220, x1: 1000, y0: 270, y1: 960 },
 };
 /* upright phones are narrow: the same shots, cropped tighter from the sides so people stay large */
 const SHOTS_TALL = {
-  wide: { x0: 150, x1: 1170, y0: 160, y1: 1070 },
-  mid: { x0: 228, x1: 962, y0: 380, y1: 1000 },
-  A: { x0: 215, x1: 770, y0: 400, y1: 1000 },
-  B: { x0: 570, x1: 1000, y0: 440, y1: 1010 },
-  E: { x0: 400, x1: 830, y0: 560, y1: 1040 },
-  tap: { x0: 250, x1: 940, y0: 420, y1: 1000 },
+  wide: { x0: -110, x1: 1320, y0: 290, y1: 1010 },
+  mid: { x0: -110, x1: 1320, y0: 290, y1: 1010 },
+  A: { x0: -130, x1: 480, y0: 340, y1: 990 },
+  B: { x0: 740, x1: 1350, y0: 340, y1: 990 },
+  E: { x0: 340, x1: 900, y0: 240, y1: 850 },
+  tap: { x0: 240, x1: 990, y0: 260, y1: 960 },
 };
 const shotBox = (n) => (isLand() && innerHeight <= 500 ? (n === "wide" ? SHOTS.wide : SHOTS.mid) : isLand() ? SHOTS[n] : !isWide() ? SHOTS_TALL[n] : SHOTS[n]);
 let CAM = null, SHOT = "wide";
@@ -2683,7 +2708,7 @@ function fit() {
   const s = Math.min(sw / (box.x1 - box.x0), sh / (box.y1 - box.y0), 2.3);
   VB = { x: (box.x0 + box.x1) / 2 - sw / 2 / s, y: (box.y0 + box.y1) / 2 - (top + sh / 2) / s, s };
   svg.setAttribute("viewBox", `${VB.x} ${VB.y} ${r.width / s} ${r.height / s}`);
-  placeBubbles(); placeCard();
+  lineWeights(); placeBubbles(); placeCard();
   if (typeof LIVE !== "undefined") for (const [g, [p, k]] of LIVE) at(g, p, k);
 }
 /* move the camera to a named shot; the bubbles and the panel ride along every frame */
@@ -2817,7 +2842,9 @@ function placeCard() {
     const k = CUR || "E", f = fig(k), [ax, ay] = toClient(PL[k].base), mid = (f.top + f.bottom) / 2;
     const left = { left: f.left - 24 - w, top: mid - h / 2, cls: "cr", cy: h / 2 }, right = { left: f.right + 24, top: mid - h / 2, cls: "cl", cy: h / 2 };
     const below = { left: ax - w / 2, top: ay + 30, cx: ax }, above = { left: ax - w / 2, top: f.top - 70 - h, cls: "up", cx: ax };
-    if (k === "A") cands.push(left, below, right); else if (k === "B") cands.push(right, below, left); else cands.push(below, right, left, above);
+    /* while something crosses, the panel stays on the edges of the stage: it never slides across the line */
+    if (SENDING) { /* edges only (added below) */ }
+    else if (k === "A") cands.push(left, below, right); else if (k === "B") cands.push(right, below, left); else cands.push(below, right, left, above);
   }
   /* every place is clamped on screen; take the first that covers nothing, else the one that covers least */
   const area = (x, y) => Math.max(0, Math.min(x.right, y.right) - Math.max(x.left, y.left)) * Math.max(0, Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top));
@@ -2861,9 +2888,10 @@ function button(label, cls = "btn", focus = true) {
    copies it; the copy climbs her tap while the original keeps going. A beam lights the line behind each drop. ───────── */
 /* Drops are drawn in screen pixels: whatever the camera does, a drop keeps one size for its whole trip.
    An original is the primary object (13 px); Eve's copy is secondary (9 px, red dashed ring). */
+const DROP_R = (copy) => (innerWidth < 560 ? (copy ? 11 : 18) : (copy ? 13 : 22));
 const LIVE = new Map();   /* drop → where it is, so a camera move re-places it at the same screen size */
 function drop(c, copy) {
-  const g = E("g", {}, L.fx), r = copy ? 9 : 13;
+  const g = E("g", {}, L.fx), r = DROP_R(copy);
   E("circle", { r: r * 1.7, fill: c, opacity: copy ? 0.2 : 0.4, filter: "url(#glow)" }, g);
   E("circle", { r, fill: c, stroke: "rgba(0,0,0,.6)", "stroke-width": 1.2 }, g);
   E("circle", { r: r * 0.32, cx: -r * 0.3, cy: -r * 0.35, fill: "#fff", opacity: 0.5 }, g);
@@ -2904,7 +2932,7 @@ async function cross(items, o = {}) {
   SENDING = true; if (SHOT !== "wide") await shot("mid", 700);
   const ms = o.ms || 1500;
   const gs = items.map((it) => { const g = drop(it.c), p = NET[it.from].getPointAtLength(0); at(g, [p.x, p.y]); return g; });
-  const stop = items.map((it) => 1 - Math.min(0.2, (26 / VB.s) / NET[it.from].getTotalLength()));
+  const stop = items.map((it) => 1 - Math.min(0.2, ((DROP_R() * 1.6 + 12) / VB.s) / NET[it.from].getTotalLength()));
   o.ready && o.ready(); placeCard();
   const eb = BUB.E.el; eb.style.transition = "opacity .3s"; eb.style.opacity = 0;
   await wait(o.hold0 ?? 500);
@@ -2913,6 +2941,8 @@ async function cross(items, o = {}) {
   await tapIn();
   o.mid && o.mid();
   await wait(o.holdMid ?? 500);
+  /* the originals resume: if the camera pushed in on Eve, it pulls back with them so they never leave the frame */
+  if (SHOT !== "mid" && SHOT !== "wide") shot("mid", 900);
   beams.forEach(fade);
   const copies = items.map((it, i) => wait(i * 220).then(() => { const cg = drop(it.c, true); at(cg, MID); return fly(cg, NET.E, true, 1300, "#e5484d").then(() => absorb(cg)); }));
   const eve = Promise.all(copies).then(() => {
@@ -2937,8 +2967,8 @@ const send = (from, c, onEve, onLand, o = {}) => cross([{ from, c, onLand }], { 
 async function eveUnmix(key, n = 8) {
   const r = 19 / VB.s, [x, y] = [PL.E.port[0] - 4.4 * r - 6 / VB.s, PL.E.port[1] - 2.6 * r];
   const g = E("g", { transform: `translate(${x} ${y})` }, L.fx);
-  const cg = drop(C(key), true); LIVE.delete(cg); g.appendChild(cg); cg.setAttribute("transform", `scale(${(r / 9)})`);
-  const k0 = r / 9; cg.animate([{ transform: `scale(${k0})` }, { transform: `scale(${k0 * 1.35})` }], { duration: RM ? 1 : 500, fill: "forwards" });
+  const cg = drop(C(key), true); LIVE.delete(cg); g.appendChild(cg); cg.setAttribute("transform", `scale(${(r / DROP_R(true))})`);
+  const k0 = r / DROP_R(true); cg.animate([{ transform: `scale(${k0})` }, { transform: `scale(${k0 * 1.35})` }], { duration: RM ? 1 : 500, fill: "forwards" });
   const sx = 3.4 * r;
   E("text", { x: sx * 0.5, y: r * 0.35, "text-anchor": "middle", fill: "#f6f1e8", "font-size": r * 1.1, "font-weight": 700, "font-family": "-apple-system,system-ui,sans-serif", opacity: 0.8 }, g).textContent = "→";
   const slot = E("circle", { cx: sx, r, fill: "none", stroke: "#e5484d", "stroke-width": 2.2 / VB.s, "stroke-dasharray": `${4 / VB.s} ${3.5 / VB.s}` }, g);
