@@ -26,6 +26,29 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg{flex:1;min-width:0;display:flex;flex-direction:column-reverse;gap:7px;font:500 12px/1.2 var(--sans);color:var(--faint);transition:color .4s}
 .seg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg.on{color:var(--ink)}
+.top{flex-wrap:wrap}
+/* the colour key: every colour so far, and who has it. It stays put so nothing is lost between steps. */
+.key{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:1px}
+.kc{display:inline-flex;align-items:center;gap:5px;padding:3px 5px 3px 4px;border-radius:999px;background:rgba(22,18,16,.82);border:1px solid rgba(255,255,255,.09);font:500 12px/1 var(--sans);color:var(--ink);white-space:nowrap}
+.kc.wait{visibility:hidden}
+.kc .ks{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.kc .ks.pv{outline:1.5px dashed rgba(255,255,255,.85);outline-offset:1.5px;margin:0 2px}
+.kc code{font:600 11px var(--mono);color:var(--faint)}
+.kc em{font-style:normal;display:inline-flex;gap:2px;margin-left:1px}
+.kc u{text-decoration:none;font:700 10px/1 var(--sans);color:#fff;background:var(--nc);border-radius:4px;padding:2px 3px;min-width:14px;text-align:center}
+.kc s{font:700 10px/1 var(--sans);color:var(--faint);padding:2px 3px}
+.kc.new{animation:kpop .7s ease-out}
+@keyframes kpop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
+.kc .sh{display:none}
+.kc .kt{font:600 9.5px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--faint);padding:2px 3px}
+@media (max-width:559px) and (max-height:640px){.key.c3{display:none}}
+/* very short phones: in the maths chapter the bubbles carry the same names, so the key steps aside for them */
+
+@media (max-width:440px){.kc .nl{display:none}.kc .nl+code{font-size:11.5px;color:var(--ink)}}
+@media (max-width:440px){.top{padding-left:14px;padding-right:14px}.kc{font-size:11px;gap:4px;padding:2px 3px 2px 3px}.kc .ks{width:12px;height:12px}.key{gap:4px 4px}
+  .kc em{gap:0}.kc u{font-size:9px;min-width:11px;padding:2px 1.5px;border-radius:0}.kc u:first-child{border-radius:4px 0 0 4px}.kc u:last-child{border-radius:0 4px 4px 0}.kc u:only-child{border-radius:4px}.kc s{padding:2px 1.5px;font-size:9px}}
+@media (max-width:340px){.top{padding-left:8px!important;padding-right:8px!important}.kc{font-size:9.5px!important;gap:3px!important;padding:2px 2px!important}.kc .ks{width:10px!important;height:10px!important}.key{gap:3px!important}.kc code{font-size:9.5px}}
+@media (max-width:374px){.top{padding-left:10px;padding-right:10px}.kc{font-size:10.5px}.kc .lg{display:none}.kc .sh{display:inline}}
 .seg i{display:block;height:2px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
 .seg b{display:block;height:100%;width:0;background:rgba(255,255,255,.8);transition:width .6s}
 .ref{position:fixed;right:8px;top:calc(env(safe-area-inset-top,0px) + 20px);font:600 11px var(--mono);color:var(--faint);display:none;z-index:9}
@@ -42,7 +65,7 @@ html.labels .ref{display:block}
   box-shadow:0 8px 22px rgba(0,0,0,.5);transform-origin:var(--tx,50%) 100%;transition:opacity .3s, transform .35s cubic-bezier(.3,1.4,.5,1);white-space:nowrap;border:0;font:600 20px/1 var(--sans)}
 .bub::after{content:"";position:absolute;left:var(--tx,50%);bottom:-10px;margin-left:-8px;border:8px solid transparent;border-top:11px solid var(--paper);border-bottom:0}
 .bub.empty{opacity:0;transform:scale(.6)}
-.bub.away{opacity:0!important;transition:opacity .15s}
+.bub.away,.bub.off{opacity:0!important;transition:opacity .15s;pointer-events:none}
 .bub .nm{font:700 11px/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--nc,#6b5f55);padding-right:8px;margin-right:1px;border-right:1px solid rgba(42,36,32,.18);align-self:stretch;display:flex;align-items:center}
 .bub .d{width:var(--dot);height:var(--dot);border-radius:50%;flex:none;background:var(--c);
   box-shadow:inset -2px -3px 5px rgba(0,0,0,.28), inset 2px 2px 4px rgba(255,255,255,.35), 0 0 0 1.5px rgba(0,0,0,.5);transition:background .2s}
@@ -50,6 +73,7 @@ html.labels .ref{display:block}
 .bub .d.cp{outline:2px dashed var(--eve);outline-offset:2.5px}
 .bub .d.miss{background:transparent;outline:2px dashed #c4302f;outline-offset:-2px;display:grid;place-items:center;color:#c4302f;font:700 15px/1 var(--sans)}
 .bub .d.new{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.bub .o small{font-size:.62em;letter-spacing:-.01em}
 .bub .o{opacity:.6;padding:0 1px}
 .bub .v{font:600 15px/1 var(--mono);letter-spacing:-.02em;margin:0 3px 0 -1px}
 .bub .kk{font:700 15px/1 var(--mono);padding:6px 10px;border-radius:999px;background:var(--c);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35)}
@@ -207,12 +231,12 @@ html.labels .ref{display:block}
   .app{grid-template-columns:minmax(0,1fr) 330px}.top{right:330px}
   .card{padding:22px 24px 18px}
 }
-@media (prefers-reduced-motion:reduce){.bub.hot::before{animation:none;opacity:1}.bub .d.new{animation:none}.pulse,.bub .msg i,.im-c .send.hot,.rec,.sniff path,.caret{animation:none}*{transition-duration:.01s!important}#cafe *{transition-duration:0s!important}}
+@media (prefers-reduced-motion:reduce){.kc.new{animation:none}.bub.hot::before{animation:none;opacity:1}.bub .d.new{animation:none}.pulse,.bub .msg i,.im-c .send.hot,.rec,.sniff path,.caret{animation:none}*{transition-duration:.01s!important}#cafe *{transition-duration:0s!important}}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="top" aria-hidden="true"><div class="seg"><span>Eve is listening</span><i><b></b></i></div><div class="seg"><span>Mixing a secret</span><i><b></b></i></div><div class="seg"><span>Why it matters</span><i><b></b></i></div></div>
+  <div class="top"><div class="seg" aria-hidden="true"><span>Eve is listening</span><i><b></b></i></div><div class="seg" aria-hidden="true"><span>Mixing a secret</span><i><b></b></i></div><div class="seg" aria-hidden="true"><span>Why it matters</span><i><b></b></i></div><div id="key" class="key" role="list" aria-label="Colours so far, and who has each" hidden></div></div>
   <div class="stage" id="stage">
     <svg id="cafe" fill="none" role="img" aria-label="A café, seen from above at an angle. Alice sits on the left with her laptop, Bob on the right. Behind the counter a barista works; the café Wi‑Fi router sits on a shelf by the window. Eve sits at the front with a red laptop wired into that router, copying everything that passes through it." preserveAspectRatio="xMidYMid meet"><defs>
 <filter id="filter0_d_147_4562" x="137.912" y="327.4" width="218" height="110" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
@@ -2541,8 +2565,8 @@ if (/[?&]labels/.test(location.search)) document.documentElement.classList.add("
 /* ───────── paint: a picture of the idea, not cryptography. A pot is a multiset of ingredients; its colour is the
    geometric mean, which looks like paint (yellow + blue → green) and does not depend on order, so
    (yellow + Alice) + Bob and (yellow + Bob) + Alice are the same pot. ───────── */
-const INGC = { P: [232, 201, 58], X: [200, 66, 155], A: null, B: null };
-const SW = [["red", "#d8453a"], ["blue", "#3b6fe0"], ["magenta", "#c8429b"], ["violet", "#8a5ad8"], ["teal", "#2a9fb8"], ["white", "#ece8e0"]];
+const INGC = { P: [232, 201, 58], X: [138, 90, 216], A: null, B: null };
+const SW = [["pink", "#e8779e"], ["blue", "#3b6fe0"], ["magenta", "#c8429b"], ["violet", "#8a5ad8"], ["teal", "#2a9fb8"], ["white", "#ece8e0"]];
 const rgbOf = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 function mixRGB(ing) {
   let n = 0; const c = [0, 0, 0];
@@ -2617,6 +2641,12 @@ function radial(c, o) { const id = "g" + gid++; const r = E("radialGradient", { 
 const ROOM = "translate(-275.4 -329.4) scale(1.45)";
 $("#art-room").setAttribute("transform", ROOM); $("#art-router").setAttribute("transform", ROOM);
 $("#art-bar").setAttribute("transform", "translate(-32.4 -154.8)");
+/* every floor shadow lies under its person: the illustration drew some shadows after the stool legs or the feet,
+   which made legs look see-through. Each low, faint shape (a shadow) moves to the bottom of its group. */
+for (const k of ["A", "B", "E"]) {
+  const g = $("#art-" + k), sh = [...g.querySelectorAll("ellipse[fill-opacity],path[fill-opacity]")].filter((n) => +n.getAttribute("fill-opacity") <= 0.25);
+  for (const n of sh.reverse()) g.prepend(n);
+}
 /* the two floor lights drawn with the counter belong to Alice and Eve: they move with them */
 { const lt = [...$("#art-bar").children].slice(-2); $("#art-A").prepend(lt[0]); $("#art-E").prepend(lt[1]); }
 const SHIFT = { A: [-287.3, 49.4], B: [323.5, -10.6], E: [-47, -362.8] };
@@ -2703,7 +2733,8 @@ let CAM = null, SHOT = "wide";
 function fit() {
   if (!CAM || !camMoving) CAM = { ...shotBox(SHOT) };
   const r = stage.getBoundingClientRect(), land = isLand(), wide = isWide(), box = CAM;
-  const top = land ? 34 : wide ? 72 : 44, bottom = land ? 6 : wide ? Math.min(150, r.height * 0.18) : 6;
+  const tb = $(".top").getBoundingClientRect(), over = tb.bottom > r.top + 1 && tb.left < r.right ? tb.bottom - r.top + 10 : 0;
+  const top = Math.max(land ? 34 : wide ? 72 : 44, over), bottom = land ? 6 : wide ? Math.min(150, r.height * 0.18) : 6;
   const sw = r.width, sh = r.height - top - bottom;
   const s = Math.min(sw / (box.x1 - box.x0), sh / (box.y1 - box.y0), 2.3);
   VB = { x: (box.x0 + box.x1) / 2 - sw / 2 / s, y: (box.y0 + box.y1) / 2 - (top + sh / 2) / s, s };
@@ -2759,12 +2790,32 @@ function bubble(k, items) {
     if (it.t === "msg") return `<span class="msg" aria-hidden="true"><i></i><i></i><i></i></span>`;
     if (it.t === "blk") return `<span class="blk" aria-hidden="true">${[...S.C.slice(0, 6)].map((b) => `<i style="--c:${byteCol(b)}"></i>`).join("")}</span>`;
     if (it.t === "txt") return `<span class="tx">${it.s}</span>`;
-    if (it.t === "tap") return `<span class="tap" aria-hidden="true">Tap</span>`;
+    if (it.t === "tap") return `<span class="tap" aria-hidden="true">Open</span>`;
     return "";
   }).join("");
   const words = items.filter((i) => i.t === "d" && WORD[i.k]).map((i) => WORD[i.k]);
   el.setAttribute("aria-label", items.some((i) => i.t === "tap") ? `Open ${NAME[k]}'s phone` : `${NAME[k]}: ${words.join(", ") || "typing"}`);
   placeBubbles(); if (typeof placeCard === "function") placeCard();
+}
+/* the colour key */
+const KEYDEF = [["P", "Public"], ["A", "Alice’s colour", "Alice’s"], ["B", "Bob’s colour", "Bob’s"], ["MA", "Alice’s mix"], ["MB", "Bob’s mix"], ["S", "Shared"], ["K", "Key"]];
+const KEYTAG = { A: "#b5432c", B: "#2f5a8f", E: "#c4363b" }, KH = {}; let KSYM = null, KNEW = null;
+function has(id, ...who) { KH[id] = KH[id] || new Set(); who.forEach((w) => KH[id].add(w)); KNEW = id; drawKey(); }
+function keyReset(show = true) { for (const k in KH) delete KH[k]; KSYM = null; $("#key").hidden = !show; drawKey(); }
+function drawKey() {
+  const el = $("#key"); if (el.hidden) return;
+  el.innerHTML = KEYDEF.map(([id, lab, short]) => {
+    let L = short ? `<span class="lg">${lab}</span><span class="sh">${short}</span>` : lab;
+    const h = KH[id], who = ["A", "B", "E"];
+    if (id === "K" && !h) return "";
+    if (!h) return `<span class="kc wait" aria-hidden="true"><i class="ks"></i>${L}<em><u>A</u></em></span>`;
+    const tags = KSYM ? `<b class="kt">${id === "A" || id === "B" ? "private" : id === "S" || id === "K" ? "never sent" : "public"}</b>` : who.map((w) => h.has(w) ? `<u style="--nc:${KEYTAG[w]}">${w}</u>` : id === "S" && w === "E" ? `<s aria-hidden="true">E</s>` : "").join("");
+    const names = who.filter((w) => h.has(w)).map((w) => NAME[w]);
+    const aria = `${lab}${KSYM && KSYM[id] ? ", " + KSYM[id] : ""}: ${names.length === 3 ? "everyone has it" : names.join(" and ") + (names.length === 1 ? " only" : "")}`;
+    return `<span class="kc${KNEW === id ? " new" : ""}" role="listitem" aria-label="${aria}"><i class="ks${id === "A" || id === "B" ? " pv" : ""}" style="--c:${id === "K" ? C("S") : C(id)}"></i>${L}${KSYM && KSYM[id] ? ` <code>${KSYM[id]}</code>` : ""}<em aria-hidden="true">${tags}</em></span>`;
+  }).join("");
+  KNEW = null;
+  if (typeof fit === "function") fit();
 }
 function placeBubbles() {
   const r = stage.getBoundingClientRect(), pos = {}, tb = $(".top").getBoundingClientRect();
@@ -2775,6 +2826,7 @@ function placeBubbles() {
     const w = el.offsetWidth, h = el.offsetHeight;
     let x = hx - w / 2 + (k === "A" ? -w * 0.18 : k === "B" ? w * 0.18 : 0);
     x = Math.max(8, Math.min(r.width - w - 8, x));
+    el.classList.toggle("off", hx < -10 || hx > r.width + 10 || hy < 0 || hy > r.height);
     pos[k] = { x, y: Math.max(minY, hy - h - 16), w, h, hx };
   }
   /* on a narrow screen Alice's and Bob's bubbles can meet in the middle: lift Bob's a row, its tail stretches */
@@ -2824,7 +2876,10 @@ function placeCard() {
   }
   const w = card.offsetWidth, h = card.offsetHeight, M = 16, top0 = 56;
   /* everything the panel must not cover: the bubbles, the acting person, the open phone, Eve's capture */
-  const avoid = Object.values(BUB).filter((b) => !b.el.classList.contains("empty")).map((b) => b.el.getBoundingClientRect());
+  /* a bubble names what someone holds: covering one costs three times a patch of floor */
+  const avoid = Object.values(BUB).filter((b) => !b.el.matches(".empty,.off,.away")).flatMap((b) => { const r = b.el.getBoundingClientRect(); return [r, r, r]; });
+  /* the chapter bar and the colour key stay readable */
+  { const t = $(".top").getBoundingClientRect(); avoid.push(t, t, t); }
   const fig = (k) => { const [hx, hy] = toClient(PL[k].head), [, sy] = toClient(PL[k].base); return { left: hx - 40 * VB.s, right: hx + 40 * VB.s, top: hy - 10, bottom: sy }; };
   if (CUR) avoid.push(fig(CUR));
   /* the line: sampled along each wire. While something is crossing, covering it costs far more than anything else */
@@ -2892,6 +2947,13 @@ const DROP_R = (copy) => (innerWidth < 560 ? (copy ? 11 : 18) : (copy ? 13 : 22)
 const LIVE = new Map();   /* drop → where it is, so a camera move re-places it at the same screen size */
 function drop(c, copy) {
   const g = E("g", {}, L.fx), r = DROP_R(copy);
+  if (c === "bytes") {
+    const w = r * 2.6, h = r * 1.5, n = 6;
+    E("rect", { x: -w / 2 - 2, y: -h / 2 - 2, width: w + 4, height: h + 4, rx: 4, fill: "#1b1412", stroke: copy ? "#e5484d" : "rgba(255,255,255,.7)", "stroke-width": copy ? 2 : 1.2, "stroke-dasharray": copy ? "3 3" : "" }, g);
+    for (let i = 0; i < n; i++) E("rect", { x: -w / 2 + (i * w) / n + 0.8, y: -h / 2, width: w / n - 1.6, height: h, rx: 1.5, fill: byteCol(S.C[i]) }, g);
+    const rm = g.remove.bind(g); g.remove = () => { LIVE.delete(g); rm(); };
+    return g;
+  }
   E("circle", { r: r * 1.7, fill: c, opacity: copy ? 0.2 : 0.4, filter: "url(#glow)" }, g);
   E("circle", { r, fill: c, stroke: "rgba(0,0,0,.6)", "stroke-width": 1.2 }, g);
   E("circle", { r: r * 0.32, cx: -r * 0.3, cy: -r * 0.35, fill: "#fff", opacity: 0.5 }, g);
@@ -2936,7 +2998,7 @@ async function cross(items, o = {}) {
   o.ready && o.ready(); placeCard();
   const eb = BUB.E.el; eb.style.transition = "opacity .3s"; eb.style.opacity = 0;
   await wait(o.hold0 ?? 500);
-  const beams = await Promise.all(items.map((it, i) => fly(gs[i], NET[it.from], false, ms, it.c, 0, stop[i], true)));
+  const beams = await Promise.all(items.map((it, i) => fly(gs[i], NET[it.from], false, ms, it.c === "bytes" ? "#8fb6ff" : it.c, 0, stop[i], true)));
   /* the middle: the drops wait either side of Eve's clamp */
   await tapIn();
   o.mid && o.mid();
@@ -3113,7 +3175,7 @@ function mixPhone(who, o) {
       cc.setAttribute("cx", x); cc.setAttribute("cy", y);
       const f = overlapFrac(Math.hypot(x - tP.x, y - tP.y), R);
       lens.setAttribute("opacity", f > 0 ? 1 : 0); mv.t.setAttribute("opacity", f > 0 ? 0 : 1); tgt.t.setAttribute("opacity", f > 0.5 ? 0 : 1);
-      if (!quiet) eq.textContent = f <= 0 ? "Not touching: nothing mixes yet." : f < 0.97 ? `Only the part that touches mixes · ${Math.round(f * 100)}%` : "Fully mixed.";
+      if (!quiet) eq.textContent = f <= 0 ? "Not touching: nothing mixes yet." : f < 0.97 ? "Only the part that touches mixes." : "Fully mixed.";
       return f;
     };
     set(st.x, st.y, true); eq.textContent = "Drag it until they touch.";
@@ -3164,7 +3226,7 @@ function keyboard() {
 }
 function messagePhone() {
   return new Promise(async (res) => {
-    await openPhone("A", chat("Bob", "key K", `<p class="in">Are you at the café?</p><p class="out">Yes, by the window</p>`,
+    await openPhone("A", chat("Bob", "key K", ``,
       `<div class="f" id="draft"><span id="dtext"><em class="caret"></em></span><button class="send" id="sendb" aria-label="Send, scrambled with the shared key" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`, keyboard()), "Alice's phone: Messages with Bob");
     /* Alice types: each key lifts as its letter lands */
     const dt = $("#dtext"), caret = dt.querySelector(".caret");
@@ -3190,15 +3252,16 @@ function messagePhone() {
     };
   });
 }
-async function bobOpens() {
-  await openPhone("B", chat("Alice", "key K", `<p class="out">Are you at the café?</p><p class="in">Yes, by the window</p><p class="in" id="sealed">${cipherHTML()}</p>`, `<div class="f" style="color:#636366">iMessage</div>`), "Bob's phone: Messages with Alice");
+async function bobOpens(onRead) {
+  await openPhone("B", chat("Alice", "key K", `<p class="in" id="sealed">${cipherHTML()}</p>`, `<div class="f" style="color:#636366">iMessage</div>`), "Bob's phone: Messages with Alice");
   /* Bob's phone opens it with the K it made itself (AES‑GCM) */
   const text = await openWith(S.KB); S.bobRead = text;
   S.eveOpened = await openWith(crypto.getRandomValues(new Uint8Array(32)));
   await wait(1100);
   const p = $("#sealed"); p.textContent = text;
   p.animate([{ opacity: 0.2 }, { opacity: 1 }], { duration: RM ? 1 : 500 });
-  await wait(1900);
+  onRead && onRead();
+  await wait(3000);
   await closePhone("B");
 }
 /* Eve doesn't get a chat. She gets what a listener on the network actually has: a capture. */
@@ -3215,11 +3278,11 @@ async function eveCapture() {
   const b = BUB.E.el.getBoundingClientRect(), w = pane.offsetWidth, h = pane.offsetHeight;
   pane.style.left = Math.max(10, Math.min(innerWidth - w - 10, b.left + b.width / 2 - w / 2)) + "px";
   pane.style.top = Math.max(10, b.top - h - 12) + "px";
-  BUB.E.el.classList.add("away");
+  for (const k in BUB) BUB[k].el.classList.add("away");
   await pane.animate([{ transform: `translateY(${h / 3}px) scale(.3)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: RM ? 1 : 420, easing: "cubic-bezier(.25,.8,.25,1)" }).finished;
   await wait(4200);
   await pane.animate([{ opacity: 1 }, { transform: `translateY(${h / 3}px) scale(.3)`, opacity: 0 }], { duration: RM ? 1 : 320 }).finished;
-  pane.hidden = true; BUB.E.el.classList.remove("away");
+  pane.hidden = true; for (const k in BUB) BUB[k].el.classList.remove("away");
 }
 
 /* ───────── the story: three chapters, one café. A new idea is a new state of the same scene. ───────── */
@@ -3236,40 +3299,42 @@ async function story() {
   await send(A, "#f6f1e8", () => {
     actor(Ev); bubble(Ev, [{ t: "txt", s: "Hi Bob!" }]);
     say("1a", "Eve can see what travels between them.", "She gets a copy. Bob still gets his.", 0, 0.35);
-  }, () => bubble(B, [{ t: "txt", s: "Hi Bob!" }]), { hold0: 700, holdMid: 900, mid: () => say("1a", "Eve has tapped the line.", "", 0, 0.25) });
+  }, () => bubble(B, [{ t: "txt", s: "Hi Bob!" }]), { hold0: 700, holdMid: 1400, mid: () => { actor(Ev, false); say("1a", "Halfway, Eve has tapped the line.", "Everything that passes, she can copy.", 0, 0.25); } });
   await wait(3400);
   actor(null); shot("mid");
   say("1b", "How can Alice and Bob send something without Eve seeing it?", "They’d need a secret only the two of them know.", 0, 0.6);
   await button("Just send a secret?");
   for (const k of [B, Ev]) bubble(k, []);
   actor(A); bubble(A, [dot("X", true)]);
-  say("1c", "Alice sends Bob a secret.", "", 0, 0.8);
+  say("1c", "Alice sends Bob a secret.", "In this story, secrets are colours of paint.", 0, 0.8);
   await wait(900);
   await send(A, C("X"), () => { actor(Ev); bubble(Ev, [cp("X", true)]); }, () => bubble(B, [dot("X", true)]));
-  say("1c", "If Alice sends the secret directly, Eve gets it too.", "So how can they end up with the same secret without sending it?", 0, 1);
+  actor(Ev, false);
+  say("1c", "If Alice sends the secret, Eve gets a copy too.", "So how can they end up with the same secret without ever sending it?", 0, 1);
   await button("Show me");
 
   /* ══ Chapter 2 · Mixing a secret ══ */
   /* first, the whole idea at once, with demo colours, in one continuous scene. Yours come next. */
-  INGC.A = rgbOf("#d8453a"); INGC.B = rgbOf("#3b6fe0");
+  INGC.A = rgbOf("#c8429b"); INGC.B = rgbOf("#3b6fe0");
   actor(null); shot("wide");
   for (const k of [A, B, Ev]) bubble(k, []);
-  say("2a", "Start with a colour everyone can see.", "Eve has it too.", 1, 0.04);
+  keyReset();
+  say("2a", "Here is the whole trick first, quickly.", "Start with a colour everyone can see. Eve has it too.", 1, 0.04);
   await wait(500);
-  for (const k of [A, Ev, B]) { bubble(k, [dot("P", true)]); await wait(220); }
+  for (const k of [A, Ev, B]) { bubble(k, [dot("P", true)]); has("P", k); await wait(220); }
   await wait(1800);
-  bubble(A, [dot("P"), op("+"), pv("A", true)]); bubble(B, [dot("P"), op("+"), pv("B", true)]);
+  bubble(A, [dot("P"), op("+"), pv("A", true)]); bubble(B, [dot("P"), op("+"), pv("B", true)]); has("A", "A"); has("B", "B");
   say("2a", "Alice and Bob each add a colour only they know.", "A dashed ring means private. Eve doesn’t get one.", 1, 0.08);
   await wait(2600);
-  bubble(A, [dot("P"), op("+"), pv("A"), op("="), dot("MA", true)]); bubble(B, [dot("P"), op("+"), pv("B"), op("="), dot("MB", true)]);
+  bubble(A, [dot("P"), op("+"), pv("A"), op("="), dot("MA", true)]); bubble(B, [dot("P"), op("+"), pv("B"), op("="), dot("MB", true)]); has("MA", "A"); has("MB", "B");
   say("2a", "Each mixes the two together.", "", 1, 0.11);
   await wait(2200);
 
   /* the crossing: both mixtures leave at once, meet Eve's clamp halfway, and keep going */
   const ev = [];
   await cross([
-    { from: A, c: C("MA"), onLand: () => bubble(B, [pv("B"), dot("MA", true)]) },
-    { from: B, c: C("MB"), onLand: () => bubble(A, [pv("A"), dot("MB", true)]) },
+    { from: A, c: C("MA"), onLand: () => { bubble(B, [pv("B"), dot("MA", true)]); has("MA", "B"); } },
+    { from: B, c: C("MB"), onLand: () => { bubble(A, [pv("A"), dot("MB", true)]); has("MB", "A"); } },
   ], {
     ready: () => {
       bubble(A, [pv("A"), dot("MA")]); bubble(B, [pv("B"), dot("MB")]);
@@ -3278,12 +3343,12 @@ async function story() {
     hold0: 2400,
     mid: () => {
       shot("tap", 900); actor(Ev, false);
-      say("2a", "Halfway, Eve taps the line.", "", 1, 0.17);
+      say("2a", "At the middle, Eve’s tap copies them.", "", 1, 0.17);
     },
     holdMid: 2000,
     eve: () => {
-      bubble(Ev, [cp("MA", true), cp("MB", true)]);
-      say("2a", "Eve gets a copy of both.", "The originals carry on to Alice and Bob.", 1, 0.2);
+      bubble(Ev, [dot("P"), cp("MA", true), cp("MB", true)]); has("MA", "E"); has("MB", "E");
+      say("2a", "Eve gets a copy of both.", "The originals carry on: Alice’s to Bob, Bob’s to Alice.", 1, 0.2);
     },
   });
   await wait(2200);
@@ -3291,45 +3356,48 @@ async function story() {
   /* Eve, close: she tries to take a copy apart and can't */
   shot("E", 900); actor(Ev, false);
   bubble(Ev, [cp("MA"), op("−"), dot("P"), op("="), { t: "d", cls: "miss" }]);
-  say("2a", "Eve tries to unmix her copy.", "She needs Alice’s private colour. She can only guess it.", 1, 0.23);
+  say("2a", "Eve tries to unmix her copy.", "To get Alice’s colour back out, she can only guess.", 1, 0.23);
   await wait(1200);
   const clear = await eveUnmix("MA");
   bubble(Ev, [cp("MA"), op("−"), dot("P"), op("="), { t: "d", cls: "miss", s: "✕" }]);
-  say("2a", "She can’t get the private colour back.", "She saw everything that travelled. It isn’t enough.", 1, 0.27);
+  say("2a", "She can’t get the private colour back.", "She has the mixtures, not what went into them.", 1, 0.27);
   await wait(3200);
   clear();
 
   /* back to everyone. A pause before the last step, then the same result on both sides */
-  actor(null); shot("mid", 1000);
+  actor(null); await shot("mid", 1000);
   say("2a", "Now each adds their private colour again.", "", 1, 0.3);
   await wait(2200);
-  bubble(A, [dot("MB"), op("+"), pv("A"), op("="), dot("S", true)]); bubble(B, [dot("MA"), op("+"), pv("B"), op("="), dot("S", true)]);
+  bubble(A, [dot("MB"), op("+"), pv("A"), op("="), dot("S", true)]); bubble(B, [dot("MA"), op("+"), pv("B"), op("="), dot("S", true)]); has("S", "A", "B");
   await wait(1400);
   for (const k of [A, B]) BUB[k].el.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: RM ? 1 : 900 });
-  bubble(Ev, [cp("MA"), op("+"), cp("MB"), op("+"), { t: "d", cls: "miss" }]);
-  say("2a", "Same secret. Never sent.", "Alice and Bob each used one private colour. Eve has only the mixtures.", 1, 0.33);
-  await wait(3400);
-  say("2a", "That shared colour is what will protect Alice’s message.", "Eve will see what travels, and still be missing what she needs.", 1, 0.36);
+  bubble(Ev, [cp("MA"), op("+"), cp("MB"), op("="), dot("E", true), { t: "ne" }, dot("S")]);
+  say("2a", "Same secret. Never sent.", "Both are yellow + Alice’s colour + Bob’s colour, mixed in a different order.", 1, 0.33);
+  await wait(4200);
+  say("2a", "That shared colour is the secret they wanted.", "Eve saw everything that travelled, and still doesn’t have it.", 1, 0.36);
   await wait(1200);
   await button("Now do it yourself");
   INGC.A = INGC.B = null;
 
   /* now slowly, by hand, in the same café */
   actor(null); shot("mid");
-  say("2b", "Now you. Same steps, one at a time.", "", 1, 0.34);
+  say("2b", "Now you, one step at a time.", "With your own colours this time.", 1, 0.34);
   for (const k of [A, B, Ev]) bubble(k, []);
+  keyReset();
   await wait(350);
-  for (const k of [A, Ev, B]) { bubble(k, [dot("P", true)]); await wait(220); }
+  for (const k of [A, Ev, B]) { bubble(k, [dot("P", true)]); has("P", k); await wait(220); }
   actor(A);
   say("2b", "Alice adds something only she knows.", "Everyone can see the yellow. Her colour stays on her phone.", 1, 0.38);
   await gate(A, "Open Alice’s phone");
   say("2b", "Alice adds something only she knows.", "Pick her private colour.", 1, 0.42);
   await choosePhone();
   await closePhone(A);
-  bubble(A, [dot("P"), pv("A", true)]);
+  bubble(A, [dot("P"), pv("A", true)]); has("A", "A");
   await wait(500);
-  actor(B); bubble(B, [dot("P"), pv("B", true)]); bubble(Ev, [dot("P"), { t: "q" }]);
-  say("2c", "Bob does the same.", "A dashed ring marks a private colour. Eve only has the yellow.", 1, 0.48);
+  actor(B); bubble(Ev, [dot("P")]);
+  for (const [, h] of SW.filter(([, h]) => rgbOf(h).join() !== INGC.A.join()).slice(0, 4)) { bubble(B, [dot("P"), { t: "d", c: h, cls: "pv" }]); await wait(RM ? 0 : 260); }
+  bubble(B, [dot("P"), pv("B", true)]); has("B", "B");
+  say("2c", "Bob picks his own private colour.", "It stays on his phone. Eve only has the yellow.", 1, 0.48);
   await wait(2200);
 
   actor(A);
@@ -3338,9 +3406,9 @@ async function story() {
   say("2d", "Alice mixes in the yellow.", "Drag it onto her colour. Only the part that touches mixes.", 1, 0.58);
   await mixPhone(A, { mix: C("MA"), title: "Mix in yellow", sub: "Drag the yellow onto your colour.", top: C("P"), bottom: C("A"), mover: "top", topL: "yellow", botL: "your colour", resL: "your mixture", done: "Mixed. Safe to send.", aria: "Alice's phone: mix yellow into her colour" });
   await closePhone(A);
-  bubble(A, [dot("P"), op("+"), pv("A"), op("="), dot("MA", true)]);
+  bubble(A, [dot("P"), op("+"), pv("A"), op("="), dot("MA", true)]); has("MA", "A");
   await wait(600);
-  actor(B); bubble(B, [dot("P"), op("+"), pv("B"), op("="), dot("MB", true)]);
+  actor(B); bubble(B, [dot("P"), op("+"), pv("B"), op("="), dot("MB", true)]); has("MB", "B");
   say("2e", "Bob mixes his the same way.", "Mixing is easy. Unmixing is not.", 1, 0.64);
   await wait(1800);
 
@@ -3349,87 +3417,96 @@ async function story() {
   actor(null);
   say("2f", "Only the mixtures travel.", "The private colours stay where they are.", 1, 0.7);
   await button("Send the mixtures");
-  await cross([
-    { from: A, c: C("MA"), onLand: () => bubble(B, [pv("B"), dot("MB"), dot("MA", true)]) },
-    { from: B, c: C("MB"), onLand: () => bubble(A, [pv("A"), dot("MA"), dot("MB", true)]) },
-  ], {
-    ready: () => say("2f", "Both mixtures leave at once.", "", 1, 0.73),
-    hold0: 900,
-    mid: () => say("2f", "Halfway, Eve taps the line.", "", 1, 0.76),
-    holdMid: 1400,
-    eve: () => bubble(Ev, [dot("P"), cp("MA", true), cp("MB", true)]),
+  await cross([{ from: A, c: C("MA"), onLand: () => { bubble(B, [pv("B"), dot("MB"), dot("MA", true)]); has("MA", "B"); } }], {
+    ready: () => say("2f", "Alice’s mixture goes first.", "Follow it along the line.", 1, 0.72),
+    hold0: 700,
+    mid: () => say("2f", "At the middle, Eve’s tap copies it.", "The original keeps going.", 1, 0.74),
+    holdMid: 1500,
+    eve: () => { bubble(Ev, [dot("P"), cp("MA", true)]); has("MA", "E"); },
+  });
+  await wait(1000);
+  await cross([{ from: B, c: C("MB"), onLand: () => { bubble(A, [pv("A"), dot("MA"), dot("MB", true)]); has("MB", "A"); } }], {
+    ready: () => say("2f", "Now Bob’s goes the other way.", "", 1, 0.76),
+    hold0: 600,
+    holdMid: 1200,
+    eve: () => { bubble(Ev, [dot("P"), cp("MA"), cp("MB", true)]); has("MB", "E"); },
   });
   actor(Ev);
   say("2g", "Eve gets a copy too.", "Her copies have red rings. The private colours never moved.", 1, 0.8);
   await wait(2600);
 
-  actor(A); bubble(A, [pv("A"), dot("MB")]); bubble(B, [pv("B"), dot("MA")]); bubble(Ev, [cp("MA"), cp("MB")]);
+  actor(A); bubble(A, [pv("A"), dot("MB")]); bubble(B, [pv("B"), dot("MA")]); bubble(Ev, [dot("P"), cp("MA"), cp("MB")]);
   say("2h", "Now Alice adds her private colour again.", "This time to Bob’s mixture.", 1, 0.85);
   await gate(A, "Open Alice’s phone");
   say("2h", "Now Alice adds her private colour again.", "Drag her colour onto Bob’s mixture.", 1, 0.87);
   await mixPhone(A, { mix: C("S"), title: "Add your colour", sub: "Drag your colour onto Bob’s mixture.", top: C("MB"), bottom: C("A"), mover: "bottom", topL: "Bob’s mixture", botL: "your colour", resL: "result", done: "This colour never travelled.", aria: "Alice's phone: add her colour to Bob's mixture" });
   await closePhone(A);
-  bubble(A, [dot("MB"), op("+"), pv("A"), op("="), dot("S", true)]);
+  bubble(A, [dot("MB"), op("+"), pv("A"), op("="), dot("S", true)]); has("S", "A");
   await wait(700);
-  actor(B); bubble(B, [dot("MA"), op("+"), pv("B"), op("="), dot("S", true)]);
+  actor(B); bubble(B, [dot("MA"), op("+"), pv("B"), op("="), dot("S", true)]); has("S", "B");
   say("2i", "Bob does the same with Alice’s mixture.", "", 1, 0.9);
   await wait(1500);
   actor(null);
   for (const k of [A, B]) BUB[k].el.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: RM ? 1 : 900, easing: "ease-in-out" });
-  say("2i", "They reached the same result.", "Same secret. Never sent.", 1, 0.94);
-  await wait(2200);
+  say("2i", "Same secret. Never sent.", "Both are yellow + your colour + Bob’s colour, in a different order.", 1, 0.94);
+  await wait(3600);
   actor(Ev); shot("E", 900);
   bubble(Ev, [cp("MA"), op("−"), dot("P"), op("="), { t: "d", cls: "miss" }]);
-  say("2j", "Eve tries again with your colours.", "She can only guess the private one.", 1, 0.97);
+  say("2j", "Eve tries with her copies.", "Without a private colour, she can only guess.", 1, 0.97);
   await wait(900);
   const clear2 = await eveUnmix("MA", 6);
   bubble(Ev, [cp("MA"), op("+"), cp("MB"), op("="), dot("E", true), { t: "ne" }, dot("S")]);
-  say("2j", "So her best mix is the wrong colour.", "Both her copies contain yellow. Hers has yellow twice and no private colour.", 1, 1);
+  say("2j", "So her best mix is the wrong colour.", "Both her copies contain yellow, so hers has yellow twice. Wrong mix.", 1, 1);
   await wait(2400);
   clear2(); shot("mid", 900);
   await wait(1200);
-  await button("What do computers do?");
+  await button("How do computers do this?");
 
   /* ══ Chapter 3 · Why it matters. The same bubbles, now as the numbers they stood for. ══ */
   const t = S.toy, g = `g = ${t.g}, p = ${t.p}`;
+  KSYM = { P: "g, p", A: "", B: "", MA: "", MB: "", S: "" }; $("#key").classList.add("c3"); drawKey();
   actor(null);
   bubble(A, [v("P", "g, p"), pv("A"), dot("S")]); bubble(B, [v("P", "g, p"), pv("B"), dot("S")]); bubble(Ev, [v("P", "g, p"), cp("MA"), cp("MB")]);
-  say("3a", "The paint made the idea visible.", `Computers do this with mathematics. Each colour becomes a number; the one everyone sees is ${g}. Tiny, so they fit on screen.`, 2, 0.08);
+  say("3a", "The paint was a picture. Computers use numbers.", `The colour everyone sees becomes two public numbers: ${g}. Tiny here, so they fit on screen.`, 2, 0.08);
   await wait(1600);
   bubble(A, [v("A", `a = ${t.a}`, "pv")]); bubble(B, [v("B", `b = ${t.b}`, "pv")]); bubble(Ev, [v("P", g), { t: "q" }]);
-  say("3a", "A private colour becomes a private value.", `Alice picks a = ${t.a}, Bob picks b = ${t.b}. They never leave their phones.`, 2, 0.15);
+  KSYM.A = "a"; KSYM.B = "b"; drawKey();
+  say("3a", "A private colour becomes a private number.", `Alice picks a = ${t.a}, Bob picks b = ${t.b}. They never leave their phones.`, 2, 0.15);
   await button("And the mixtures?");
   bubble(A, [v("A", `a`, "pv"), op("→"), v("MA", `A = ${t.A}`)]); bubble(B, [v("B", `b`, "pv"), op("→"), v("MB", `B = ${t.B}`)]); bubble(Ev, [v("MA", `A = ${t.A}`, "cp"), v("MB", `B = ${t.B}`, "cp")]);
-  say("3b", "A mixture becomes a public value.", "Mixing becomes a calculation that’s quick to do and hard to undo. These values travel, and Eve copies them.", 2, 0.28,
+  KSYM.MA = "A"; KSYM.MB = "B"; drawKey();
+  say("3b", "Mixing becomes a calculation.", `Multiply a copies of g together, then keep the remainder after dividing by p: that’s “mod p”. A and B travel; Eve copies them.`, 2, 0.28,
     `A = gᵃ mod p = ${t.g}^${t.a} mod ${t.p} = ${t.A}<br>B = gᵇ mod p = ${t.g}^${t.b} mod ${t.p} = ${t.B}`);
   await button("And the final colour?");
-  bubble(A, [v("MB", `B`), op("ᵃ"), op("="), v("S", `s = ${t.sA}`)]); bubble(B, [v("MA", `A`), op("ᵇ"), op("="), v("S", `s = ${t.sB}`)]);
-  say("3c", "The final colour becomes the shared secret, s.", "Each side repeats the calculation on what it received. Both get the same s without sending it. This is the Diffie–Hellman key exchange.", 2, 0.4,
+  bubble(A, [v("MB", `B`), op("ᵃ<small> mod p</small> ="), v("S", `s = ${t.sA}`)]); bubble(B, [v("MA", `A`), op("ᵇ<small> mod p</small> ="), v("S", `s = ${t.sB}`)]);
+  KSYM.S = "s"; drawKey();
+  say("3c", "The final colour becomes the shared secret, s.", "Each uses what it received and its own private number. Both get the same s, and s never travels. This is the Diffie–Hellman key exchange.", 2, 0.4,
     `Bᵃ mod p = ${t.B}^${t.a} mod ${t.p} = ${t.sA}<br>Aᵇ mod p = ${t.A}^${t.b} mod ${t.p} = ${t.sB}<br>both are gᵃᵇ mod p`);
   await button("And Eve?");
   actor(Ev);
   bubble(Ev, [v("MA", `A = ${t.A}`, "cp"), v("MB", `B = ${t.B}`, "cp"), op("→"), { t: "q" }]);
-  say("3d", "Eve has A and B, but not a or b.", "Undoing the calculation is the hard direction, known as the discrete logarithm problem. With numbers this small she could try them all; real ones are far too large. Your browser just used real ones, on the P‑256 curve.", 2, 0.52,
+  say("3d", "Eve has A and B, but not a or b.", "Going backwards means guessing a. With 23 she could try every number. Real ones are about 78 digits long: more than every computer on Earth could try before the Sun burns out.", 2, 0.5,
     `${t.g}ᵃ mod ${t.p} = ${t.A}  →  a = ?`);
-  await button("Why does it matter?");
+  await button("Use it to send a message");
 
   /* the payoff: why they needed it */
   actor(A);
   bubble(A, [dot("S"), op("→"), { t: "key" }]); bubble(B, [dot("S"), op("→"), { t: "key" }]); bubble(Ev, [v("MA", "A", "cp"), v("MB", "B", "cp")]);
-  say("3e", "Alice can now use what they share to protect her message.", "Each phone turns s into the same key, K.", 2, 0.62, "K = HKDF(s)");
+  has("K", "A", "B");
+  say("3e", "Now Alice can protect a message.", "Each phone turns s into the same key, K, the right shape to lock a message.", 2, 0.62);
   await gate(A, "Open Alice’s phone");
   say("3e", "Alice types a message to Bob.", "", 2, 0.7);
   await messagePhone();
   await closePhone(A);
-  bubble(A, [{ t: "key" }]);
-  say("3f", "Only scrambled bytes travel.", "", 2, 0.82);
-  await send(A, "#8fb6ff", () => { actor(Ev); bubble(Ev, [v("MA", "A", "cp"), v("MB", "B", "cp"), { t: "blk" }]); }, () => bubble(B, [{ t: "key" }, { t: "blk" }]));
+  bubble(A, [{ t: "key" }]); actor(null);
+  say("3f", "Only scrambled bytes travel.", "Bytes are what phones send: numbers. These are scrambled.", 2, 0.82);
+  await send(A, "bytes", () => { actor(Ev); bubble(Ev, [v("MA", "A", "cp"), v("MB", "B", "cp"), { t: "blk" }]); }, () => bubble(B, [{ t: "key" }, { t: "blk" }]));
   say("3f", "This is everything Eve gets.", "Like the mixtures: she can copy it, but she’s missing what turns it back. Scrambling with a key is encryption.", 2, 0.88);
   await eveCapture();
   bubble(Ev, [{ t: "blk" }, { t: "q" }]);
   actor(B);
-  say("3g", "Bob’s key unscrambles it.", "His phone made the same key from the same secret. Unscrambling is decryption.", 2, 0.94);
-  await bobOpens();
+  say("3g", "Bob’s phone uses its own copy of K.", "It made the same key from the same secret.", 2, 0.94);
+  await bobOpens(() => say("3g", `Bob reads “${S.msg}”.`, "Unscrambling with the key is decryption.", 2, 0.97));
   bubble(B, [{ t: "key" }, { t: "txt", s: S.msg }]);
   actor(null);
   say("3h", "That’s why they needed the same secret.", "Eve saw everything that travelled. Only Alice and Bob could make the key.", 2, 1);
