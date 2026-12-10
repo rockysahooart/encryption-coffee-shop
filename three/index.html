@@ -7,7 +7,7 @@
 <style>
 :root{
   --bg:#120e0c; --ink:#f5f1ea; --dim:#b8afa4; --faint:#7d746b; --panel:rgba(30,24,21,.94);
-  --act:#0a84ff; --act-h:#2a95ff; --eve:#ff6b5e; --paper:#f6f1e8; --paper-ink:#2a2420;
+  --act:#f3e6cf; --act-h:#fff8ec; --act-ink:#241c17; --ios:#0a84ff; --eve:#ff6b5e; --paper:#f6f1e8; --paper-ink:#2a2420;
   --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",system-ui,sans-serif;
   --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,monospace;
   --t1:19px; --t2:15px; --dot:26px;
@@ -34,9 +34,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kc .ks{width:14px;height:14px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
 .kc .ks.pv{outline:1.5px dashed rgba(255,255,255,.85);outline-offset:1.5px;margin:0 2px}
 .kc code{font:600 11px var(--mono);color:var(--faint)}
-.kc em{font-style:normal;display:inline-flex;gap:2px;margin-left:1px}
-.kc u{text-decoration:none;font:700 10px/1 var(--sans);color:#fff;background:var(--nc);border-radius:4px;padding:2px 3px;min-width:14px;text-align:center}
-.kc s{font:700 10px/1 var(--sans);color:var(--faint);padding:2px 3px}
+.kc em{font-style:normal;display:inline-flex;gap:3px;margin-left:2px;padding-left:6px;border-left:1px solid rgba(255,255,255,.12)}
+.kc u{text-decoration:none;font:700 10.5px/1 var(--sans);letter-spacing:.02em;color:var(--nc);padding:2px 0;min-width:8px;text-align:center}
+.kc s{font:700 10.5px/1 var(--sans);color:var(--faint);padding:2px 0}
 .kc.new{animation:kpop .7s ease-out}
 @keyframes kpop{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
 .kc .sh{display:none}
@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* very short phones: in the maths chapter the bubbles carry the same names, so the key steps aside for them */
 
 @media (max-width:440px){.top{padding-left:14px;padding-right:14px}.kc{font-size:11px;gap:4px;padding:2px 3px 2px 3px}.kc .ks{width:12px;height:12px}.key{gap:4px 4px}
-  .kc em{gap:0}.kc u{font-size:9px;min-width:11px;padding:2px 1.5px;border-radius:0}.kc u:first-child{border-radius:4px 0 0 4px}.kc u:last-child{border-radius:0 4px 4px 0}.kc u:only-child{border-radius:4px}.kc s{padding:2px 1.5px;font-size:9px}}
+  .kc em{gap:2px;padding-left:4px}.kc u,.kc s{font-size:9.5px}}
 @media (max-width:340px){.top{padding-left:8px!important;padding-right:8px!important}.kc{font-size:9.5px!important;gap:3px!important;padding:2px 2px!important}.kc .ks{width:10px!important;height:10px!important}.key{gap:3px!important}.kc code{font-size:9.5px}}
 @media (max-width:374px){.top{padding-left:10px;padding-right:10px}.kc{font-size:10.5px}.kc .lg{display:none}.kc .sh{display:inline}}
 .seg i{display:block;height:2px;border-radius:2px;background:rgba(255,255,255,.14);overflow:hidden}
@@ -61,7 +61,7 @@ html.labels .ref{display:block}
 
 /* speech bubbles: who it is, and what they hold, as paint */
 .bub{position:absolute;left:0;top:0;display:flex;align-items:center;gap:7px;padding:8px 14px 8px 12px;border-radius:999px;background:var(--paper);color:var(--paper-ink);
-  box-shadow:0 8px 22px rgba(0,0,0,.5);transform-origin:var(--tx,50%) 100%;transition:opacity .3s, transform .35s cubic-bezier(.3,1.4,.5,1);white-space:nowrap;border:0;font:600 20px/1 var(--sans)}
+  box-shadow:0 8px 22px rgba(0,0,0,.5);transform-origin:var(--tx,50%) 100%;transition:opacity .3s, transform .35s cubic-bezier(.3,1.2,.5,1);white-space:nowrap;border:0;font:600 20px/1 var(--sans)}
 .bub::after{content:"";position:absolute;left:var(--tx,50%);bottom:-10px;margin-left:-8px;border:8px solid transparent;border-top:11px solid var(--paper);border-bottom:0}
 .bub.empty{opacity:0;transform:scale(.6)}
 .bub.away,.bub.off{opacity:0!important;transition:opacity .15s;pointer-events:none}
@@ -74,7 +74,8 @@ html.labels .ref{display:block}
 .bub .d.new{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
 .bub .o small{font-size:.62em;letter-spacing:-.01em}
 .bub .o{opacity:.6;padding:0 1px}
-.bub .v{font:600 15px/1 var(--mono);letter-spacing:-.02em;margin:0 3px 0 -1px}
+.bub .v{font:600 17px/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.01em;margin:0 2px 0 -1px;white-space:pre}
+.bub .o.sup{margin-left:-8px;opacity:.75}
 .bub .kk{font:700 15px/1 var(--mono);padding:6px 10px;border-radius:999px;background:var(--c);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35)}
 .bub .tx{font:500 16px/1.2 var(--sans);letter-spacing:-.01em}
 
@@ -90,9 +91,9 @@ html.labels .ref{display:block}
 .bub.eve .q,.bub.eve .ne{color:#c4302f}
 .bub.eve .d.pv{outline-color:rgba(255,255,255,.4)}
 .bub.hot{pointer-events:auto;outline:none}
-.bub.hot::before{content:"";position:absolute;inset:-6px;border-radius:999px;border:2px solid var(--act);animation:ring 1.6s ease-out infinite}
+.bub.hot::before{content:"";position:absolute;inset:-6px;border-radius:999px;border:2px solid rgba(243,230,207,.9);animation:ring 1.6s ease-out infinite}
 .bub.hot:focus-visible::before{animation:none;border-width:3px}
-.bub .tap{font:600 13px var(--sans);color:#fff;background:var(--act);border-radius:999px;padding:5px 10px;margin-left:2px}
+.bub .tap{font:600 13px var(--sans);color:var(--paper);background:var(--paper-ink);border-radius:999px;padding:5px 10px;margin-left:2px}
 @keyframes pop{from{transform:scale(.2)}}
 @keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.16)}}
 @keyframes typing{50%{opacity:.25}}
@@ -106,6 +107,7 @@ html.labels .ref{display:block}
 .card.cr::before{top:var(--cy,30px);left:auto;right:-9px;margin:-9px 0 0;border:9px solid transparent;border-right:0;border-left:9px solid #1e1815}
 .fx{margin:4px 0 0;font:500 14px/1.6 var(--mono);color:var(--ink);background:rgba(255,255,255,.06);border-radius:10px;padding:8px 12px}
 .fx:empty{display:none}
+.fx sup,#msheet sup{font-size:.7em;line-height:0;vertical-align:.55em;margin-left:1px}
 /* Eve's view: not a chat, a capture */
 .cappane{position:fixed;z-index:6;width:min(320px,calc(100vw - 20px));background:#160c0d;border:1px solid rgba(255,107,94,.65);border-radius:12px;padding:12px 14px;font:500 12px/1.5 var(--mono);color:#f3d6d2;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 .cappane .ct{font:700 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--eve);margin-bottom:6px}
@@ -113,15 +115,15 @@ html.labels .ref{display:block}
 .cappane .cr span{color:#a08680}.cappane b{font-weight:500;overflow-wrap:anywhere}.cappane em{color:#a08680;font-style:normal}.cappane .no{color:var(--eve)}
 .who{display:flex;align-items:center;gap:8px;font:600 12px/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--wc,var(--dim));min-height:16px}
 .who i{width:9px;height:9px;border-radius:50%;background:var(--wc,var(--dim))}
-.who.none{visibility:hidden}
+.who.none{display:none}
 #cap{margin:0;font-size:var(--t1);line-height:1.22;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
 #sub{margin:0;color:var(--dim);text-wrap:pretty}
 #sub:empty{display:none}
 #act{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:auto;padding-top:6px}
 #act:empty{display:none}
-.btn{border:0;border-radius:999px;background:var(--act);color:#fff;padding:11px 22px;min-height:44px;font-weight:500}
+.btn{border:0;border-radius:999px;background:var(--act);color:var(--act-ink);padding:11px 22px;min-height:44px;font-weight:600;letter-spacing:-.005em;transition:background .2s}
 .btn:hover{background:var(--act-h)}
-.link{border:0;background:none;color:#4da3ff;padding:10px 0;min-height:44px}
+.link{border:0;background:none;color:var(--act);opacity:.78;padding:10px 0;min-height:44px;text-underline-offset:4px;transition:opacity .2s}.link:hover{opacity:1}
 .link:hover{text-decoration:underline}
 
 /* the iPhone: a real 393 × 852 pt screen, scaled as a whole, in a thin titanium frame */
@@ -145,14 +147,14 @@ html.labels .ref{display:block}
 .pal{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;padding:44px 36px}
 .pal button{aspect-ratio:1;border-radius:50%;border:0;background:var(--c);box-shadow:inset -6px -9px 14px rgba(0,0,0,.3), inset 6px 6px 12px rgba(255,255,255,.3);min-width:44px;transition:transform .15s}
 .pal button:hover{transform:scale(1.06)}
-.grab{cursor:grab}.grab:active{cursor:grabbing}.grab:focus{outline:none}.grab:focus-visible .rim{stroke:var(--act);stroke-width:2}
+.grab{cursor:grab}.grab:active{cursor:grabbing}.grab:focus{outline:none}.grab:focus-visible .rim{stroke:var(--ios);stroke-width:2}
 .plate-l{font:500 8px var(--sans);fill:#98989d;text-anchor:middle}
 .hint{fill:none;stroke:#fff;stroke-opacity:.2;stroke-width:4}
 .pulse{animation:pl 1.6s ease-in-out infinite}@keyframes pl{50%{opacity:.4}}
 /* Messages */
 .im{display:flex;flex-direction:column;flex:1;min-height:0;position:relative}
 .im-h{display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 0 10px;border-bottom:.5px solid #2c2c2e;flex:none;position:relative;background:rgba(22,22,24,.9)}
-.im-h .back{position:absolute;left:12px;top:12px;color:var(--act);font-size:30px;line-height:1}
+.im-h .back{position:absolute;left:12px;top:12px;color:var(--ios);font-size:30px;line-height:1}
 .im-h .av{width:50px;height:50px;border-radius:50%;background:linear-gradient(#a1a1a6,#6e6e73);display:grid;place-items:center;font:600 22px var(--sans)}
 .im-h small{font-size:12px;color:#e5e5ea}
 .im-h .key{position:absolute;right:16px;top:16px;display:flex;align-items:center;gap:6px;font-size:13px;color:#98989d}
@@ -161,18 +163,18 @@ html.labels .ref{display:block}
 .im-t .day{align-self:center;font-size:12px;color:#8e8e93;margin-bottom:auto;padding-top:8px}
 .im-t p{margin:0;max-width:74%;padding:8px 13px;border-radius:19px;line-height:1.28}
 .im-t .in{align-self:flex-start;background:#262628}
-.im-t .out{align-self:flex-end;background:var(--act)}
+.im-t .out{align-self:flex-end;background:var(--ios)}
 .im-t .st{align-self:flex-end;font-size:12px;color:#8e8e93;margin-top:-2px}
 .cipher{display:flex;flex-wrap:wrap;gap:3px;max-width:220px;padding:3px 0}.cipher i{width:11px;height:16px;border-radius:3px;background:var(--c)}
 .im-c{display:flex;align-items:center;gap:8px;padding:8px 12px 44px;flex:none}
 .im-c .plus{width:34px;height:34px;border-radius:50%;background:#262628;display:grid;place-items:center;color:#98989d;font-size:24px;flex:none}
 .im-c .f{flex:1;border:1px solid #3a3a3c;border-radius:20px;padding:6px 6px 6px 14px;min-height:38px;display:flex;align-items:center;gap:8px;overflow:hidden}
 .im-c .f span{flex:1}
-.im-c .send{width:30px;height:30px;border-radius:50%;border:0;background:var(--act);display:grid;place-items:center;flex:none;padding:0}
+.im-c .send{width:30px;height:30px;border-radius:50%;border:0;background:var(--ios);display:grid;place-items:center;flex:none;padding:0}
 .im-c .send svg{width:16px;height:16px}
 .im-c .send.hot{animation:sendr 1.6s infinite}
 .im-c.kbon{padding-bottom:8px}
-.caret{display:inline-block;width:2px;height:20px;background:var(--act);vertical-align:-4px;animation:blink 1s steps(1) infinite;font-style:normal}
+.caret{display:inline-block;width:2px;height:20px;background:var(--ios);vertical-align:-4px;animation:blink 1s steps(1) infinite;font-style:normal}
 @keyframes blink{50%{opacity:0}}
 .im-c .send:disabled{background:#3a3a3c}
 .kb{flex:none;background:#2b2b2d;padding:0 3px 0;height:336px;position:relative}
@@ -2210,6 +2212,7 @@ const WIRE = {
   B: "M1133.5 639.4 L1133.5 789.4 L838.1 618.9 L613.1 748.8",
   E: "M585 420.2 L585 570.2 L444.3 651.4 L613.1 748.8",
 };
+const POST = 150;   /* every wire first runs 150 units down its table post */
 const GLOW = [];
 for (const k of ["A", "B"]) for (const [o, w] of [[0.05, 16], [0.07, 8]]) GLOW.push(Object.assign(E("path", { d: WIRE[k], fill: "none", stroke: "#f3c15a", opacity: o, "stroke-linejoin": "round", "stroke-linecap": "round" }, L.net), { w }));
 for (const k of ["A", "B", "E"]) {
@@ -2322,7 +2325,7 @@ function bubble(k, items) {
     if (it.t === "d" && it.cls === "miss") return `<i class="d miss">${it.s || "?"}</i>`;
     if (it.t === "d") return `<i class="d ${it.cls || ""}${it.fresh ? " new" : ""}" style="--c:${it.c || C(it.k)}"></i>${it.v ? `<span class="v">${it.v}</span>` : ""}`;
     if (it.t === "key") return `<span class="kk" style="--c:${C("S")}">K</span>`;
-    if (it.t === "o") return `<span class="o" aria-hidden="true">${it.s}</span>`;
+    if (it.t === "o") return `<span class="o${/^[ᵃᵇ]/.test(it.s) ? " sup" : ""}" aria-hidden="true">${it.s}</span>`;
     if (it.t === "q") return `<span class="q" aria-hidden="true">?</span>`;
     if (it.t === "ne") return `<span class="ne" aria-hidden="true">≠</span>`;
     if (it.t === "msg") return `<span class="msg" aria-hidden="true"><i></i><i></i><i></i></span>`;
@@ -2337,7 +2340,7 @@ function bubble(k, items) {
 }
 /* the colour key */
 const KEYDEF = [["P", "Public"], ["A", "Alice’s colour", "Alice’s"], ["B", "Bob’s colour", "Bob’s"], ["MA", "Alice’s mix"], ["MB", "Bob’s mix"], ["S", "Shared"], ["K", "Key"]];
-const KEYTAG = { A: "#b5432c", B: "#2f5a8f", E: "#c4363b" }, KH = {}; let KSYM = null, KNEW = null;
+const KEYTAG = { A: "#e88a6c", B: "#7fa8e6", E: "#ff6b5e" }, KH = {}; let KSYM = null, KNEW = null;
 function has(id, ...who) { KH[id] = KH[id] || new Set(); who.forEach((w) => KH[id].add(w)); KNEW = id; drawKey(); }
 function keyReset(show = true) { for (const k in KH) delete KH[k]; KSYM = null; $("#key").hidden = !show; drawKey(); }
 function drawKey() {
@@ -2363,12 +2366,12 @@ function placeBubbles() {
     const [hx, hy] = toStage(P.head);
     const w = el.offsetWidth, h = el.offsetHeight;
     let x = hx - w / 2 + (k === "A" ? -w * 0.18 : k === "B" ? w * 0.18 : 0);
-    x = Math.max(8, Math.min(r.width - w - 8, x));
+    x = Math.max(8 + w * 0.04, Math.min(r.width - w - 8 - w * 0.04, x));   /* room for the pop-in's small overshoot */
     el.classList.toggle("off", hx < -10 || hx > r.width + 10 || hy < 0 || hy > r.height);
     pos[k] = { x, y: Math.max(minY, hy - h - 16), w, h, hx };
   }
   /* on a narrow screen Alice's and Bob's bubbles can meet in the middle: lift Bob's a row, its tail stretches */
-  const a = pos.A, b = pos.B, ov = (p, q) => p && q && p.x < q.x + q.w + 6 && q.x < p.x + p.w + 6 && p.y < q.y + q.h && q.y < p.y + p.h;
+  const a = pos.A, b = pos.B, ov = (p, q) => p && q && p.x < q.x + q.w + 14 && q.x < p.x + p.w + 14 && p.y < q.y + q.h && q.y < p.y + p.h;
   if (ov(a, b)) { b.y = a.y - b.h - 14; if (b.y < minY) { a.y += minY - b.y; b.y = minY; } }
   if (ov(pos.E, a) || ov(pos.E, b)) pos.E.y = Math.max(pos.E.y, Math.max(a.y + a.h, b.y + b.h) + 14);
   for (const k in pos) {
@@ -2520,7 +2523,9 @@ function fly(g, wire, back, ms, c, u0 = 0, u1 = 1, keep = false) {
       const q = Math.max(0, Math.min(1, (t - t0) / D)), e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
       const u = u0 + (u1 - u0) * e, a = len(u0), b = len(u), pt = wire.getPointAtLength(b);
       at(g, [pt.x, pt.y]);
-      beam.setAttribute("stroke-dasharray", `${Math.abs(b - a)} ${3 * Lw}`); beam.setAttribute("stroke-dashoffset", -Math.min(a, b));
+      /* the trail lies on the floor: it starts where the line leaves the table post (150 units down every wire), so it is never drawn across a tabletop */
+      const lo = Math.max(POST, Math.min(a, b)), hi = Math.max(POST, a, b);
+      beam.setAttribute("stroke-dasharray", `${hi - lo} ${3 * Lw}`); beam.setAttribute("stroke-dashoffset", -lo);
       if (q < 1) requestAnimationFrame(step); else { keep || fade(beam); res(beam); }
     };
     requestAnimationFrame(step);
@@ -2647,9 +2652,10 @@ async function closePhone(k) {
   const b = el.getBoundingClientRect();
   const sx = Math.max(0.05, b.width / R.width), dx = b.left + b.width / 2 - (R.left + R.width / 2), dy = b.top + b.height / 2 - (R.top + R.height / 2);
   stage.classList.remove("dim");
-  scr.animate([{ opacity: 1 }, { opacity: 0, offset: 0.4 }, { opacity: 0 }], { duration: RM ? 1 : 480 });
-  await iph.animate([{ transform: "none", opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(${sx}, ${Math.max(0.03, b.height / R.height)})`, opacity: 0.2 }], { duration: RM ? 1 : 480, easing: "cubic-bezier(.5,0,.7,.4)" }).finished;
-  el.style.opacity = "";
+  /* the phone goes back where it came from: it leaves quickly and is gone before it arrives, so no empty glass lingers over the café */
+  scr.animate([{ opacity: 1 }, { opacity: 0, offset: 0.25 }, { opacity: 0 }], { duration: RM ? 1 : 420 });
+  await iph.animate([{ transform: "none", opacity: 1 }, { opacity: 0.35, offset: 0.5 }, { transform: `translate(${dx}px,${dy}px) scale(${sx}, ${Math.max(0.03, b.height / R.height)})`, opacity: 0 }], { duration: RM ? 1 : 420, easing: "cubic-bezier(.3,0,.15,1)" }).finished;
+  el.style.opacity = ""; if (!RM) el.animate([{ opacity: 0, transform: "scale(.9)" }, { opacity: 1, transform: "none" }], { duration: 220, easing: "ease-out" });
   pw.hidden = true; scr.innerHTML = ""; stage.removeAttribute("inert"); PHONE = null;
   window.__drag = null; placeCard();
 }
@@ -3014,17 +3020,17 @@ async function story() {
   bubble(A, [v("A", `a`, "pv"), op("→"), v("MA", `A = ${t.A}`)]); bubble(B, [v("B", `b`, "pv"), op("→"), v("MB", `B = ${t.B}`)]); bubble(Ev, [v("MA", `A = ${t.A}`, "cp"), v("MB", `B = ${t.B}`, "cp")]);
   KSYM.MA = "A"; KSYM.MB = "B"; drawKey();
   say("3b", "Mixing becomes a calculation.", `Multiply a copies of g together, then keep the remainder after dividing by p: that’s “mod p”. A and B travel; Eve copies them.`, 2, 0.28,
-    `A = gᵃ mod p = ${t.g}^${t.a} mod ${t.p} = ${t.A}<br>B = gᵇ mod p = ${t.g}^${t.b} mod ${t.p} = ${t.B}`);
+    `A = g<sup>a</sup> mod p = ${t.g}<sup>${t.a}</sup> mod ${t.p} = ${t.A}<br>B = g<sup>b</sup> mod p = ${t.g}<sup>${t.b}</sup> mod ${t.p} = ${t.B}`);
   await button("And the final colour?");
   bubble(A, [v("MB", `B`), op("ᵃ<small> mod p</small> ="), v("S", `s = ${t.sA}`)]); bubble(B, [v("MA", `A`), op("ᵇ<small> mod p</small> ="), v("S", `s = ${t.sB}`)]);
   KSYM.S = "s"; drawKey();
   say("3c", "The final colour becomes the shared secret, s.", "Each uses what it received and its own private number. Both get the same s, and s never travels. This is the Diffie–Hellman key exchange.", 2, 0.4,
-    `Bᵃ mod p = ${t.B}^${t.a} mod ${t.p} = ${t.sA}<br>Aᵇ mod p = ${t.A}^${t.b} mod ${t.p} = ${t.sB}<br>both are gᵃᵇ mod p`);
+    `B<sup>a</sup> mod p = ${t.B}<sup>${t.a}</sup> mod ${t.p} = ${t.sA}<br>A<sup>b</sup> mod p = ${t.A}<sup>${t.b}</sup> mod ${t.p} = ${t.sB}<br>both are g<sup>ab</sup> mod p`);
   await button("And Eve?");
   actor(Ev);
   bubble(Ev, [v("MA", `A = ${t.A}`, "cp"), v("MB", `B = ${t.B}`, "cp"), op("→"), { t: "q" }]);
   say("3d", "Eve has A and B, but not a or b.", "Going backwards means guessing a. With 23 she could try every number. Real ones are hundreds of digits long: more than every computer on Earth could try before the Sun burns out.", 2, 0.5,
-    `${t.g}ᵃ mod ${t.p} = ${t.A}  →  a = ?`);
+    `${t.g}<sup>a</sup> mod ${t.p} = ${t.A}  →  a = ?`);
   await button("Use it to send a message");
 
   /* the payoff: why they needed it */
@@ -3064,9 +3070,9 @@ function showMaths() {
       ${row(C("P"), "g, p", `g = ${t.g}, p = ${t.p}`, "public")}
       ${row(C("A"), "a", `a = ${t.a}`, "Alice only")}
       ${row(C("B"), "b", `b = ${t.b}`, "Bob only")}
-      ${row(C("MA"), "A = gᵃ mod p", `${t.g}^${t.a} mod ${t.p} = ${t.A}`, "sent")}
-      ${row(C("MB"), "B = gᵇ mod p", `${t.g}^${t.b} mod ${t.p} = ${t.B}`, "sent")}
-      ${row(C("S"), "Bᵃ = Aᵇ mod p", `${t.B}^${t.a} ≡ ${t.A}^${t.b} ≡ ${t.sA}`, "never sent")}
+      ${row(C("MA"), "A = g<sup>a</sup> mod p", `${t.g}<sup>${t.a}</sup> mod ${t.p} = ${t.A}`, "sent")}
+      ${row(C("MB"), "B = g<sup>b</sup> mod p", `${t.g}<sup>${t.b}</sup> mod ${t.p} = ${t.B}`, "sent")}
+      ${row(C("S"), "B<sup>a</sup> = A<sup>b</sup> mod p", `${t.B}<sup>${t.a}</sup> ≡ ${t.A}<sup>${t.b}</sup> ≡ ${t.sA}`, "never sent")}
     </table>
     <p>Going forward is quick. Going back, finding <code>a</code> from <code>A</code>, is the discrete logarithm problem. With p = 23 Eve could simply try every value. Real systems use standard groups with numbers hundreds of digits long, or elliptic curves like P‑256 (what your browser just used for the message), where trying them all would take longer than the age of the universe.</p>
     <p>Paint is only a picture: real paint can be unmixed, and colours are not secure. The exchange itself locks nothing; it gives both sides the same key, and a cipher (AES‑GCM here) locks the message.</p>
