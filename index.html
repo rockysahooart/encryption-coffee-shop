@@ -148,7 +148,7 @@ html.labels .ref{display:block}
 .pal button:hover{transform:scale(1.06)}
 .grab{cursor:grab}.grab:active{cursor:grabbing}.grab:focus{outline:none}.grab:focus-visible .rim{stroke:var(--act);stroke-width:2}
 .plate-l{font:500 8px var(--sans);fill:#98989d;text-anchor:middle}
-.hint{fill:none;stroke:#fff;stroke-opacity:.35;stroke-width:.8;stroke-dasharray:2 3}
+.hint{fill:none;stroke:#fff;stroke-opacity:.2;stroke-width:4}
 .pulse{animation:pl 1.6s ease-in-out infinite}@keyframes pl{50%{opacity:.4}}
 /* Messages */
 .im{display:flex;flex-direction:column;flex:1;min-height:0;position:relative}
@@ -2596,7 +2596,7 @@ const S = { msg: "meet me at six" };
 const powmod = (g, e, p) => { let r = 1, x = g % p; while (e > 0) { if (e & 1) r = (r * x) % p; x = (x * x) % p; e >>= 1; } return r; };
 function newToy() {
   const p = 23, g = 5; let a, b, A, B;
-  do { const r = crypto.getRandomValues(new Uint8Array(2)); a = 2 + (r[0] % 19); b = 2 + (r[1] % 19); A = powmod(g, a, p); B = powmod(g, b, p); } while (a === b || A === B || powmod(B, a, p) <= 1);
+  do { const r = crypto.getRandomValues(new Uint8Array(2)); a = 2 + (r[0] % 19); b = 2 + (r[1] % 19); A = powmod(g, a, p); B = powmod(g, b, p); } while (new Set([a, b, A, B, powmod(B, a, p)]).size < 5 || powmod(B, a, p) <= 1);
   S.toy = { p, g, a, b, A, B, sA: powmod(B, a, p), sB: powmod(A, b, p) };
 }
 const P256 = { name: "ECDH", namedCurve: "P-256" };
@@ -2848,7 +2848,7 @@ function actor(k, cam = true) {
   for (const j of ["A", "B", "E"]) { PL[j].g.style.transition = "filter .5s"; PL[j].g.style.filter = !k || j === k ? "none" : "brightness(.5) saturate(.6)"; }
   if (k) { const [x, y] = PL[k].base; E("ellipse", { cx: x, cy: y - 40, rx: 190, ry: 110, fill: radial(k === "E" ? "#e5484d" : "#ffd9a0", 0.2) }, L.spot); }
   whoChip(k); placeCard();
-  if (cam && !SENDING && SHOT !== "wide") shot(k || "mid");
+  return cam && !SENDING && SHOT !== "wide" ? shot(k || "mid") : Promise.resolve();
 }
 
 /* ───────── the narration panel travels with the action ───────── */
@@ -3356,7 +3356,7 @@ async function story() {
   /* Eve, close: she tries to take a copy apart and can't */
   shot("E", 900); actor(Ev, false);
   bubble(Ev, [cp("MA"), op("−"), dot("P"), op("="), { t: "d", cls: "miss" }]);
-  say("2a", "Eve tries to unmix her copy.", "To get Alice’s colour back out, she can only guess.", 1, 0.23);
+  say("2a", "Eve tries to unmix her copy.", "Here, pretend mixing can’t be undone, so she can only guess. (Real paint could be; the maths version can’t.)", 1, 0.23);
   await wait(1200);
   const clear = await eveUnmix("MA");
   bubble(Ev, [cp("MA"), op("−"), dot("P"), op("="), { t: "d", cls: "miss", s: "✕" }]);
@@ -3365,7 +3365,7 @@ async function story() {
   clear();
 
   /* back to everyone. A pause before the last step, then the same result on both sides */
-  actor(null); await shot("mid", 1000);
+  await actor(null);
   say("2a", "Now each adds their private colour again.", "", 1, 0.3);
   await wait(2200);
   bubble(A, [dot("MB"), op("+"), pv("A"), op("="), dot("S", true)]); bubble(B, [dot("MA"), op("+"), pv("B"), op("="), dot("S", true)]); has("S", "A", "B");
@@ -3408,7 +3408,7 @@ async function story() {
   await closePhone(A);
   bubble(A, [dot("P"), op("+"), pv("A"), op("="), dot("MA", true)]); has("MA", "A");
   await wait(600);
-  actor(B); bubble(B, [dot("P"), op("+"), pv("B"), op("="), dot("MB", true)]); has("MB", "B");
+  await actor(B); bubble(B, [dot("P"), op("+"), pv("B"), op("="), dot("MB", true)]); has("MB", "B");
   say("2e", "Bob mixes his the same way.", "Mixing is easy. Unmixing is not.", 1, 0.64);
   await wait(1800);
 
@@ -3443,7 +3443,7 @@ async function story() {
   await closePhone(A);
   bubble(A, [dot("MB"), op("+"), pv("A"), op("="), dot("S", true)]); has("S", "A");
   await wait(700);
-  actor(B); bubble(B, [dot("MA"), op("+"), pv("B"), op("="), dot("S", true)]); has("S", "B");
+  await actor(B); bubble(B, [dot("MA"), op("+"), pv("B"), op("="), dot("S", true)]); has("S", "B");
   say("2i", "Bob does the same with Alice’s mixture.", "", 1, 0.9);
   await wait(1500);
   actor(null);
@@ -3485,7 +3485,7 @@ async function story() {
   await button("And Eve?");
   actor(Ev);
   bubble(Ev, [v("MA", `A = ${t.A}`, "cp"), v("MB", `B = ${t.B}`, "cp"), op("→"), { t: "q" }]);
-  say("3d", "Eve has A and B, but not a or b.", "Going backwards means guessing a. With 23 she could try every number. Real ones are about 78 digits long: more than every computer on Earth could try before the Sun burns out.", 2, 0.5,
+  say("3d", "Eve has A and B, but not a or b.", "Going backwards means guessing a. With 23 she could try every number. Real ones are hundreds of digits long: more than every computer on Earth could try before the Sun burns out.", 2, 0.5,
     `${t.g}ᵃ mod ${t.p} = ${t.A}  →  a = ?`);
   await button("Use it to send a message");
 

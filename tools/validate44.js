@@ -61,7 +61,12 @@ const probe = () => {
        the stage itself crops with contain:paint; what is inside the world is
        still checked */
     if (e.classList.contains("flm-view")) return false;
-    return e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== "visible";
+    if (!(e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== "visible")) return false;
+    /* Chrome can keep a stale scrollable-overflow size for an element whose content has since shrunk
+       (pickA at 1440: 384 > 123 with every child inside the box). Lay the element out afresh, then
+       judge it again: a real clip survives this, a stale number does not. */
+    const d = e.style.display; e.style.display = "none"; void e.offsetWidth; e.style.display = d;
+    return e.scrollWidth > e.clientWidth + 2;
   });
   const clipped = clipEls.length;
   const clipWho = clipEls.map((e) => (e.getAttribute("class") || e.tagName).slice(0, 26)
