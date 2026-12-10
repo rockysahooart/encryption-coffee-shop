@@ -193,8 +193,8 @@ html.labels .ref{display:block}
   .card.up::before{top:auto;bottom:-9px;border-top:9px solid #1e1815;border-bottom:0}
 }
 @media (min-aspect-ratio:1/1) and (min-width:1200px) and (min-height:760px){:root{--t1:24px;--t2:17px;--dot:34px}.card{width:400px}.bub{font-size:22px}}
-/* short landscape phones: the panel is a column at the side */
-@media (min-aspect-ratio:1/1) and (min-width:560px) and (max-height:500px){
+/* short landscape screens (phones held sideways, small or screen-shared windows): the panel is a column at the side */
+@media (min-aspect-ratio:1/1) and (min-width:560px) and (max-height:620px){
   :root{--t1:18px;--t2:14px;--dot:22px}
   .app{grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,1fr) 270px;grid-template-areas:"stage card"}
   .stage{grid-row:1;grid-column:1}.top{position:absolute;left:0;right:270px;top:0;padding-top:6px;width:auto}
@@ -202,7 +202,12 @@ html.labels .ref{display:block}
   .card::before{display:none}
   #act{margin-top:6px}
 }
-@media (prefers-reduced-motion:reduce){.bub.hot::before{animation:none;opacity:1}.bub .d.new{animation:none}.pulse,.bub .msg i,.im-c .send.hot,.rec,.sniff path,.caret{animation:none}*{transition-duration:.01s!important}}
+@media (min-aspect-ratio:1/1) and (min-width:700px) and (min-height:501px) and (max-height:620px){
+  :root{--t1:20px;--t2:15px;--dot:26px}
+  .app{grid-template-columns:minmax(0,1fr) 330px}.top{right:330px}
+  .card{padding:22px 24px 18px}
+}
+@media (prefers-reduced-motion:reduce){.bub.hot::before{animation:none;opacity:1}.bub .d.new{animation:none}.pulse,.bub .msg i,.im-c .send.hot,.rec,.sniff path,.caret{animation:none}*{transition-duration:.01s!important}#cafe *{transition-duration:0s!important}}
 </style>
 </head>
 <body>
@@ -2605,39 +2610,59 @@ function radial(c, o) { const id = "g" + gid++; const r = E("radialGradient", { 
 { const f = E("filter", { id: "soft", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs); E("feGaussianBlur", { stdDeviation: 4 }, f); }
 { const f = E("filter", { id: "glow", x: "-100%", y: "-100%", width: "300%", height: "300%" }, defs); E("feGaussianBlur", { stdDeviation: 6 }, f); }
 
-/* where everyone is, in the illustration's own coordinates */
+/* where everyone is, in the illustration's own coordinates. Eve sits a little forward of where the illustration
+   drew her, so the line between Alice and Bob passes clear of her: she taps it, she never blocks it. */
+const EVE_SHIFT = [-44, 25];
+$("#art-E").setAttribute("transform", `translate(${EVE_SHIFT.join(" ")})`);
 const PL = {
-  A: { head: [314, 430], port: [380, 535], base: [380, 740], g: $("#art-A"), body: $("#art-A-body") },
-  B: { head: [874, 500], port: [802, 604], base: [810, 800], g: $("#art-B"), body: $("#art-B-body") },
-  E: { head: [698, 708], port: [651, 734], base: [660, 975], g: $("#art-E"), body: $("#art-E-body") },
+  A: { head: [314, 430], port: [380, 590], base: [380, 740], g: $("#art-A"), body: $("#art-A-body") },
+  B: { head: [874, 500], port: [808, 650], base: [810, 800], g: $("#art-B"), body: $("#art-B-body") },
+  E: { head: [654, 733], port: [566, 792], base: [616, 1000], g: $("#art-E"), body: $("#art-E-body") },
 };
-const RP = [858, 306];
 /* the illustration's own backdrop is a finite diamond; the stage paints that colour edge to edge instead */
-[...$("#art-room").children].slice(0, 3).forEach((n) => n.remove());   /* the router's hub, on its shelf by the window */
-const L = { spot: E("g", {}, null), net: E("g", {}, svg), fx: E("g", {}, svg), wifi: $("#art-router") };
-$("#art-bar").after(L.spot);
+[...$("#art-room").children].slice(0, 3).forEach((n) => n.remove());
+const L = { spot: E("g", {}, null), net: E("g", {}, null), fx: E("g", {}, svg) };
+$("#art-room").after(L.net); $("#art-bar").after(L.spot);
 
-/* the connections: every laptop talks only to the router; Eve's laptop taps it. Curves follow the illustration. */
+/* the line: from each laptop down its table leg, then along the floor's two axes, in front of the counter.
+   MID is the exact halfway point (both halves are the same length); Eve's tap clamps on there. */
+const MID = [595, 676];
 const NET = {};
-const WIRE = { A: `M${PL.A.port} Q600 268 ${RP}`, B: `M${PL.B.port} Q814 322 ${RP}`, E: `M${PL.E.port} Q762 296 ${RP}` };
+const WIRE = { A: "M380 590 L380 740 L543 646 L595 676", B: "M808 650 L810 800 L595 676", E: "M566 792 Q584 735 595 676" };
+for (const k of ["A", "B"]) E("path", { d: WIRE[k], fill: "none", stroke: "#f3c15a", "stroke-width": 9, opacity: 0.1, filter: "url(#soft)" }, L.net);
 for (const k of ["A", "B", "E"]) {
-  NET[k] = E("path", { d: WIRE[k], fill: "none", stroke: k === "E" ? "#e5484d" : "#f3c15a", "stroke-width": k === "E" ? 2.5 : 3, "stroke-dasharray": "1.5 9", "stroke-linecap": "round", opacity: k === "E" ? 0.8 : 0.5 }, L.net);
+  const eve = k === "E";
+  NET[k] = E("path", { d: WIRE[k], fill: "none", stroke: eve ? "#e5484d" : "#f6cf6a", "stroke-width": eve ? 2.5 : 3, "stroke-dasharray": eve ? "5 6" : "7 7", "stroke-linecap": "round", opacity: eve ? 0 : 0.8 }, L.net);
 }
-/* where Eve's line clamps onto the router: a small red joint, so the tap visibly attaches */
-const TAP = E("circle", { cx: RP[0], cy: RP[1], r: 4.5, fill: "#e5484d", stroke: "#1b1412", "stroke-width": 1.5 }, L.net);
+/* Eve's clamp on the line. It appears the first time something reaches the middle. */
+const TAP = E("circle", { cx: MID[0], cy: MID[1], r: 0, fill: "#e5484d", stroke: "#1b1412", "stroke-width": 1.5 }, L.net);
+let TAPPED = false;
+async function tapIn() {
+  if (TAPPED) { TAP.animate([{ r: 5 }, { r: 10 }, { r: 5 }], { duration: RM ? 1 : 500 }); return; }
+  TAPPED = true;
+  const Lw = NET.E.getTotalLength();
+  NET.E.setAttribute("opacity", 0.9);
+  NET.E.animate([{ strokeDasharray: `0 ${Lw}` }, { strokeDasharray: `${Lw} 0` }], { duration: RM ? 1 : 600 });
+  await wait(600);
+  NET.E.style.strokeDasharray = "5 6";
+  TAP.setAttribute("r", 5);
+  TAP.animate([{ r: 0 }, { r: 11 }, { r: 5 }], { duration: RM ? 1 : 450 });
+  PL.E.body.animate([{ transform: "translateX(0)" }, { transform: "translateX(5px)" }, { transform: "translateX(0)" }], { duration: RM ? 1 : 500 });
+}
 
 /* ───────── the camera: the café is one stable world. The camera only reframes it: wide to establish, toward
    whoever acts (always keeping Eve in frame), back to the centre when something travels. ───────── */
 const stage = $("#stage"), card = $("#card");
 let VB = { x: 0, y: 0, s: 1 };
-const isLand = () => innerWidth / innerHeight >= 1 && innerHeight <= 500 && innerWidth >= 560;
+const isLand = () => innerWidth / innerHeight >= 1 && innerHeight <= 620 && innerWidth >= 560;
 const isWide = () => innerWidth / innerHeight >= 1 && innerWidth >= 700 && !isLand();
 const SHOTS = {
   wide: { x0: 20, x1: 1265, y0: 70, y1: 1075 },
   mid: { x0: 160, x1: 1010, y0: 300, y1: 1000 },
   A: { x0: 170, x1: 790, y0: 380, y1: 1000 },
   B: { x0: 560, x1: 1040, y0: 440, y1: 1010 },
-  E: { x0: 470, x1: 950, y0: 560, y1: 1030 },
+  E: { x0: 360, x1: 900, y0: 520, y1: 1040 },
+  tap: { x0: 300, x1: 900, y0: 420, y1: 1000 },
 };
 /* upright phones are narrow: the same shots, cropped tighter from the sides so people stay large */
 const SHOTS_TALL = {
@@ -2645,9 +2670,10 @@ const SHOTS_TALL = {
   mid: { x0: 228, x1: 962, y0: 380, y1: 1000 },
   A: { x0: 215, x1: 770, y0: 400, y1: 1000 },
   B: { x0: 570, x1: 1000, y0: 440, y1: 1010 },
-  E: { x0: 300, x1: 960, y0: 430, y1: 1030 },
+  E: { x0: 400, x1: 830, y0: 560, y1: 1040 },
+  tap: { x0: 250, x1: 940, y0: 420, y1: 1000 },
 };
-const shotBox = (n) => (isLand() ? (n === "wide" ? SHOTS.wide : SHOTS.mid) : !isWide() ? SHOTS_TALL[n] : SHOTS[n]);
+const shotBox = (n) => (isLand() && innerHeight <= 500 ? (n === "wide" ? SHOTS.wide : SHOTS.mid) : isLand() ? SHOTS[n] : !isWide() ? SHOTS_TALL[n] : SHOTS[n]);
 let CAM = null, SHOT = "wide";
 function fit() {
   if (!CAM || !camMoving) CAM = { ...shotBox(SHOT) };
@@ -2658,6 +2684,7 @@ function fit() {
   VB = { x: (box.x0 + box.x1) / 2 - sw / 2 / s, y: (box.y0 + box.y1) / 2 - (top + sh / 2) / s, s };
   svg.setAttribute("viewBox", `${VB.x} ${VB.y} ${r.width / s} ${r.height / s}`);
   placeBubbles(); placeCard();
+  if (typeof LIVE !== "undefined") for (const [g, [p, k]] of LIVE) at(g, p, k);
 }
 /* move the camera to a named shot; the bubbles and the panel ride along every frame */
 let camRun = 0, camMoving = false;
@@ -2775,9 +2802,15 @@ function placeCard() {
   const avoid = Object.values(BUB).filter((b) => !b.el.classList.contains("empty")).map((b) => b.el.getBoundingClientRect());
   const fig = (k) => { const [hx, hy] = toClient(PL[k].head), [, sy] = toClient(PL[k].base); return { left: hx - 40 * VB.s, right: hx + 40 * VB.s, top: hy - 10, bottom: sy }; };
   if (CUR) avoid.push(fig(CUR));
+  /* the line: sampled along each wire. While something is crossing, covering it costs far more than anything else */
+  for (const k of ["A", "B", "E"]) {
+    const w = NET[k], n = w.getTotalLength(), wt = SENDING ? 8 : 1;
+    for (let d = 0; d <= n; d += 24) { const pt = w.getPointAtLength(d), [x, y] = toClient([pt.x, pt.y]); for (let j = 0; j < wt; j++) avoid.push({ left: x - 16, right: x + 16, top: y - 16, bottom: y + 16 }); }
+  }
   const cands = [];
   if (PHONE) {
-    const R = phoneRect(PHONE), y = R.y + R.h * 0.2;
+    /* the phone where it actually is (its layout box, not where a fresh one would open now the camera has moved) */
+    const R = pw.hidden ? phoneRect(PHONE) : { x: iph.offsetLeft, y: iph.offsetTop, w: iph.offsetWidth, h: iph.offsetHeight }, y = R.y + R.h * 0.2;
     cands.push({ left: R.x + R.w + 26, top: y, cls: "cl", cy: 30 }, { left: R.x - 26 - w, top: y, cls: "cr", cy: 30 });
     avoid.push({ left: R.x, right: R.x + R.w, top: R.y, bottom: R.y + R.h });
   } else {
@@ -2824,51 +2857,110 @@ function button(label, cls = "btn", focus = true) {
   });
 }
 
-/* ───────── what travels: a paint drop from a phone to the router and on to the other phone; at the router a copy
-   peels off down Eve's line. A thin beam follows each drop and fades once it lands. ───────── */
-function drop(c, ring) {
-  const g = E("g", {}, L.fx), r = 11 / VB.s;
-  E("circle", { r: r * 1.8, fill: c, opacity: 0.35, filter: "url(#glow)" }, g);
-  E("circle", { r, fill: c, stroke: "rgba(0,0,0,.55)", "stroke-width": 1 / VB.s }, g);
+/* ───────── what travels: a paint drop runs down its table leg and along the line. At the middle Eve's clamp
+   copies it; the copy climbs her tap while the original keeps going. A beam lights the line behind each drop. ───────── */
+/* Drops are drawn in screen pixels: whatever the camera does, a drop keeps one size for its whole trip.
+   An original is the primary object (13 px); Eve's copy is secondary (9 px, red dashed ring). */
+const LIVE = new Map();   /* drop → where it is, so a camera move re-places it at the same screen size */
+function drop(c, copy) {
+  const g = E("g", {}, L.fx), r = copy ? 9 : 13;
+  E("circle", { r: r * 1.7, fill: c, opacity: copy ? 0.2 : 0.4, filter: "url(#glow)" }, g);
+  E("circle", { r, fill: c, stroke: "rgba(0,0,0,.6)", "stroke-width": 1.2 }, g);
   E("circle", { r: r * 0.32, cx: -r * 0.3, cy: -r * 0.35, fill: "#fff", opacity: 0.5 }, g);
-  if (ring) E("circle", { r: r + 3.5 / VB.s, fill: "none", stroke: "#e5484d", "stroke-width": 2 / VB.s, "stroke-dasharray": `${3 / VB.s} ${3 / VB.s}` }, g);
+  if (copy) E("circle", { r: r + 3.5, fill: "none", stroke: "#e5484d", "stroke-width": 2, "stroke-dasharray": "3 3" }, g);
+  const rm = g.remove.bind(g); g.remove = () => { LIVE.delete(g); rm(); };
   return g;
 }
-/* carry a drop along a wire; the wire lights up behind it in the drop's colour, then fades */
-function fly(g, wire, back, ms, c) {
-  const Lw = wire.getTotalLength();
-  const beam = E("path", { d: wire.getAttribute("d"), fill: "none", stroke: c, "stroke-width": 3.2 / Math.min(VB.s, 1.5), "stroke-linecap": "round", "stroke-dasharray": `${Lw} ${Lw}`, "stroke-dashoffset": back ? -Lw : Lw, opacity: 0.9 }, L.fx);
+const at = (g, p, k = 1) => { LIVE.set(g, [p, k]); g.setAttribute("transform", `translate(${p[0]} ${p[1]}) scale(${k / VB.s})`); };
+/* a drop that has arrived is taken in by the receiver: only now does it shrink */
+const absorb = (g) => new Promise((res) => {
+  const [p] = LIVE.get(g) || [[0, 0]], t0 = performance.now(), D = RM ? 1 : 350;
+  const f = (t) => { const q = Math.min(1, (t - t0) / D); at(g, p, 1 - 0.7 * q); g.setAttribute("opacity", 1 - q); q < 1 ? requestAnimationFrame(f) : (g.remove(), res()); };
+  requestAnimationFrame(f);
+});
+const fade = (beam) => { beam.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: RM ? 1 : 900, fill: "forwards" }).onfinish = () => beam.remove(); };
+/* carry a drop along a wire from fraction u0 to u1 of the way (back = travel the wire end to start).
+   Resolves with the beam; it fades on its own unless keep is set. */
+function fly(g, wire, back, ms, c, u0 = 0, u1 = 1, keep = false) {
+  const Lw = wire.getTotalLength(), len = (u) => (back ? Lw * (1 - u) : Lw * u);
+  const beam = E("path", { d: wire.getAttribute("d"), fill: "none", stroke: c, "stroke-width": 3.4 / Math.min(VB.s, 1.5), "stroke-linecap": "round", "stroke-dasharray": `0 ${3 * Lw}`, opacity: 0.9 }, L.fx);
   L.fx.appendChild(g);
   return new Promise((res) => {
     const t0 = performance.now(), D = RM ? 1 : ms;
     const step = (t) => {
       const q = Math.max(0, Math.min(1, (t - t0) / D)), e = q < 0.5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2;
-      const pt = wire.getPointAtLength(back ? Lw * (1 - e) : Lw * e);
-      g.setAttribute("transform", `translate(${pt.x} ${pt.y})`);
-      beam.setAttribute("stroke-dashoffset", back ? -Lw * (1 - e) : Lw * (1 - e));
-      if (q < 1) requestAnimationFrame(step); else { beam.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: RM ? 1 : 900, fill: "forwards" }).onfinish = () => beam.remove(); res(); }
+      const u = u0 + (u1 - u0) * e, a = len(u0), b = len(u), pt = wire.getPointAtLength(b);
+      at(g, [pt.x, pt.y]);
+      beam.setAttribute("stroke-dasharray", `${Math.abs(b - a)} ${3 * Lw}`); beam.setAttribute("stroke-dashoffset", -Math.min(a, b));
+      if (q < 1) requestAnimationFrame(step); else { keep || fade(beam); res(beam); }
     };
     requestAnimationFrame(step);
   });
 }
-/* something travels: the camera pulls back so Alice, Eve and Bob share the frame; at the router a copy peels off to Eve */
-async function send(from, c, onEve, onLand) {
-  const to = from === "A" ? "B" : "A", g = drop(c);
+/* one crossing, of one drop or of both at once.
+   items: [{ from: "A" | "B", c, onLand }]. o: ready() before launch, mid() at the clamp, eve() when Eve has her copies;
+   hold0 / holdMid / holdEnd are the pauses (before leaving, at the middle, after landing). */
+async function cross(items, o = {}) {
   SENDING = true; if (SHOT !== "wide") await shot("mid", 700);
-  NET[from].setAttribute("opacity", 0.95);
-  await fly(g, NET[from], false, 1000, c);
-  L.wifi.animate([{ filter: "brightness(1)" }, { filter: "brightness(1.8)" }, { filter: "brightness(1)" }], { duration: 600 });
-  TAP.animate([{ r: 4.5 }, { r: 10 }, { r: 4.5 }], { duration: 500 });
-  const copy = drop(c, true);
-  NET.E.setAttribute("opacity", 1); NET[to].setAttribute("opacity", 0.95);
-  const eve = fly(copy, NET.E, true, 1250, "#e5484d").then(() => {
-    copy.remove(); onEve && onEve();
-    PL.E.body.animate([{ transform: "translateY(0)" }, { transform: "translateY(-6px)" }, { transform: "translateY(0)" }], { duration: 500 });
+  const ms = o.ms || 1500;
+  const gs = items.map((it) => { const g = drop(it.c), p = NET[it.from].getPointAtLength(0); at(g, [p.x, p.y]); return g; });
+  const stop = items.map((it) => 1 - Math.min(0.2, (26 / VB.s) / NET[it.from].getTotalLength()));
+  o.ready && o.ready(); placeCard();
+  const eb = BUB.E.el; eb.style.transition = "opacity .3s"; eb.style.opacity = 0;
+  await wait(o.hold0 ?? 500);
+  const beams = await Promise.all(items.map((it, i) => fly(gs[i], NET[it.from], false, ms, it.c, 0, stop[i], true)));
+  /* the middle: the drops wait either side of Eve's clamp */
+  await tapIn();
+  o.mid && o.mid();
+  await wait(o.holdMid ?? 500);
+  beams.forEach(fade);
+  const copies = items.map((it, i) => wait(i * 220).then(() => { const cg = drop(it.c, true); at(cg, MID); return fly(cg, NET.E, true, 1300, "#e5484d").then(() => absorb(cg)); }));
+  const eve = Promise.all(copies).then(() => {
+    eb.style.opacity = ""; o.eve && o.eve();
+    PL.E.body.animate([{ transform: "translateY(0)" }, { transform: "translateY(-6px)" }, { transform: "translateY(0)" }], { duration: RM ? 1 : 500 });
   });
-  await fly(g, NET[to], true, 1000, c); g.remove(); onLand && onLand();
+  await Promise.all(items.map((it, i) => {
+    const to = it.from === "A" ? "B" : "A";
+    return fly(gs[i], NET[it.from], false, 200, it.c, stop[i], 1)
+      .then(() => fly(gs[i], NET[to], true, ms, it.c))
+      .then(() => { it.onLand && it.onLand(); return absorb(gs[i]); });
+  }));
   await eve;
-  NET.A.setAttribute("opacity", 0.5); NET.B.setAttribute("opacity", 0.5); NET.E.setAttribute("opacity", 0.8);
-  SENDING = false;
+  await wait(o.holdEnd ?? 0);
+  SENDING = false; placeCard();
+}
+const send = (from, c, onEve, onLand, o = {}) => cross([{ from, c, onLand }], { eve: onEve, ...o });
+
+/* Eve tries to take a mixture apart. Her copy swells beside her laptop; next to it an empty dashed ring stands for
+   the ingredient she is missing. Guesses come out of the copy, try the ring and fall away. None fits; the copy is
+   unchanged. The guesses are random and kept away from both private colours, so the attempt can never land on one. */
+async function eveUnmix(key, n = 8) {
+  const r = 19 / VB.s, [x, y] = [PL.E.port[0] - 4.4 * r - 6 / VB.s, PL.E.port[1] - 2.6 * r];
+  const g = E("g", { transform: `translate(${x} ${y})` }, L.fx);
+  const cg = drop(C(key), true); LIVE.delete(cg); g.appendChild(cg); cg.setAttribute("transform", `scale(${(r / 9)})`);
+  const k0 = r / 9; cg.animate([{ transform: `scale(${k0})` }, { transform: `scale(${k0 * 1.35})` }], { duration: RM ? 1 : 500, fill: "forwards" });
+  const sx = 3.4 * r;
+  E("text", { x: sx * 0.5, y: r * 0.35, "text-anchor": "middle", fill: "#f6f1e8", "font-size": r * 1.1, "font-weight": 700, "font-family": "-apple-system,system-ui,sans-serif", opacity: 0.8 }, g).textContent = "→";
+  const slot = E("circle", { cx: sx, r, fill: "none", stroke: "#e5484d", "stroke-width": 2.2 / VB.s, "stroke-dasharray": `${4 / VB.s} ${3.5 / VB.s}` }, g);
+  g.animate([{ opacity: 0 }, { opacity: 1 }], { duration: RM ? 1 : 400 });
+  await wait(700);
+  const avoid = [INGC.A, INGC.B, mixRGB(ING.MA), mixRGB(ING.MB)].filter(Boolean);
+  const guess = () => { for (;;) { const b = crypto.getRandomValues(new Uint8Array(3)), c = [60 + (b[0] % 170), 60 + (b[1] % 170), 60 + (b[2] % 170)]; if (avoid.every((q) => dist(c, q) > 80)) return css(c); } };
+  for (let i = 0; i < (RM ? 1 : n); i++) {
+    const gd = E("circle", { r: r * 0.8, fill: guess(), stroke: "rgba(0,0,0,.4)", "stroke-width": 1 / VB.s }, g);
+    gd.animate([{ transform: "translate(0px,0px) scale(.3)", opacity: 0.4 }, { transform: `translate(${sx}px,0px) scale(1)`, opacity: 1 }], { duration: RM ? 1 : 260, easing: "ease-out", fill: "forwards" });
+    await wait(300);
+    slot.animate([{ stroke: "#e5484d", strokeWidth: 2.2 / VB.s }, { stroke: "#ff8a80", strokeWidth: 4 / VB.s }, { stroke: "#e5484d", strokeWidth: 2.2 / VB.s }], { duration: RM ? 1 : 260 });
+    gd.animate([{ transform: `translate(${sx}px,0px) scale(1)`, opacity: 1 }, { transform: `translate(${sx}px,${2.6 * r}px) scale(.4)`, opacity: 0 }], { duration: RM ? 1 : 360, easing: "ease-in", fill: "forwards" }).onfinish = () => gd.remove();
+    await wait(140);
+  }
+  await wait(300);
+  /* nothing fits: the ring is crossed out, the copy settles back exactly as it was, Eve shakes her head */
+  const s = r * 0.5;
+  for (const d of [`M${sx - s} ${-s} L${sx + s} ${s}`, `M${sx + s} ${-s} L${sx - s} ${s}`]) E("path", { d, stroke: "#e5484d", "stroke-width": 3 / VB.s, "stroke-linecap": "round" }, g);
+  cg.animate([{ transform: `scale(${k0 * 1.35})` }, { transform: `scale(${k0})` }], { duration: RM ? 1 : 500, fill: "forwards" });
+  PL.E.body.animate([0, -5, 5, -4, 4, 0].map((v) => ({ transform: `translateX(${v}px)` })), { duration: RM ? 1 : 700 });
+  return () => g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: RM ? 1 : 400, fill: "forwards" }).onfinish = () => g.remove();
 }
 
 /* ───────── the iPhone: a real 393 × 852 pt screen. It grows out of the person's bubble over the dimmed café
@@ -3108,56 +3200,88 @@ async function story() {
   /* ══ Chapter 1 · Eve is listening ══ */
   actor(null);
   bubble(A, [{ t: "msg" }]);
-  say("1a", "Alice wants to send Bob something privately.", "They’re on the same café Wi‑Fi.", 0, 0.15);
-  await wait(1400);
+  say("1a", "Alice wants to send Bob something privately.", "Everything they send travels along one shared line.", 0, 0.15);
+  await wait(2600);
   actor(A); bubble(A, [{ t: "txt", s: "Hi Bob!" }]);
   await send(A, "#f6f1e8", () => {
     actor(Ev); bubble(Ev, [{ t: "txt", s: "Hi Bob!" }]);
     say("1a", "Eve can see what travels between them.", "She gets a copy. Bob still gets his.", 0, 0.35);
-  }, () => bubble(B, [{ t: "txt", s: "Hi Bob!" }]));
-  await wait(2600);
+  }, () => bubble(B, [{ t: "txt", s: "Hi Bob!" }]), { hold0: 700, holdMid: 900, mid: () => say("1a", "Eve has tapped the line.", "", 0, 0.25) });
+  await wait(3400);
   actor(null); shot("mid");
   say("1b", "How can Alice and Bob send something without Eve seeing it?", "They’d need a secret only the two of them know.", 0, 0.6);
   await button("Just send a secret?");
   for (const k of [B, Ev]) bubble(k, []);
   actor(A); bubble(A, [dot("X", true)]);
   say("1c", "Alice sends Bob a secret.", "", 0, 0.8);
-  await wait(600);
+  await wait(900);
   await send(A, C("X"), () => { actor(Ev); bubble(Ev, [cp("X", true)]); }, () => bubble(B, [dot("X", true)]));
   say("1c", "If Alice sends the secret directly, Eve gets it too.", "So how can they end up with the same secret without sending it?", 0, 1);
   await button("Show me");
 
   /* ══ Chapter 2 · Mixing a secret ══ */
-  /* first, the whole idea at once, with demo colours. Yours come next. */
+  /* first, the whole idea at once, with demo colours, in one continuous scene. Yours come next. */
   INGC.A = rgbOf("#d8453a"); INGC.B = rgbOf("#3b6fe0");
   actor(null); shot("wide");
   for (const k of [A, B, Ev]) bubble(k, []);
-  say("2a", "Start with a colour everyone can see.", "Eve has it too.", 1, 0.05);
-  await wait(400);
-  for (const k of [A, Ev, B]) { bubble(k, [dot("P", true)]); await wait(200); }
-  await wait(1200);
-  bubble(A, [dot("P"), op("+"), pv("A", true)]); bubble(B, [dot("P"), op("+"), pv("B", true)]); bubble(Ev, [dot("P"), { t: "q" }]);
-  say("2a", "Each adds a colour only they know.", "", 1, 0.1);
-  await wait(1700);
-  bubble(A, [dot("P"), op("+"), pv("A"), op("="), dot("MA", true)]); bubble(B, [dot("P"), op("+"), pv("B"), op("="), dot("MB", true)]);
-  say("2a", "Mixing is easy. Unmixing is not.", "", 1, 0.15);
-  await wait(1700);
-  bubble(A, [pv("A"), dot("MA")]); bubble(B, [pv("B"), dot("MB")]);
-  say("2a", "Only the mixtures travel.", "Eve gets a copy too.", 1, 0.2);
-  const ev = [];
-  await Promise.all([
-    send(A, C("MA"), () => { ev.push(cp("MA", true)); bubble(Ev, [...ev]); }, () => bubble(B, [pv("B"), dot("MA", true)])),
-    wait(250).then(() => send(B, C("MB"), () => { ev.push(cp("MB", true)); bubble(Ev, [...ev]); }, () => bubble(A, [pv("A"), dot("MB", true)]))),
-  ]);
+  say("2a", "Start with a colour everyone can see.", "Eve has it too.", 1, 0.04);
   await wait(500);
+  for (const k of [A, Ev, B]) { bubble(k, [dot("P", true)]); await wait(220); }
+  await wait(1800);
+  bubble(A, [dot("P"), op("+"), pv("A", true)]); bubble(B, [dot("P"), op("+"), pv("B", true)]);
+  say("2a", "Alice and Bob each add a colour only they know.", "A dashed ring means private. Eve doesn’t get one.", 1, 0.08);
+  await wait(2600);
+  bubble(A, [dot("P"), op("+"), pv("A"), op("="), dot("MA", true)]); bubble(B, [dot("P"), op("+"), pv("B"), op("="), dot("MB", true)]);
+  say("2a", "Each mixes the two together.", "", 1, 0.11);
+  await wait(2200);
+
+  /* the crossing: both mixtures leave at once, meet Eve's clamp halfway, and keep going */
+  const ev = [];
+  await cross([
+    { from: A, c: C("MA"), onLand: () => bubble(B, [pv("B"), dot("MA", true)]) },
+    { from: B, c: C("MB"), onLand: () => bubble(A, [pv("A"), dot("MB", true)]) },
+  ], {
+    ready: () => {
+      bubble(A, [pv("A"), dot("MA")]); bubble(B, [pv("B"), dot("MB")]);
+      say("2a", "Only the mixtures travel.", "The private colours stay where they are.", 1, 0.14);
+    },
+    hold0: 2400,
+    mid: () => {
+      shot("tap", 900); actor(Ev, false);
+      say("2a", "Halfway, Eve taps the line.", "", 1, 0.17);
+    },
+    holdMid: 2000,
+    eve: () => {
+      bubble(Ev, [cp("MA", true), cp("MB", true)]);
+      say("2a", "Eve gets a copy of both.", "The originals carry on to Alice and Bob.", 1, 0.2);
+    },
+  });
+  await wait(2200);
+
+  /* Eve, close: she tries to take a copy apart and can't */
+  shot("E", 900); actor(Ev, false);
+  bubble(Ev, [cp("MA"), op("−"), dot("P"), op("="), { t: "d", cls: "miss" }]);
+  say("2a", "Eve tries to unmix her copy.", "She needs Alice’s private colour. She can only guess it.", 1, 0.23);
+  await wait(1200);
+  const clear = await eveUnmix("MA");
+  bubble(Ev, [cp("MA"), op("−"), dot("P"), op("="), { t: "d", cls: "miss", s: "✕" }]);
+  say("2a", "She can’t get the private colour back.", "She saw everything that travelled. It isn’t enough.", 1, 0.27);
+  await wait(3200);
+  clear();
+
+  /* back to everyone. A pause before the last step, then the same result on both sides */
+  actor(null); shot("mid", 1000);
+  say("2a", "Now each adds their private colour again.", "", 1, 0.3);
+  await wait(2200);
   bubble(A, [dot("MB"), op("+"), pv("A"), op("="), dot("S", true)]); bubble(B, [dot("MA"), op("+"), pv("B"), op("="), dot("S", true)]);
-  say("2a", "Each adds their own colour again.", "", 1, 0.25);
-  await wait(1500);
+  await wait(1400);
   for (const k of [A, B]) BUB[k].el.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: RM ? 1 : 900 });
-  bubble(Ev, [cp("MA"), cp("MB"), { t: "q" }]);
-  say("2a", "Same secret. Never sent.", "Eve has both mixtures, but no private colour.", 1, 0.3);
-  await wait(900);
-  await button("Now you try");
+  bubble(Ev, [cp("MA"), op("+"), cp("MB"), op("+"), { t: "d", cls: "miss" }]);
+  say("2a", "Same secret. Never sent.", "Alice and Bob each used one private colour. Eve has only the mixtures.", 1, 0.33);
+  await wait(3400);
+  say("2a", "That shared colour is what will protect Alice’s message.", "Eve will see what travels, and still be missing what she needs.", 1, 0.36);
+  await wait(1200);
+  await button("Now do it yourself");
   INGC.A = INGC.B = null;
 
   /* now slowly, by hand, in the same café */
@@ -3192,17 +3316,22 @@ async function story() {
 
   actor(null);
   bubble(A, [pv("A"), dot("MA")]); bubble(B, [pv("B"), dot("MB")]);
+  actor(null);
   say("2f", "Only the mixtures travel.", "The private colours stay where they are.", 1, 0.7);
   await button("Send the mixtures");
-  actor(A);
-  say("2f", "Alice’s mixture goes to Bob…", "", 1, 0.73);
-  await send(A, C("MA"), () => bubble(Ev, [dot("P"), cp("MA", true)]), () => bubble(B, [pv("B"), dot("MB"), dot("MA", true)]));
-  actor(B);
-  say("2f", "…and Bob’s goes to Alice.", "", 1, 0.76);
-  await send(B, C("MB"), () => bubble(Ev, [dot("P"), cp("MA"), cp("MB", true)]), () => bubble(A, [pv("A"), dot("MA"), dot("MB", true)]));
+  await cross([
+    { from: A, c: C("MA"), onLand: () => bubble(B, [pv("B"), dot("MB"), dot("MA", true)]) },
+    { from: B, c: C("MB"), onLand: () => bubble(A, [pv("A"), dot("MA"), dot("MB", true)]) },
+  ], {
+    ready: () => say("2f", "Both mixtures leave at once.", "", 1, 0.73),
+    hold0: 900,
+    mid: () => say("2f", "Halfway, Eve taps the line.", "", 1, 0.76),
+    holdMid: 1400,
+    eve: () => bubble(Ev, [dot("P"), cp("MA", true), cp("MB", true)]),
+  });
   actor(Ev);
   say("2g", "Eve gets a copy too.", "Her copies have red rings. The private colours never moved.", 1, 0.8);
-  await wait(2400);
+  await wait(2600);
 
   actor(A); bubble(A, [pv("A"), dot("MB")]); bubble(B, [pv("B"), dot("MA")]); bubble(Ev, [cp("MA"), cp("MB")]);
   say("2h", "Now Alice adds her private colour again.", "This time to Bob’s mixture.", 1, 0.85);
@@ -3219,27 +3348,23 @@ async function story() {
   for (const k of [A, B]) BUB[k].el.animate([{ transform: "scale(1)" }, { transform: "scale(1.12)" }, { transform: "scale(1)" }], { duration: RM ? 1 : 900, easing: "ease-in-out" });
   say("2i", "They reached the same result.", "Same secret. Never sent.", 1, 0.94);
   await wait(2200);
-  actor(Ev);
-  /* the empty ring is the ingredient she would need; her guesses flicker in it and never fit */
+  actor(Ev); shot("E", 900);
   bubble(Ev, [cp("MA"), op("−"), dot("P"), op("="), { t: "d", cls: "miss" }]);
-  say("2j", "Eve tries to pull a private colour back out.", "She can only guess.", 1, 0.97);
-  for (let i = 0; i < (RM ? 1 : 12); i++) {
-    const m = BUB[Ev].el.querySelector(".d.miss"), r = crypto.getRandomValues(new Uint8Array(3));
-    if (m) { m.style.background = `rgb(${90 + (r[0] % 120)},${80 + (r[1] % 120)},${80 + (r[2] % 120)})`; m.textContent = ""; }
-    await wait(160);
-  }
-  bubble(Ev, [cp("MA"), op("−"), dot("P"), op("="), { t: "d", cls: "miss", s: "✕" }]);
-  say("2j", "No guess brings a private colour back.", "", 1, 0.98);
-  await wait(2000);
+  say("2j", "Eve tries again with your colours.", "She can only guess the private one.", 1, 0.97);
+  await wait(900);
+  const clear2 = await eveUnmix("MA", 6);
   bubble(Ev, [cp("MA"), op("+"), cp("MB"), op("="), dot("E", true), { t: "ne" }, dot("S")]);
   say("2j", "So her best mix is the wrong colour.", "Both her copies contain yellow. Hers has yellow twice and no private colour.", 1, 1);
+  await wait(2400);
+  clear2(); shot("mid", 900);
+  await wait(1200);
   await button("What do computers do?");
 
   /* ══ Chapter 3 · Why it matters. The same bubbles, now as the numbers they stood for. ══ */
   const t = S.toy, g = `g = ${t.g}, p = ${t.p}`;
   actor(null);
   bubble(A, [v("P", "g, p"), pv("A"), dot("S")]); bubble(B, [v("P", "g, p"), pv("B"), dot("S")]); bubble(Ev, [v("P", "g, p"), cp("MA"), cp("MB")]);
-  say("3a", "The paint made the idea visible. Here’s what computers actually do.", `Each colour becomes a number. The one everyone sees: ${g}. Tiny, so they fit on screen.`, 2, 0.08);
+  say("3a", "The paint made the idea visible.", `Computers do this with mathematics. Each colour becomes a number; the one everyone sees is ${g}. Tiny, so they fit on screen.`, 2, 0.08);
   await wait(1600);
   bubble(A, [v("A", `a = ${t.a}`, "pv")]); bubble(B, [v("B", `b = ${t.b}`, "pv")]); bubble(Ev, [v("P", g), { t: "q" }]);
   say("3a", "A private colour becomes a private value.", `Alice picks a = ${t.a}, Bob picks b = ${t.b}. They never leave their phones.`, 2, 0.15);
@@ -3269,11 +3394,11 @@ async function story() {
   bubble(A, [{ t: "key" }]);
   say("3f", "Only scrambled bytes travel.", "", 2, 0.82);
   await send(A, "#8fb6ff", () => { actor(Ev); bubble(Ev, [v("MA", "A", "cp"), v("MB", "B", "cp"), { t: "blk" }]); }, () => bubble(B, [{ t: "key" }, { t: "blk" }]));
-  say("3f", "This is everything Eve gets.", "Bytes she can copy, but no key to read them. Scrambling with a key is encryption.", 2, 0.88);
+  say("3f", "This is everything Eve gets.", "Like the mixtures: she can copy it, but she’s missing what turns it back. Scrambling with a key is encryption.", 2, 0.88);
   await eveCapture();
   bubble(Ev, [{ t: "blk" }, { t: "q" }]);
   actor(B);
-  say("3g", "Bob’s key unscrambles it.", "His phone made the same key from the same secret.", 2, 0.94);
+  say("3g", "Bob’s key unscrambles it.", "His phone made the same key from the same secret. Unscrambling is decryption.", 2, 0.94);
   await bobOpens();
   bubble(B, [{ t: "key" }, { t: "txt", s: S.msg }]);
   actor(null);
@@ -3307,7 +3432,7 @@ function showMaths() {
   $("#mclose").onclick = close; m.onclick = (e) => e.target === m && close(); document.addEventListener("keydown", key);
 }
 
-window.__story = { S, INGC, PL, BUB, C };
+window.__story = { S, INGC, PL, BUB, C, LIVE };
 new ResizeObserver(() => fit()).observe(stage);
 addEventListener("resize", () => { fit(); if (PHONE) { sizePhone(phoneRect(PHONE)); placeCard(); } });
 (async () => { newToy(); fit(); await newKeys(); await seal(); story(); })();
