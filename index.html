@@ -157,6 +157,8 @@ html.labels .ref{display:block}
 .rim.mine{stroke:#f3ead8;stroke-width:3}
 .hand{font-size:30px;text-anchor:middle}
 @media (prefers-reduced-motion:reduce){.nudge,.guide .g-ln{animation:none}}
+.iphone{outline:3px solid var(--own,transparent);outline-offset:3px}
+.own{flex:none;padding:8px 24px 0;font:700 13px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
 .pal{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:32px 18px}
 .pal button{aspect-ratio:1;border-radius:50%;border:0;background:var(--c);box-shadow:inset -6px -9px 14px rgba(0,0,0,.3), inset 6px 6px 12px rgba(255,255,255,.3);min-width:44px;transition:transform .15s}
 .pal button:hover{transform:scale(1.06)}
@@ -2660,7 +2662,8 @@ function sizePhone(R) {
   iph.style.setProperty("--sr", 55 * R.k + "px"); iph.style.setProperty("--fr", 55 * R.k + R.bz + "px");
 }
 async function openPhone(k, html, label) {
-  scr.innerHTML = SB + html + `<i class="home"></i>`;
+  scr.innerHTML = SB + `<div class="own" style="--c:${KEYTAG[k]}">${NAME[k]}’s phone</div>` + html + `<i class="home"></i>`;
+  iph.style.setProperty("--own", KEYTAG[k]);
   iph.setAttribute("aria-label", label);
   const R = phoneRect(k), b = BUB[k].el.getBoundingClientRect();
   sizePhone(R);
@@ -2727,7 +2730,7 @@ function overlapFrac(d, r) { if (d >= 2 * r) return 0; if (d <= 0) return 1; con
 function mixPhone(who, o) {
   return new Promise(async (res) => {
     const W = 200, H = 260, R = 50, top = { x: 100, y: 58 }, bot = { x: 100, y: 190 };
-    await openPhone(who, `<div class="ph-head"><b>${o.title}</b><span>${o.sub}</span></div><div class="ph-body"><svg viewBox="0 0 ${W} ${H}"></svg></div><div class="ph-foot" id="eq"></div>`, o.aria);
+    const opened = openPhone(who, `<div class="ph-head"><b>${o.title}</b><span>${o.sub}</span></div><div class="ph-body"><svg viewBox="0 0 ${W} ${H}"></svg></div><div class="ph-foot" id="eq"></div>`, o.aria);
     const s = scr.querySelector(".ph-body svg"), d = E("defs", {}, s);
     const cc = E("circle", { r: R }, E("clipPath", { id: "mv" }, d));
     const sg = E("radialGradient", { id: "sheen", cx: "35%", cy: "30%", r: "80%" }, d);
@@ -2800,6 +2803,7 @@ function mixPhone(who, o) {
     Object.entries({ tabindex: "0", role: "button", "aria-label": `Mix ${o.mover === "top" ? o.topL : o.botL} into ${o.mover === "top" ? o.botL : o.topL}`, "data-first": "" }).forEach(([a, v]) => mv.g.setAttribute(a, v));
     mv.g.addEventListener("keydown", (e) => { mv.g.classList.add("kb"); if (e.key === "Enter" || e.key === " ") { e.preventDefault(); finish(); } });
     mv.g.focus({ preventScroll: true });
+    await opened;
     const cl = (p) => { const m = s.getScreenCTM(); return [m.a * p.x + m.e, m.d * p.y + m.f]; };
     window.__drag = { from: cl(mP), to: cl(tP) };
   });
@@ -2895,8 +2899,8 @@ async function story() {
 
   /* ── context: who, and what Alice wants; a bare note reaches Eve too ── */
   actor(null);
-  for (const k of [A, B, Ev]) bubble(k, [{ t: "hi" }]);
-  say("0", "Alice has something private to tell Bob.", "Same café, same Wi‑Fi. Eve, at the counter, can copy anything that crosses it.", 0, 0.05);
+  bubble(A, [{ t: "msg" }]); bubble(B, [{ t: "hi" }]); bubble(Ev, [{ t: "hi" }]);
+  say("0", "Alice wants to tell Bob a secret.", "Eve is on the same café Wi‑Fi, and can copy anything that crosses it.", 0, 0.05);
   await wait(3000);
   actor(A); bubble(A, [{ t: "txt", s: "Hi Bob!" }]); bubble(B, [{ t: "hi" }]); bubble(Ev, [{ t: "hi" }]);
   await send(A, NOTE, () => bubble(Ev, [{ t: "txt", s: "Hi Bob!" }]), () => bubble(B, [{ t: "txt", s: "Hi Bob!" }]), { hold0: 250, holdMid: 600 });
@@ -2964,7 +2968,7 @@ async function story() {
   const dh = (fresh) => {
     const t = S.toy;
     bubble(A, [v("A", `a = ${t.a}`, "pv"), op("→"), v("MA", `A = ${t.A}`), op("→"), v("S", `s = ${t.sA}`)]); bubble(B, [v("B", `b = ${t.b}`, "pv"), op("→"), v("MB", `B = ${t.B}`), op("→"), v("S", `s = ${t.sB}`)]); bubble(Ev, [v("MA", `A = ${t.A}`, "cp"), v("MB", `B = ${t.B}`, "cp")]);
-    say("2b", fresh ? "A new secret: different numbers, still the same s on both sides." : "Phones do this with numbers: Diffie–Hellman.", "a and b stay private, A and B cross, and both get the same s. Real paint could be unmixed; this maths can’t be undone in practice.", 1, 1,
+    say("2b", fresh ? "A new secret: different numbers, still the same s on both sides." : "Same trick, with numbers: Diffie–Hellman.", "Alice and Bob end with the same s. Eve only sees A and B.", 1, 1,
       innerWidth < 400 ? "" : `A = g<sup>a</sup> mod p = ${t.A} · B = g<sup>b</sup> mod p = ${t.B}<br>s = B<sup>a</sup> mod p = A<sup>b</sup> mod p = ${t.sA}`);
   };
   dh(false);
@@ -2978,7 +2982,7 @@ async function story() {
   await closePhone(A);
   has("K", "A", "B");
   bubble(A, [{ t: "txt", s: msg }, op("+"), { t: "key" }, op("="), { t: "blk" }]); bubble(B, [{ t: "key" }]);
-  say("3b", "Her phone turns the secret s into a key, K, and scrambles the message.", "AES‑GCM also adds a tag, which Bob will check.", 2, 1, `(C, T) = AES‑GCM(K, nonce, message)`);
+  say("3b", "The shared colour becomes the key, K. It scrambles the message.", "AES‑GCM also adds a tag, which Bob will check.", 2, 1, `(C, T) = AES‑GCM(K, nonce, message)`);
   await tryOnce("Scramble again", async () => { await seal(); bubble(A, [{ t: "txt", s: msg }, op("+"), { t: "key" }, op("="), { t: "blk" }]); say("3b", "Same message, same key, new nonce: all-new bytes.", "So Eve can’t even tell two messages are the same.", 2, 1, `(C, T) = AES‑GCM(K, nonce, message)`); await wait(3000); });
 
   /* ── 4 · send: Eve taps the wire ── */
@@ -3023,7 +3027,7 @@ async function story() {
     bubble(B, [{ t: "key" }, { t: "txt", s: S.bobRead }]);
   }
   actor(null);
-  say("5c", "Eve copied every mix and every byte. Bob read the message. She didn’t.", "Private colours never crossed, so she never had the secret, or the key it became.", 4, 1);
+  say("5c", "Eve copied everything. She still can’t read it.", "", 4, 1);
   const r = document.createElement("button"); r.className = "btn"; r.textContent = "Start over"; r.id = "restart"; r.onclick = () => location.reload(); K.act.appendChild(r);
   const m = document.createElement("button"); m.className = "link"; m.textContent = "All the maths"; m.id = "mathsb"; m.onclick = showMaths; K.act.appendChild(m);
   placeCard();
