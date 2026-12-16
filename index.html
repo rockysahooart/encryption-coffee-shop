@@ -150,6 +150,13 @@ html.labels .ref{display:block}
 @media (max-width:559px){.kc .kt{display:none}}
 .note-t{font:600 13px var(--sans);fill:#2a2420;text-anchor:middle;pointer-events:none}
 .cmp-ne{font:600 22px var(--sans);fill:#ff6b5e;text-anchor:middle}
+.guide .g-ln{stroke:#f3ead8;stroke-width:2.4;stroke-dasharray:5 6;opacity:.85;animation:gflow 1s linear infinite}
+@keyframes gflow{to{stroke-dashoffset:-11}}
+.nudge{animation:nudge 1.8s ease-in-out infinite}
+@keyframes nudge{0%,55%,100%{transform:translateY(0)}25%{transform:translateY(var(--dy))}}
+.rim.mine{stroke:#f3ead8;stroke-width:3}
+.hand{font-size:30px;text-anchor:middle}
+@media (prefers-reduced-motion:reduce){.nudge,.guide .g-ln{animation:none}}
 .pal{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:32px 18px}
 .pal button{aspect-ratio:1;border-radius:50%;border:0;background:var(--c);box-shadow:inset -6px -9px 14px rgba(0,0,0,.3), inset 6px 6px 12px rgba(255,255,255,.3);min-width:44px;transition:transform .15s}
 .pal button:hover{transform:scale(1.06)}
@@ -2741,6 +2748,15 @@ function mixPhone(who, o) {
     const lens = E("g", { "clip-path": "url(#mv)", opacity: 0, "pointer-events": "none" }, s);
     E("circle", { cx: tP.x, cy: tP.y, r: R, fill: o.mix }, lens);
     if (o.reveal) noteT(lens, o.reveal);
+    /* show what to drag and where: a dashed arrow, a hand on the plate, the plate nudging toward its target until grabbed */
+    const dir = Math.sign(tP.y - mP.y), guide = E("g", { class: "guide", "pointer-events": "none" }, s);
+    const mk = E("marker", { id: "ah", viewBox: "0 0 10 10", refX: 5, refY: 5, markerWidth: 5, markerHeight: 5, orient: "auto-start-reverse" }, d);
+    E("path", { d: "M0 0L10 5L0 10z", fill: "#f3ead8" }, mk);
+    E("line", { x1: mP.x + 64, y1: mP.y, x2: tP.x + 64, y2: tP.y - dir * 14, class: "g-ln", "marker-end": "url(#ah)" }, guide);
+    mv.g.classList.add("nudge"); mv.g.style.setProperty("--dy", dir * 16 + "px");
+    mv.c1.classList.add("mine");
+    const hand = E("text", { x: mP.x + 22, y: mP.y + 30, class: "hand", "pointer-events": "none" }, mv.g); hand.textContent = "👆";
+    const grabbed = () => { guide.remove(); hand.remove(); mv.g.classList.remove("nudge"); };
     const st = { x: mP.x, y: mP.y }, eq = scr.querySelector("#eq");
     const set = (x, y, quiet) => {
       st.x = x; st.y = y;
@@ -2755,7 +2771,7 @@ function mixPhone(who, o) {
     set(st.x, st.y, true); eq.textContent = "Drag it until they touch.";
     let done = false;
     const finish = async () => {
-      if (done) return; done = true; window.__drag = null;
+      if (done) return; done = true; window.__drag = null; grabbed();
       const x0 = st.x, y0 = st.y, t0 = performance.now(), D = RM ? 1 : 600;
       await new Promise((r) => { const f = (t) => { const q = Math.max(0, Math.min(1, (t - t0) / D)), e = 1 - Math.pow(1 - q, 3); set(x0 + (tP.x - x0) * e, y0 + (tP.y - y0) * e); q < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
       mv.g.remove(); lens.remove(); hint.remove();
@@ -2772,7 +2788,7 @@ function mixPhone(who, o) {
     };
     const pt = (e) => { const m = s.getScreenCTM().inverse(), p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(m); return [q.x, q.y]; };
     let grab = null;
-    mv.g.addEventListener("pointerdown", (e) => { if (done) return; const [x, y] = pt(e); grab = [x - st.x, y - st.y]; mv.g.setPointerCapture(e.pointerId); e.preventDefault(); });
+    mv.g.addEventListener("pointerdown", (e) => { if (done) return; grabbed(); const [x, y] = pt(e); grab = [x - st.x, y - st.y]; mv.g.setPointerCapture(e.pointerId); e.preventDefault(); });
     mv.g.addEventListener("pointermove", (e) => { if (!grab) return; const [x, y] = pt(e); set(Math.max(R, Math.min(W - R, x - grab[0])), Math.max(R, Math.min(H - R, y - grab[1]))); });
     const up = () => {
       if (!grab) return; grab = null;
