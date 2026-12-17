@@ -83,6 +83,8 @@ html.labels .ref{display:block}
 
 .bub .q{color:#d8453a;font-size:28px;font-weight:700;padding-left:2px}
 .bub .ne{color:#d8453a;font-weight:800;font-size:40px;line-height:.8}
+.bub .cov{width:calc(var(--dot)*1.2);height:calc(var(--dot)*.9);flex:none;background:var(--c);border:3px solid #f6f1e8;border-radius:3px;clip-path:polygon(0 0,72% 0,100% 30%,100% 100%,0 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.bub .cov.cp{border-color:#f3d3cf;outline:2px dashed #c4302f;outline-offset:2px;clip-path:none}
 .bub .blk{display:flex;gap:2px;align-items:center}.bub .blk i.fl{outline:2.5px solid #c4302f;outline-offset:1.5px}.bub .blk .tg{margin-left:5px;width:calc(var(--dot)*.66);height:calc(var(--dot)*.66);border-radius:50%;display:grid;place-items:center;background:#efe7da;box-shadow:inset 0 0 0 2px #6b5f55;color:#2a2420;font:800 .55em/1 var(--sans)}.bub .blk .tg.bad{background:#c4302f;box-shadow:none;color:#fff}
 .bub .ns{font:700 11px/1.05 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#8a7d72;max-width:4.2em;white-space:normal}
 .bub .d.big{width:calc(var(--dot)*1.45);height:calc(var(--dot)*1.45)}.bub .blk i{width:10px;height:var(--dot);border-radius:2px;background:var(--c)}
@@ -111,6 +113,15 @@ html.labels .ref{display:block}
 .card.cr::before{top:var(--cy,30px);left:auto;right:-9px;margin:-9px 0 0;border:9px solid transparent;border-right:0;border-left:9px solid #1e1815}
 .fx{margin:4px 0 0;font:500 14px/1.6 var(--mono);color:var(--ink);background:rgba(255,255,255,.06);border-radius:10px;padding:8px 12px}
 .fx:empty{display:none}
+/* the spotlight: what needs attention stays lit, everything else steps back */
+#art-room,#art-bar,#art-router,#cafe .netg{transition:filter .5s,opacity .5s}
+.bub{transition:opacity .45s}
+.lit #art-room,.lit #art-bar,.lit #art-router,.sendlit #art-room,.sendlit #art-bar,.sendlit #art-router{filter:brightness(.55) saturate(.75)}
+.lit:not(.sendlit) .bub:not(.cur){opacity:.42}
+.lit:not(.sendlit) #cafe .netg{opacity:.5}
+.cardlit #cafe{filter:brightness(.5) saturate(.7);transition:filter .5s}
+.cardlit .bub{opacity:.35}
+.fx .nw{white-space:nowrap}
 .fx .nw{white-space:nowrap}
 .ow{display:grid;gap:18px;padding:12px 2px 4px;font-size:1.05em;font-family:var(--sans,inherit)}
 .owr{display:flex;align-items:center;gap:.45em}
@@ -130,6 +141,7 @@ html.labels .ref{display:block}
 .owc svg{width:8em;height:8em;flex:none}
 .owc span{font:600 1em/1.5 var(--mono)}
 @media (prefers-reduced-motion:reduce){.owr.h,.owd.q{animation:none}}
+@media (max-width:559px){.dhm .bub{--dot:22px}.dhm .bub .v{font-size:14px}.dhm .bub .who,.dhm .bub b.n{font-size:10px}}
 .fx sup,#msheet sup{font-size:.7em;line-height:0;vertical-align:.55em;margin-left:1px}
 /* Eve's view: not a chat, a capture */
 .cappane{position:fixed;z-index:6;width:min(320px,calc(100vw - 20px));background:#160c0d;border:1px solid rgba(255,107,94,.65);border-radius:12px;padding:12px 14px;font:500 12px/1.5 var(--mono);color:#f3d6d2;box-shadow:0 20px 50px rgba(0,0,0,.6)}
@@ -195,6 +207,7 @@ html.labels .ref{display:block}
   .present .fx{font-size:19px}
   .present .btn,.present .link{font-size:20px;padding:14px 28px;min-height:54px}
   .present .top{zoom:1.4}
+  .present .ph-head span,.present .ph-foot{font-size:22px}
   .present #adv{width:64px;height:64px;font-size:42px;right:30px;top:30px}
 }
 @media (max-width:759px){.pres{display:none}}
@@ -2277,7 +2290,7 @@ const PL = {
 };
 /* the illustration's own backdrop is a finite diamond; the stage paints that colour edge to edge instead */
 [...$("#art-room").children].slice(0, 3).forEach((n) => n.remove());
-const L = { spot: E("g", {}, null), net: E("g", {}, null), fx: E("g", {}, svg) };
+const L = { spot: E("g", {}, null), net: E("g", { class: "netg" }, null), fx: E("g", {}, svg) };
 $("#art-room").after(L.net); $("#art-bar").after(L.spot);
 
 /* the line: down each table post, then along the floor's two axes with three deliberate turns. MID is the exact
@@ -2411,6 +2424,7 @@ function bubble(k, items) {
     if (it.t === "blk") return `<span class="blk" aria-hidden="true">${[...S.C.slice(0, 6)].map((b, j) => `<i${it.flip && !j ? ' class="fl"' : ""} style="--c:${byteCol(b)}"></i>`).join("")}${it.tag ? `<b class="tg${it.tag === "bad" ? " bad" : ""}">${it.tag === "bad" ? "✕" : "T"}</b>` : ""}</span>`;
     if (it.t === "ns") return `<span class="ns">never sent</span>`;
     if (it.t === "hi") return "";
+    if (it.t === "cov") return `<i class="cov ${it.cls || ""}" style="--c:${it.c}" aria-label="covered note"></i>`;
     if (it.t === "txt") return `<span class="tx">${it.s}</span>`;
     if (it.t === "tap") return `<span class="tap" aria-hidden="true">Open</span>`;
     return "";
@@ -2472,9 +2486,10 @@ let CUR = null;
 let SENDING = false;
 function actor(k, cam = true) {
   CUR = k; L.spot.innerHTML = "";
-  for (const j of ["A", "B", "E"]) { PL[j].g.style.transition = "filter .5s"; PL[j].g.style.filter = !k || j === k ? "none" : "brightness(.5) saturate(.6)"; }
+  for (const j of ["A", "B", "E"]) { PL[j].g.style.transition = "filter .5s"; PL[j].g.style.filter = !k || j === k ? "none" : "brightness(.42) saturate(.55)"; }
   if (k) { const [x, y] = PL[k].base; E("ellipse", { cx: x, cy: y - 40, rx: 190, ry: 110, fill: radial(k === "E" ? "#e5484d" : "#ffd9a0", 0.2) }, L.spot); }
   for (const j in BUB) BUB[j].el.classList.toggle("cur", j === k);
+  document.documentElement.classList.toggle("lit", !!k);
   whoChip(k); placeCard();
   return cam && !SENDING && SHOT !== "wide" ? shot(k || "mid") : Promise.resolve();
 }
@@ -2536,6 +2551,7 @@ function placeCard() {
   /* every place is clamped on screen; take the first that covers nothing, else the one that covers least */
   const area = (x, y) => Math.max(0, Math.min(x.right, y.right) - Math.max(x.left, y.left)) * Math.max(0, Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top));
   cands.push({ left: innerWidth / 2 - w / 2, top: innerHeight - h - M }, { left: M, top: innerHeight - h - M }, { left: innerWidth - w - M, top: innerHeight - h - M }, { left: M, top: top0 }, { left: innerWidth - w - M, top: top0 });
+  if (PRESENT && !PHONE) cands.splice(0, cands.length, { left: innerWidth / 2 - w / 2, top: innerHeight - h - M });
   let pick = null, best = Infinity;
   for (const c of cands) {
     const l = Math.max(M, Math.min(innerWidth - w - M, c.left)), t = Math.max(top0, Math.min(innerHeight - h - M, c.top));
@@ -2564,6 +2580,7 @@ function progress(ch, f) {
 }
 function say(ref, cap, sub = "", ch, f, fx = "") {
   K.ref.textContent = ref; K.cap.textContent = cap; K.sub.textContent = sub; K.fx.innerHTML = fx; K.act.innerHTML = "";
+  document.documentElement.classList.toggle("cardlit", /class="ow/.test(fx));
   if (ch != null) progress(ch, f);
   K.sr.textContent = (CUR ? WHO[CUR][0].split(" ·")[0] + ". " : "") + cap + " " + sub + " " + K.fx.textContent;
   card.animate([{ opacity: 0.75 }, { opacity: 1 }], { duration: RM ? 1 : 300 });
@@ -2597,6 +2614,14 @@ function drop(c, copy) {
     const w = r * 2.6, h = r * 1.5, n = 6;
     E("rect", { x: -w / 2 - 2, y: -h / 2 - 2, width: w + 4, height: h + 4, rx: 4, fill: "#1b1412", stroke: copy ? "#e5484d" : "rgba(255,255,255,.7)", "stroke-width": copy ? 2 : 1.2, "stroke-dasharray": copy ? "3 3" : "" }, g);
     for (let i = 0; i < n; i++) E("rect", { x: -w / 2 + (i * w) / n + 0.8, y: -h / 2, width: w / n - 1.6, height: h, rx: 1.5, fill: byteCol(S.C[i]) }, g);
+    const rm = g.remove.bind(g); g.remove = () => { LIVE.delete(g); rm(); };
+    return g;
+  }
+  if (c.startsWith("note:")) {
+    const pc = c.slice(5), w = r * 2.3, h = r * 1.7, f = r * 0.55;
+    E("circle", { r: r * 2, fill: radial(pc, copy ? 0.3 : 0.5) }, g);
+    E("path", { d: `M${-w / 2} ${-h / 2} H${w / 2 - f} L${w / 2} ${-h / 2 + f} V${h / 2} H${-w / 2} Z`, fill: "#f6f1e8", stroke: copy ? "#e5484d" : "rgba(0,0,0,.5)", "stroke-width": copy ? 2 : 1.2, "stroke-dasharray": copy ? "3 3" : "" }, g);
+    E("path", { d: `M${-w / 2 + 3} ${-h / 2 + 3} H${w / 2 - f - 1} L${w / 2 - 3} ${-h / 2 + f + 1} V${h / 2 - 3} H${-w / 2 + 3} Z`, fill: pc }, g);
     const rm = g.remove.bind(g); g.remove = () => { LIVE.delete(g); rm(); };
     return g;
   }
@@ -2639,14 +2664,14 @@ function fly(g, wire, back, ms, c, u0 = 0, u1 = 1, keep = false) {
    items: [{ from: "A" | "B", c, onLand }]. o: ready() before launch, mid() at the clamp, eve() when Eve has her copies;
    hold0 / holdMid / holdEnd are the pauses (before leaving, at the middle, after landing). */
 async function cross(items, o = {}) {
-  SENDING = true; if (SHOT !== "wide") await shot("mid", 700);
+  SENDING = true; document.documentElement.classList.add("sendlit"); if (SHOT !== "wide") await shot("mid", 700);
   const ms = o.ms || 1500;
   const gs = items.map((it) => { const g = drop(it.c), p = NET[it.from].getPointAtLength(0); at(g, [p.x, p.y]); return g; });
   const stop = items.map((it) => 1 - Math.min(0.2, ((DROP_R() * 1.6 + 12) / VB.s) / NET[it.from].getTotalLength()));
   o.ready && o.ready(); placeCard();
   const eb = BUB.E.el; eb.style.transition = "opacity .3s"; eb.style.opacity = 0;
   await wait(o.hold0 ?? 500);
-  const beams = await Promise.all(items.map((it, i) => fly(gs[i], NET[it.from], false, ms, it.c === "bytes" ? "#8fb6ff" : it.c, 0, stop[i], true)));
+  const beams = await Promise.all(items.map((it, i) => fly(gs[i], NET[it.from], false, ms, it.c === "bytes" ? "#8fb6ff" : it.c.replace("note:", ""), 0, stop[i], true)));
   /* the middle: the drops wait either side of Eve's clamp */
   await tapIn();
   o.mid && o.mid();
@@ -2667,7 +2692,7 @@ async function cross(items, o = {}) {
   }));
   await eve;
   await wait(o.holdEnd ?? 0);
-  SENDING = false; placeCard();
+  SENDING = false; document.documentElement.classList.remove("sendlit"); placeCard();
 }
 const send = (from, c, onEve, onLand, o = {}) => cross([{ from, c, onLand }], { eve: onEve, ...o });
 
@@ -2963,7 +2988,7 @@ const v = (k, s, cls) => ({ t: "d", k, v: s, cls });
 async function story() {
   const A = "A", B = "B", Ev = "E", msg = S.msg, NOTE = "#f6f1e8", TEAL = "#6b5e57";
   /* Context, then the reference's five moments. Each idea is something you do: the hands carry the lesson, the words only name it. */
-  const sealed = () => ({ t: "d", c: C("S"), cls: "pv" });
+  const sealed = () => ({ t: "cov", c: C("S") });
   const tryOnce = async (label, fn) => { if ((await choice(["Next", label])) === 1) await fn(); };
   const ch = (c) => c[0] === "#" ? [1, 3, 5].map((i) => parseInt(c.substr(i, 2), 16)) : c.match(/[\d.]+/g).slice(0, 3).map(Number);
   const avg = (a, b) => { const x = ch(a), y = ch(b); return `rgb(${x.map((v, i) => Math.round((v + y[i]) / 2)).join(",")})`; };
@@ -3008,8 +3033,8 @@ async function story() {
   say("1a", "To encrypt, cover the note with a secret colour.", "", 0, 0.3);
   await mixPhone(A, { mix: TEAL, title: "Cover the note", sub: "Drag the colour over it.", top: TEAL, bottom: NOTE, mover: "top", topL: "secret colour", botL: "note", resL: "covered", note: msg, done: "Covered. Nobody can read it.", aria: "Alice's phone: cover her note with a secret colour" });
   await closePhone(A);
-  bubble(A, [{ t: "d", c: TEAL, cls: "pv" }]);
-  await send(A, TEAL, () => bubble(Ev, [{ t: "d", c: TEAL, cls: "cp" }, { t: "q" }]), () => bubble(B, [{ t: "d", c: TEAL, cls: "pv" }, { t: "q" }]), {
+  bubble(A, [{ t: "cov", c: TEAL }]);
+  await send(A, "note:" + TEAL, () => bubble(Ev, [{ t: "cov", c: TEAL, cls: "cp" }, { t: "q" }]), () => bubble(B, [{ t: "cov", c: TEAL }, { t: "q" }]), {
     hold0: 200, holdMid: 500, ready: () => say("1a", "Now Eve copies only paint.", "Bob can’t lift it either.", 0, 0.5) });
   await hold(2600);
   actor(A); bubble(Ev, []); bubble(B, []); bubble(A, [{ t: "txt", s: msg }]);
@@ -3073,7 +3098,7 @@ async function story() {
   await hold(2800);
   KSYM = { P: "g, p", A: "a", B: "b", MA: "A", MB: "B", S: "s", K: "K" }; $("#key").classList.add("c3"); drawKey();
   const dh = (fresh) => {
-    const t = S.toy; actor(null);
+    const t = S.toy; actor(null); document.documentElement.classList.add("dhm");
     bubble(A, [{ ...v("A", `a = ${t.a}`, "pv"), g: 1 }, { ...op("→"), g: 2 }, { ...v("MA", `A = ${t.A}`), g: 2 }, { ...op("→"), g: 3 }, { ...v("S", `s = ${t.sA}`), g: 3 }]); bubble(B, [{ ...v("B", `b = ${t.b}`, "pv"), g: 1 }, { ...op("→"), g: 2 }, { ...v("MB", `B = ${t.B}`), g: 2 }, { ...op("→"), g: 3 }, { ...v("S", `s = ${t.sB}`), g: 3 }]); bubble(Ev, [{ ...v("MA", `A = ${t.A}`, "cp"), g: 2 }, { ...v("MB", `B = ${t.B}`, "cp"), g: 2 }]);
     say("2b", fresh ? "A new secret: different numbers, still the same s on both sides." : "Same trick, with numbers: Diffie–Hellman.", "", 1, 1,
       innerWidth < 400 ? "" : `<span class="nw">g = ${t.g}, p = ${t.p}</span> · <span class="nw">A = g<sup>a</sup> mod p = ${t.A}</span> · <span class="nw">B = g<sup>b</sup> mod p = ${t.B}</span><br><span class="nw">s = B<sup>a</sup> mod p = A<sup>b</sup> mod p = ${t.sA}</span>`);
@@ -3096,6 +3121,7 @@ async function story() {
   await tryOnce("Agree on a new secret", async () => { newToy(); dh(true); await hold(3000); });
 
   /* ── 3 · seal: the same cover, now with the shared colour ── */
+  document.documentElement.classList.remove("dhm");
   actor(A);
   bubble(A, [{ t: "txt", s: msg }]); bubble(B, [dot("S")]); bubble(Ev, [cp("MA"), cp("MB")]);
   say("3a", "Alice covers the note with the shared colour.", "", 2, 0.3);
@@ -3110,7 +3136,7 @@ async function story() {
   actor(A);
   bubble(A, [sealed()]); bubble(B, [dot("S")]); bubble(Ev, [cp("MA"), cp("MB")]);
   say("4a", "Alice sends the covered note.", "", 3, 0.3);
-  await send(A, C("S"), () => bubble(Ev, [{ t: "d", c: C("S"), cls: "cp" }]), () => bubble(B, [dot("S"), sealed()]), { hold0: 200, holdMid: 500, mid: () => { actor(Ev, false); say("4a", "Eve copies it: only paint.", "", 3, 0.5); } });
+  await send(A, "note:" + C("S"), () => bubble(Ev, [{ t: "cov", c: C("S"), cls: "cp" }]), () => bubble(B, [dot("S"), sealed()]), { hold0: 200, holdMid: 500, mid: () => { actor(Ev, false); say("4a", "Eve copies it: only paint.", "", 3, 0.5); } });
   await hold(1600);
   bubble(A, [{ t: "key" }]);
   await send(A, "bytes", () => bubble(Ev, [{ t: "blk", tag: 1 }, { t: "q" }]), () => bubble(B, [{ t: "key" }, { t: "blk", tag: 1 }]), { hold0: 300, holdMid: 600, mid: () => { actor(Ev, false); say("4b", "The sealed bytes cross. Eve copies them.", "Never the key.", 3, 1); } });
@@ -3125,11 +3151,11 @@ async function story() {
 
   /* ── 5 · open: only the matching colour lifts the cover ── */
   actor(Ev, false);
-  bubble(A, [{ t: "key" }]); bubble(Ev, [{ t: "d", c: C("S"), cls: "cp" }]); bubble(B, [dot("S"), sealed()]);
+  bubble(A, [{ t: "key" }]); bubble(Ev, [{ t: "cov", c: C("S"), cls: "cp" }]); bubble(B, [dot("S"), sealed()]);
   say("5a", "You’re Eve. Try her wrong mix on her copy.", "", 4, 0.2);
   await mixPhone(Ev, { mix: avg(C("E"), C("S")), title: "Eve’s copy", sub: "Drag her mix onto it.", top: C("E"), bottom: C("S"), mover: "top", topL: "Eve’s mix", botL: "covered note", resL: "still covered", done: "Nothing lifts.", aria: "Eve's phone: try her colour on the covered note" });
   await closePhone(Ev);
-  bubble(Ev, [{ t: "d", c: C("S"), cls: "cp" }, op("−"), dot("E"), op("="), { t: "q" }]);
+  bubble(Ev, [{ t: "cov", c: C("S"), cls: "cp" }, op("−"), dot("E"), op("="), { t: "q" }]);
   actor(B);
   say("5a", "Now Bob tries his.", "", 4, 0.45);
   await mixPhone(B, { mix: NOTE, reveal: msg, title: "Bob’s copy", sub: "Drag the shared colour onto it.", top: C("S"), bottom: C("S"), mover: "top", topL: "shared colour", botL: "covered note", resL: "opened", done: "It lifts: the colours match.", aria: "Bob's phone: lift the cover with his colour" });
