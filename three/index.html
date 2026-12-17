@@ -154,6 +154,8 @@ html.labels .ref{display:block}
 .who.none{display:none}
 #cap{margin:0;font-size:var(--t1);line-height:1.22;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
 #sub{margin:0;color:var(--dim);text-wrap:pretty}
+.present #sub{color:rgba(233,223,200,.88);font-size:1.12em}
+.present .seg span{font-size:15px;color:rgba(233,223,200,.8)}
 #sub:empty{display:none}
 #act{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:auto;padding-top:6px}
 #act:empty{display:none}
@@ -211,7 +213,7 @@ html.labels .ref{display:block}
   .present .ph-head span,.present .ph-foot{font-size:22px}
   .present .plate-l{font-size:11px}
   .present .owc span{font-size:1.35em}
-  .present .owc svg{width:10em;height:10em}
+  .present .owc svg{width:11em;height:11em}
   .present #cafe{filter:brightness(1.3) contrast(1.06)}
   .present.lit .bub:not(.cur){opacity:.72}
   .present.cardlit #cafe{filter:brightness(.8)}
@@ -3114,12 +3116,12 @@ async function story() {
 
   const clockGate = (t, base, stop, label, end, btn) => new Promise((res) => {
     const R = 46, pos = (v) => { const a = (v / t.p) * 2 * Math.PI - Math.PI / 2; return [+(R * Math.cos(a)).toFixed(1), +(R * Math.sin(a)).toFixed(1)]; };
-    let ticks = ""; for (let v = 0; v < t.p; v++) { const [x, y] = pos(v); ticks += `<circle cx="${x}" cy="${y}" r="1.7" fill="rgba(233,223,200,.5)"/><text x="${x * 1.2}" y="${y * 1.2 + 2.2}" font-size="6.5" text-anchor="middle" fill="rgba(233,223,200,.75)" font-family="system-ui">${v}</text>`; }
+    let ticks = ""; for (let v = 0; v < t.p; v++) { const [x, y] = pos(v); ticks += `<circle cx="${x}" cy="${y}" r="1.7" fill="rgba(233,223,200,.5)"/><text x="${x * 1.2}" y="${y * 1.2 + 2.2}" font-size="8" font-weight="600" text-anchor="middle" fill="rgba(233,223,200,.9)" font-family="system-ui">${v}</text>`; }
     const [sx, sy] = pos(1);
-    K.fx.innerHTML = `<span class="owc"><svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="${R}" fill="none" stroke="rgba(233,223,200,.25)"/>${ticks}<g id="cgT"></g><circle id="cgD" cx="${sx}" cy="${sy}" r="4.5" fill="#d8453a"/></svg><span id="cgL" aria-live="polite">at 1</span></span>`;
+    K.fx.innerHTML = `<span class="owc"><svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="${R}" fill="none" stroke="rgba(233,223,200,.25)"/>${ticks}<g id="cgT"></g><circle id="cgD" cx="${sx}" cy="${sy}" r="4.5" fill="#d8453a"/></svg><span id="cgL" aria-live="polite">Start at 1. Each hop: × ${base}, wrap past ${t.p - 1}.</span></span>`;
     const g = document.getElementById("cgT"), d = document.getElementById("cgD"), L = document.getElementById("cgL");
     let k = 1, prev = [sx, sy], cur = 1;
-    const b = document.createElement("button"); b.className = "btn"; b.textContent = btn; K.act.appendChild(b); placeCard();
+    const b = document.createElement("button"); b.className = "btn"; b.textContent = btn; K.act.appendChild(b); placeCard(); requestAnimationFrame(() => requestAnimationFrame(placeCard));
     setTimeout(() => b.focus({ preventScroll: true }), 80);
     b.onclick = () => {
       const raw = cur * base, v = raw % t.p, [x, y] = pos(v); cur = v;
@@ -3127,7 +3129,7 @@ async function story() {
       d.setAttribute("cx", x); d.setAttribute("cy", y); prev = [x, y];
       const sum = `${raw / base} × ${base} = ${raw}${raw >= t.p ? `, round the clock: ${v}` : ""}`;
       if (stop(k, v)) { L.innerHTML = end(k, v, sum); K.act.innerHTML = ""; placeCard(); setTimeout(res, RM ? 300 : 1100); return; }
-      L.innerHTML = label(k, v, sum); k++;
+      L.innerHTML = label(k, v, sum); k++; placeCard();
     };
   });
 
@@ -3179,7 +3181,7 @@ async function story() {
     actor(null);
     await send(A, C("A"), () => bubble(Ev, [dot("P"), cp("A", true)]), () => bubble(B, [dot("P"), dot("A", true)]), { hold0: 200, holdMid: 500 });
     actor(Ev, false);
-    say("2a", "Eve copied it.", "Let’s hide it instead.", 1, 0.2);
+    say("2a", "Eve copied it.", "Undo that. Only mixes should cross.", 1, 0.2);
     await hold(2400);
     bubble(Ev, [dot("P")]); bubble(B, [dot("P")]); bubble(A, [dot("P"), pv("A")]);
   }
@@ -3221,13 +3223,13 @@ async function story() {
   await mixPhone(Ev, { mix: C("E"), title: "Eve’s copies", sub: "Drag one onto the other.", top: C("MA"), bottom: C("MB"), mover: "top", topL: "Alice’s mix", botL: "Bob’s mix", resL: "Eve’s mix", compare: C("S"), done: "Not their colour.", aria: "Eve's phone: mix her two copies" });
   await closePhone(Ev);
   bubble(Ev, [cp("MA"), op("+"), cp("MB"), op("="), { ...dot("E", true), cls: "big" }, { t: "ne" }, { ...dot("S"), cls: "big" }]);
-  say("2a", "Wrong colour. She only has the mixes, never the secret colours.", "", 1, 0.85);
+  say("2a", "Wrong colour. She only has the mixes, never the secret colours.", "With only 6 colours she could just guess. So phones use numbers.", 1, 0.85);
   await hold(3600);
 
   /* the real version: hops around a clock instead of paint. You do the hops, then you guess them as Eve */
   const t = S.toy;
   actor(A); bubble(A, [{ t: "txt", s: `secret: ${t.a}` }]); bubble(B, []); bubble(Ev, []);
-  say("2b", `Phones use numbers. Alice’s secret: ${t.a}. Hop ${t.a} times.`, "", 1, 0.88);
+  say("2b", `Alice’s secret: ${t.a}. Hop ${t.a} times.`, "", 1, 0.88);
   await clockGate(t, t.g, (k) => k >= t.a, (k, v, m) => m, (k, v, m) => `${m}. Done.`, "Hop");
   bubble(A, [{ t: "txt", s: `secret: ${t.a}` }, op("→"), { t: "txt", s: `${t.A}` }]);
   bubble(B, [{ t: "txt", s: `secret: ${t.b}` }, op("→"), { t: "txt", s: `${t.B}` }]);
@@ -3245,7 +3247,7 @@ async function story() {
   bubble(B, [{ t: "txt", s: `got ${t.A}` }, op("→"), { t: "txt", s: `key ${t.sB}` }]);
   bubble(Ev, [{ t: "txt", s: `${t.A} and ${t.B}` }, { t: "q" }]);
   actor(null); pulse([A, B]);
-  say("2b", `Both land on ${t.sA}. That’s their key.`, "", 1, 1);
+  say("2b", `Both land on ${t.sA}. That’s their key.`, "The numbers version of the key colour.", 1, 1);
   await hold(3400);
 
   /* ── 3 · seal: scramble the note with the shared secret ── */
@@ -3256,7 +3258,7 @@ async function story() {
   await closePhone(A);
   has("K", "A", "B");
   bubble(A, [{ t: "txt", s: msg }, op("→"), { t: "blk" }]);
-  say("3b", "On a real phone, the note becomes scrambled numbers.", "", 2, 1);
+  say("3b", "On a real phone, the note becomes scrambled numbers.", `${[...S.C.slice(0, 6)].join(" ")} …`, 2, 1);
   await hold(2800);
 
   /* ── 4 · send: Eve taps the wire ── */
