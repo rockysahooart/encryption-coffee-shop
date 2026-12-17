@@ -82,8 +82,10 @@ html.labels .ref{display:block}
 .bub .tx{font:500 21px/1.2 var(--sans);letter-spacing:-.01em}
 
 .bub .q{color:#d8453a;font-size:28px;font-weight:700;padding-left:2px}
-.bub .ne{color:#d8453a;font-weight:700;font-size:28px}
-.bub .blk{display:flex;gap:2px}.bub .blk i{width:10px;height:var(--dot);border-radius:2px;background:var(--c)}
+.bub .ne{color:#d8453a;font-weight:800;font-size:40px;line-height:.8}
+.bub .blk{display:flex;gap:2px;align-items:center}.bub .blk i.fl{outline:2.5px solid #c4302f;outline-offset:1.5px}.bub .blk .tg{margin-left:5px;width:calc(var(--dot)*.66);height:calc(var(--dot)*.66);border-radius:50%;display:grid;place-items:center;background:#efe7da;box-shadow:inset 0 0 0 2px #6b5f55;color:#2a2420;font:800 .55em/1 var(--sans)}.bub .blk .tg.bad{background:#c4302f;box-shadow:none;color:#fff}
+.bub .ns{font:700 11px/1.05 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#8a7d72;max-width:4.2em;white-space:normal}
+.bub .d.big{width:calc(var(--dot)*1.45);height:calc(var(--dot)*1.45)}.bub .blk i{width:10px;height:var(--dot);border-radius:2px;background:var(--c)}
 .bub .msg{display:flex;gap:4px;padding:0 2px}.bub .msg i{width:7px;height:7px;border-radius:50%;background:#8a8178;animation:typing 1.2s infinite}
 .bub .msg i:nth-child(2){animation-delay:.2s}.bub .msg i:nth-child(3){animation-delay:.4s}
 /* Eve's bubble is hers alone: dark, red‑edged, the colour of what she is doing */
@@ -2387,7 +2389,8 @@ function bubble(k, items) {
     if (it.t === "q") return `<span class="q" aria-hidden="true">?</span>`;
     if (it.t === "ne") return `<span class="ne" aria-hidden="true">≠</span>`;
     if (it.t === "msg") return `<span class="msg" aria-hidden="true"><i></i><i></i><i></i></span>`;
-    if (it.t === "blk") return `<span class="blk" aria-hidden="true">${[...S.C.slice(0, 6)].map((b) => `<i style="--c:${byteCol(b)}"></i>`).join("")}</span>`;
+    if (it.t === "blk") return `<span class="blk" aria-hidden="true">${[...S.C.slice(0, 6)].map((b, j) => `<i${it.flip && !j ? ' class="fl"' : ""} style="--c:${byteCol(b)}"></i>`).join("")}${it.tag ? `<b class="tg${it.tag === "bad" ? " bad" : ""}">${it.tag === "bad" ? "✕" : "T"}</b>` : ""}</span>`;
+    if (it.t === "ns") return `<span class="ns">never sent</span>`;
     if (it.t === "hi") return "";
     if (it.t === "txt") return `<span class="tx">${it.s}</span>`;
     if (it.t === "tap") return `<span class="tap" aria-hidden="true">Open</span>`;
@@ -2853,6 +2856,7 @@ function mixPhone(who, o) {
     mv.g.addEventListener("keydown", (e) => { mv.g.classList.add("kb"); if (e.key === "Enter" || e.key === " ") { e.preventDefault(); finish(); } });
     mv.g.focus({ preventScroll: true });
     await opened;
+    if (o.auto) setTimeout(() => { if (!done) { grabbed(); finish(); } }, RM ? 300 : 1200);   /* a move already learned plays itself */
     const cl = (p) => { const m = s.getScreenCTM(); return [m.a * p.x + m.e, m.d * p.y + m.f]; };
     window.__drag = { from: cl(mP), to: cl(tP) };
   });
@@ -2984,17 +2988,21 @@ async function story() {
   await choosePhone();
   await closePhone(A);
   bubble(A, [dot("P"), pv("A", true)]); has("A", "A");
-  bubble(B, [dot("P"), pv("B", true)]); has("B", "B");
   say("2a", "Mix the yellow into it.", "Where they touch, they blend.", 1, 0.3);
   await mixPhone(A, { mix: C("MA"), title: "Mix in yellow", sub: "Drag the yellow onto your colour.", top: C("P"), bottom: C("A"), mover: "top", topL: "yellow", botL: "your colour", resL: "your mix", done: "Mixed. Safe to send.", aria: "Alice's phone: mix yellow into her colour" });
   await closePhone(A);
-  bubble(A, [dot("P"), op("+"), pv("A"), op("="), dot("MA", true)]); bubble(B, [dot("P"), op("+"), pv("B"), op("="), dot("MB", true)]); has("MA", "A"); has("MB", "B");
+  bubble(A, [dot("P"), op("+"), pv("A"), op("="), dot("MA", true)]); has("MA", "A");
+  actor(B);
+  say("2a", "Bob picks his own colour, and mixes it too.", "", 1, 0.4);
+  await hold(500); bubble(B, [dot("P"), pv("B", true)]); has("B", "B");
+  await hold(1100); bubble(B, [dot("P"), op("+"), pv("B"), op("="), dot("MB", true)]); has("MB", "B");
+  await hold(1500);
   actor(null);
   await cross([
     { from: A, c: C("MA"), onLand: () => { bubble(B, [pv("B"), dot("MA", true)]); has("MA", "B"); } },
     { from: B, c: C("MB"), onLand: () => { bubble(A, [pv("A"), dot("MB", true)]); has("MB", "A"); } },
   ], {
-    ready: () => { bubble(A, [pv("A"), dot("MA")]); bubble(B, [pv("B"), dot("MB")]); say("2a", "Bob did the same. Only the mixes cross.", "Eve copies both.", 1, 0.45); },
+    ready: () => { bubble(A, [pv("A"), dot("MA")]); bubble(B, [pv("B"), dot("MB")]); say("2a", "Only the mixes cross.", "Eve copies both.", 1, 0.45); },
     hold0: 400, holdMid: 600,
     eve: () => { bubble(Ev, [dot("P"), cp("MA", true), cp("MB", true)]); has("MA", "E"); has("MB", "E"); },
   });
@@ -3003,6 +3011,8 @@ async function story() {
   await mixPhone(A, { mix: C("S"), title: "Add your colour", sub: "Drag your colour onto Bob’s mix.", top: C("MB"), bottom: C("A"), mover: "bottom", topL: "Bob’s mix", botL: "your colour", resL: "shared", done: "This colour never crossed.", aria: "Alice's phone: add her colour to Bob's mix" });
   await closePhone(A);
   bubble(A, [dot("MB"), op("+"), pv("A"), op("="), dot("S", true)]); bubble(B, [dot("MA"), op("+"), pv("B"), op("="), dot("S", true)]); has("S", "A", "B");
+  await hold(1600);
+  bubble(A, [{ ...dot("S"), cls: "big" }]); bubble(B, [{ ...dot("S"), cls: "big" }]);
   actor(null); pulse([A, B]);
   say("2a", "Same colour on both phones, and nothing carried it across.", "Yellow + Alice’s + Bob’s, mixed in a different order.", 1, 0.65);
   await hold(2800);
@@ -3010,7 +3020,7 @@ async function story() {
   say("2a", "Now you’re Eve. Mix her two copies.", "", 1, 0.75);
   await mixPhone(Ev, { mix: C("E"), title: "Eve’s copies", sub: "Mix them together.", top: C("MA"), bottom: C("MB"), mover: "top", topL: "Alice’s mix", botL: "Bob’s mix", resL: "Eve’s mix", compare: C("S"), done: "Not their colour.", aria: "Eve's phone: mix her two copies" });
   await closePhone(Ev);
-  bubble(Ev, [cp("MA"), op("+"), cp("MB"), op("="), dot("E", true), { t: "ne" }, dot("S")]);
+  bubble(Ev, [cp("MA"), op("+"), cp("MB"), op("="), { ...dot("E", true), cls: "big" }, { t: "ne" }, { ...dot("S"), cls: "big" }]);
   say("2a", "Wrong colour. She has two mixes, and neither private colour.", "She would have to unmix the paint.", 1, 0.85);
   await hold(2800);
   KSYM = { P: "g, p", A: "a", B: "b", MA: "A", MB: "B", S: "s", K: "K" }; $("#key").classList.add("c3"); drawKey();
@@ -3035,13 +3045,13 @@ async function story() {
   /* ── 3 · seal: the same cover, now with the shared colour ── */
   actor(A);
   bubble(A, [{ t: "txt", s: msg }]); bubble(B, [dot("S")]); bubble(Ev, [cp("MA"), cp("MB")]);
-  say("3a", "Cover the note with the shared colour.", "The one only Alice and Bob have.", 2, 0.3);
-  await mixPhone(A, { mix: C("S"), title: "Cover the note", sub: "Drag the shared colour over it.", top: C("S"), bottom: NOTE, mover: "top", topL: "shared colour", botL: "note", resL: "covered", note: msg, done: "Covered with the shared colour.", aria: "Alice's phone: cover her note with the shared colour" });
+  say("3a", "Alice covers the note with the shared colour.", "The same move as before, with the one only she and Bob have.", 2, 0.3);
+  await mixPhone(A, { mix: C("S"), auto: true, title: "Cover the note", sub: "Same move as before.", top: C("S"), bottom: NOTE, mover: "top", topL: "shared colour", botL: "note", resL: "covered", note: msg, done: "Covered with the shared colour.", aria: "Alice's phone: cover her note with the shared colour" });
   await closePhone(A);
   has("K", "A", "B");
-  bubble(A, [{ t: "txt", s: msg }, op("+"), { t: "key" }, op("="), { t: "blk" }]); bubble(B, [{ t: "key" }]);
+  bubble(A, [{ t: "txt", s: msg }, op("+"), { t: "key" }, op("="), { t: "blk", tag: 1 }]); bubble(B, [{ t: "key" }]);
   say("3b", "The shared colour becomes the key, K. It scrambles the message.", "AES‑GCM also adds a tag, which Bob will check.", 2, 1, `(C, T) = AES‑GCM(K, nonce, message)`);
-  await tryOnce("Scramble again", async () => { await seal(); bubble(A, [{ t: "txt", s: msg }, op("+"), { t: "key" }, op("="), { t: "blk" }]); say("3b", "Same message, same key, new nonce: all-new bytes.", "So Eve can’t even tell two messages are the same.", 2, 1, `(C, T) = AES‑GCM(K, nonce, message)`); await hold(3000); });
+  await tryOnce("Scramble again", async () => { await seal(); bubble(A, [{ t: "txt", s: msg }, op("+"), { t: "key" }, op("="), { t: "blk", tag: 1 }]); say("3b", "Same message, same key, new nonce: all-new bytes.", "So Eve can’t even tell two messages are the same.", 2, 1, `(C, T) = AES‑GCM(K, nonce, message)`); await hold(3000); });
 
   /* ── 4 · send: Eve taps the wire ── */
   actor(A);
@@ -3050,7 +3060,7 @@ async function story() {
   await send(A, C("S"), () => bubble(Ev, [{ t: "d", c: C("S"), cls: "cp" }]), () => bubble(B, [dot("S"), sealed()]), { hold0: 200, holdMid: 500, mid: () => { actor(Ev, false); say("4a", "Eve copies it: only paint.", "", 3, 0.5); } });
   await hold(1600);
   bubble(A, [{ t: "key" }]);
-  await send(A, "bytes", () => bubble(Ev, [{ t: "blk" }, { t: "q" }]), () => bubble(B, [{ t: "key" }, { t: "blk" }]), { hold0: 300, holdMid: 600, mid: () => { actor(Ev, false); say("4b", "The sealed bytes cross. Eve copies them.", "She gets the bytes, the nonce and the tag. Never the key.", 3, 1); } });
+  await send(A, "bytes", () => bubble(Ev, [{ t: "blk", tag: 1 }, { t: "q" }]), () => bubble(B, [{ t: "key" }, { t: "blk", tag: 1 }]), { hold0: 300, holdMid: 600, mid: () => { actor(Ev, false); say("4b", "The sealed bytes cross. Eve copies them.", "She gets the bytes, the nonce and the tag. Never the key.", 3, 1); } });
   await eveCapture();
   await tryOnce("What if Alice hadn’t encrypted?", async () => {
     bubble(A, [{ t: "txt", s: msg }]); say("4b", "Unsealed, the note itself crosses.", "", 3, 1);
@@ -3073,18 +3083,20 @@ async function story() {
   await closePhone(B);
   bubble(B, [sealed(), op("−"), dot("S"), op("="), { t: "txt", s: msg }]);
   S.bobRead = await openWith(S.KB); S.eveOpened = await openWith(crypto.getRandomValues(new Uint8Array(32)));
-  bubble(B, [{ t: "key" }, { t: "txt", s: S.bobRead }]); bubble(Ev, [{ t: "blk" }, { t: "ne" }]);
+  bubble(B, [{ t: "key" }, { t: "txt", s: S.bobRead }]); bubble(Ev, [{ t: "blk", tag: "bad" }, { t: "ne" }]);
   actor(B);
   say("5b", `Bob’s key opens it: “${S.bobRead}”.`, "Bob’s phone checks the tag first. Eve’s wrong mix fails it, so nothing opens.", 4, 0.9, innerWidth < 400 ? "" : `message = AES‑GCM‑Open(K, nonce, C, T)`);
   if ((await choice(["Finish", "What if Eve flipped a byte in transit?"])) === 1) {
     const C0 = S.C; S.C = C0.slice(); S.C[0] ^= 1;
     const r = await openWith(S.KB); S.C = C0;
-    bubble(B, [{ t: "key" }, { t: "blk" }, { t: "ne" }]);
+    bubble(B, [{ t: "key" }, { t: "blk", tag: "bad", flip: 1 }, { t: "ne" }]);
     say("5b", r === null ? "Bob’s phone rejects it." : "It opened.", "One flipped bit and the tag no longer matches, so his phone refuses it. Tampering is caught, not just hidden.", 4, 1);
     await hold(3600);
     bubble(B, [{ t: "key" }, { t: "txt", s: S.bobRead }]);
   }
   actor(null);
+  bubble(A, [pv("A"), { t: "key" }, { t: "ns" }]); bubble(B, [pv("B"), { t: "key" }, { t: "ns" }]);
+  bubble(Ev, [cp("P"), cp("MA"), cp("MB"), { t: "blk", tag: 1 }, { t: "ne" }]);
   say("5c", "Eve copied everything. She still can’t read it.", "", 4, 1);
   const r = document.createElement("button"); r.className = "btn"; r.textContent = "Start over"; r.id = "restart"; r.onclick = () => location.reload(); K.act.appendChild(r);
   const m = document.createElement("button"); m.className = "link"; m.textContent = "All the maths"; m.id = "mathsb"; m.onclick = showMaths; K.act.appendChild(m);
