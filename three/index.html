@@ -79,6 +79,7 @@ html.labels .ref{display:block}
 .bub .o.sup{margin-left:-8px;opacity:.75}
 .bub .kk{font:700 19px/1 var(--mono);padding:8px 13px;border-radius:999px;background:var(--c);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.35)}
 .bub .tx{font:500 21px/1.2 var(--sans);letter-spacing:-.01em}
+.bub .tx + .tx{border-left:1px solid rgba(42,36,32,.2);padding-left:10px}
 
 .bub .q{color:#d8453a;font-size:28px;font-weight:700;padding-left:2px}
 .bub .ne{color:#d8453a;font-weight:800;font-size:40px;line-height:.8}
@@ -224,12 +225,15 @@ html.labels .ref{display:block}
 .pal button:hover{transform:scale(1.06)}
 .grab{cursor:grab}.grab:active{cursor:grabbing}.grab:focus{outline:none}.grab.kb .rim{stroke:var(--act);stroke-width:3}
 .plate-l{font:500 8px var(--sans);fill:#98989d;text-anchor:middle}
-.bub.hx{padding-bottom:24px;border-radius:24px}
-.bub .d[data-hex]{position:relative}
-.bub .d[data-hex]::after{content:attr(data-hex);position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);font:600 9.5px/1 ui-monospace,Menlo,monospace;color:rgba(42,36,32,.72);white-space:nowrap;letter-spacing:0}
+.bub.hx{padding-top:8px;padding-bottom:8px;border-radius:22px}
+.bub .dw{display:inline-flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+.bub .dl{font:600 11px/1.15 var(--sans);color:rgba(42,36,32,.85);text-align:center;white-space:nowrap}
+.bub .dl code{font:600 9.5px/1 ui-monospace,Menlo,monospace;color:rgba(42,36,32,.6)}
+.present .bub .dl{font-size:14px}.present .bub .dl code{font-size:12px}
 .xr{display:grid;grid-template-columns:auto repeat(6,auto);gap:5px 10px;align-items:center;margin-top:10px;font:600 .95em/1.2 ui-monospace,Menlo,monospace}
 .xr b{font:600 .72em/1 var(--sans,inherit);letter-spacing:.06em;text-transform:uppercase;opacity:.75;text-align:right;padding-right:4px}
 .xr .z{color:#E8C93A}
+.xr .lt{font-family:var(--sans,inherit);opacity:.85;text-align:center}
 .xr .t{border-top:1px solid currentColor;opacity:.35;grid-column:1/-1;height:0}
 .hint{fill:none;stroke:#fff;stroke-opacity:.2;stroke-width:4}
 .pulse{animation:pl 1.6s ease-in-out infinite}@keyframes pl{50%{opacity:.4}}
@@ -2222,6 +2226,15 @@ const pv = (k, fresh) => ({ t: "d", k, fresh, cls: "pv" });   /* a private colou
 const cp = (k, fresh) => ({ t: "d", k, fresh, cls: "cp" });   /* Eve's copy: red dashed ring */
 const op = (s) => ({ t: "o", s });
 const WORD = { P: "yellow", X: "a secret colour", A: "Alice's private colour", B: "Bob's private colour", MA: "Alice's mixture", MB: "Bob's mixture", S: "the shared colour", E: "the wrong colour" };
+function dlab(o, c) {
+  const who = { A: "Alice’s", B: "Bob’s" };
+  if (c === "P") return "yellow";
+  if (c === "S") return "the key";
+  if (c === "E") return "Eve’s mix";
+  if (c === "A" || c === "B") return o === c ? "my secret" : `${who[c]} secret`;
+  if (c === "MA" || c === "MB") { const p = c[1]; return o === p ? "my mix" : `${who[p]} mix`; }
+  return "";
+}
 function bubble(k, items) {
   const B = BUB[k], el = B.el; B.items = items;
   el.classList.toggle("empty", !items.length); el.classList.toggle("hx", items.some((it) => it.t === "d" && it.cls !== "miss"));
@@ -2229,16 +2242,16 @@ function bubble(k, items) {
   el.innerHTML = `<span class="nm" aria-hidden="true">${NAME[k]}</span>` + items.map((it) => {
     if (it.t === "d" && it.cls === "miss") return `<i class="d miss">${it.s || "?"}</i>`;
     const g = it.g ? ` data-g="${it.g}"` : "";
-    if (it.t === "d") return `<i class="d ${it.cls || ""}${it.fresh ? " new" : ""}"${g} data-hex="${HEX(it.c || C(it.k))}" style="--c:${it.c || C(it.k)}"></i>${it.v ? `<span class="v"${g}>${it.v}</span>` : ""}`;
+    if (it.t === "d") return `<span class="dw"${g}><i class="d ${it.cls || ""}${it.fresh ? " new" : ""}" style="--c:${it.c || C(it.k)}"></i><span class="dl">${it.c ? "" : dlab(k, it.k) + "<br>"}<code>${HEX(it.c || C(it.k))}</code></span></span>${it.v ? `<span class="v"${g}>${it.v}</span>` : ""}`;
     if (it.t === "key") return `<span class="kk" style="--c:${C("S")}">K</span>`;
     if (it.t === "o") return `<span class="o${/^[ᵃᵇ]/.test(it.s) ? " sup" : ""}"${g} aria-hidden="true">${it.s}</span>`;
     if (it.t === "q") return `<span class="q" aria-hidden="true">?</span>`;
     if (it.t === "ne") return `<span class="ne" aria-hidden="true">≠</span>`;
     if (it.t === "msg") return `<span class="msg" aria-hidden="true"><i></i><i></i><i></i></span>`;
-    if (it.t === "blk") return `<span class="blk" aria-hidden="true">${[...S.C.slice(0, 6)].map((b, j) => `<i${it.flip && !j ? ' class="fl"' : ""} style="--c:${byteCol(b)}"></i>`).join("")}</span>${it.tag ? `<b class="tg${it.tag === "bad" ? " bad" : ""}">${it.tag === "bad" ? "✕" : "T"}</b>` : ""}`;
+    if (it.t === "blk") return `<span class="dw"><span class="blk" aria-hidden="true">${[...S.C.slice(0, 6)].map((b, j) => `<i${it.flip && !j ? ' class="fl"' : ""} style="--c:${byteCol(b)}"></i>`).join("")}</span><span class="dl">scrambled</span></span>${it.tag ? `<b class="tg${it.tag === "bad" ? " bad" : ""}">${it.tag === "bad" ? "✕" : "T"}</b>` : ""}`;
     if (it.t === "ns") return `<span class="ns">never sent</span>`;
     if (it.t === "hi") return "";
-    if (it.t === "cov") return `<i class="cov mos ${it.cls || ""}" style="--c:${it.c}" aria-label="scrambled note">${[...S.C.slice(6, 12)].map((b) => `<i style="--c:${byteCol(b)}"></i>`).join("")}</i>`;
+    if (it.t === "cov") return `<span class="dw"><i class="cov mos ${it.cls || ""}" style="--c:${it.c}" aria-label="scrambled note">${[...S.C.slice(6, 12)].map((b) => `<i style="--c:${byteCol(b)}"></i>`).join("")}</i><span class="dl">scrambled</span></span>`;
     if (it.t === "txt") return `<span class="tx">${it.s}</span>`;
     if (it.t === "tap") return `<span class="tap" aria-hidden="true">Open</span>`;
     return "";
@@ -2397,8 +2410,9 @@ function progress(ch, f) {
 function xorRow() {
   const P = new TextEncoder().encode(S.msg).slice(0, 6), Cx = S.C.slice(0, 6), Kx = P.map((p, i) => p ^ Cx[i]);
   const row = (l, a, c = "") => `<b>${l}</b>` + [...a].map((v) => `<span class="${c}">${hx(v)}</span>`).join("");
-  return `<span class="xr" aria-label="Note bytes XOR key bytes give scrambled bytes; XOR the key again gives the note back">` +
-    row(`“${S.msg.slice(0, 6)}”`, P) + row("key", Kx) + `<i class="t"></i>` + row("scrambled", Cx, "z") + row("key again", P) + `</span>`;
+  const lt = `<b></b>` + [...S.msg.slice(0, 6)].map((c) => `<span class="lt">${c === " " ? "␣" : c}</span>`).join("");
+  return `<span class="xr" aria-label="Note bytes mixed with key bytes give scrambled bytes; scrambled plus the same key gives the note back">` +
+    lt + row("note", P) + row("+ key", Kx) + `<i class="t"></i>` + row("scrambled", Cx, "z") + row("+ key", P) + `</span>`;
 }
 function say(ref, cap, sub = "", ch, f, fx = "") {
   K.ref.textContent = ref; K.cap.textContent = cap; K.sub.textContent = sub; K.fx.innerHTML = fx; K.act.innerHTML = "";
@@ -2926,7 +2940,7 @@ async function story() {
     return `<span class="owc"><svg viewBox="-64 -64 128 128" aria-hidden="true"><circle r="${R}" fill="none" stroke="rgba(233,223,200,.25)"/>${ticks}<g id="${id}t"></g><circle id="${id}d" cx="${sx}" cy="${sy}" r="4.5" fill="#d8453a"/></svg><span id="${id}l"></span></span>`;
   };
 
-  const clockGate = (t, base, stop, label, end, btn) => new Promise((res) => {
+  const clockGate = (t, base, stop, label, end, btn, rest) => new Promise((res) => {
     const R = 46, pos = (v) => { const a = (v / t.p) * 2 * Math.PI - Math.PI / 2; return [+(R * Math.cos(a)).toFixed(1), +(R * Math.sin(a)).toFixed(1)]; };
     let ticks = ""; for (let v = 0; v < t.p; v++) { const [x, y] = pos(v); ticks += `<circle cx="${x}" cy="${y}" r="1.7" fill="rgba(233,223,200,.5)"/><text x="${x * 1.2}" y="${y * 1.2 + 2.2}" font-size="8" font-weight="600" text-anchor="middle" fill="rgba(233,223,200,.9)" font-family="system-ui">${v}</text>`; }
     const [sx, sy] = pos(1);
@@ -2940,9 +2954,13 @@ async function story() {
       g.insertAdjacentHTML("beforeend", `<line x1="${prev[0]}" y1="${prev[1]}" x2="${x}" y2="${y}" stroke="rgba(216,69,58,.6)" stroke-width="1.4"/>`);
       d.setAttribute("cx", x); d.setAttribute("cy", y); prev = [x, y];
       const sum = `${raw / base} × ${base} = ${raw}${raw >= t.p ? `, round the clock: ${v}` : ""}`;
-      if (stop(k, v)) { L.innerHTML = end(k, v, sum); K.act.innerHTML = ""; placeCard(); setTimeout(res, RM ? 300 : 1100); return; }
-      L.innerHTML = label(k, v, sum); k++; placeCard();
+      if (stop(k, v)) { clearInterval(auto); L.innerHTML = end(k, v, sum); K.act.innerHTML = ""; placeCard(); setTimeout(res, RM ? 300 : 1100); return; }
+      L.innerHTML = label(k, v, sum); k++;
+      if (k === 4 && rest) { const b2 = document.createElement("button"); b2.className = "btn ghost"; b2.textContent = rest; K.act.appendChild(b2);
+        b2.onclick = () => { b2.disabled = b.disabled = true; auto = setInterval(b.onclick, RM ? 80 : 320); }; }
+      placeCard();
     };
+    let auto = 0;
   });
 
   /* ── context: who, and what goes wrong when you just send it ── */
@@ -2998,7 +3016,7 @@ async function story() {
     bubble(Ev, [dot("P")]); bubble(B, [dot("P")]); bubble(A, [dot("P"), pv("A")]);
   }
   actor(A);
-  say("2a", "Mixing is easy. Pretend unmixing is impossible.", "Real paint could be unmixed. The phone’s maths can’t.", 1, 0.25, owPaint(C("P"), C("A"), C("MA")));
+  say("2a", "Mixing is easy. Unmixing is hard.", "Paint is just the picture. The phone’s maths truly can’t be undone.", 1, 0.25, owPaint(C("P"), C("A"), C("MA")));
   await hold(3600);
   say("2a", "Mix in the yellow.", "", 1, 0.3);
   await mixPhone(A, { mix: C("MA"), title: "Mix in yellow", sub: "Drag the yellow onto your colour.", top: C("P"), bottom: C("A"), mover: "top", topL: "yellow", botL: "your colour", resL: "your mix", done: "Mixed. Safe to send.", aria: "Alice's phone: mix yellow into her colour" });
@@ -3035,31 +3053,31 @@ async function story() {
   await mixPhone(Ev, { mix: C("E"), title: "Eve’s copies", sub: "Drag one onto the other.", top: C("MA"), bottom: C("MB"), mover: "top", topL: "Alice’s mix", botL: "Bob’s mix", resL: "Eve’s mix", compare: C("S"), done: "Not their colour.", aria: "Eve's phone: mix her two copies" });
   await closePhone(Ev);
   bubble(Ev, [cp("MA"), op("+"), cp("MB"), op("="), { ...dot("E", true), cls: "big" }, { t: "ne" }, { ...dot("S"), cls: "big" }]);
-  say("2a", "Wrong colour: yellow twice + Alice’s + Bob’s.", "With only 6 colours she could just guess. So phones use numbers.", 1, 0.85);
+  say("2a", "Not the key. Her mix has yellow twice.", "With only 6 colours she could just guess. So phones use numbers.", 1, 0.85);
   await hold(3600);
 
   /* the real version: hops around a clock instead of paint. You do the hops, then you guess them as Eve */
   const t = S.toy;
-  actor(A); bubble(A, [{ t: "txt", s: `secret: ${t.a}` }]); bubble(B, []); bubble(Ev, []);
+  actor(A); bubble(A, [{ t: "txt", s: `my secret: ${t.a}` }]); bubble(B, []); bubble(Ev, []);
   say("2b", `Alice’s secret: ${t.a}. Hop ${t.a} times.`, "", 1, 0.88);
-  await clockGate(t, t.g, (k) => k >= t.a, (k, v, m) => m, (k, v, m) => `${m}. Done.`, "Hop");
-  bubble(A, [{ t: "txt", s: `secret: ${t.a}` }, op("→"), { t: "txt", s: `${t.A}` }]);
-  bubble(B, [{ t: "txt", s: `secret: ${t.b}` }, op("→"), { t: "txt", s: `${t.B}` }]);
+  await clockGate(t, t.g, (k) => k >= t.a, (k, v, m) => m, (k, v, m) => `${m}. Alice sends ${v}.`, "Hop", "Hop the rest");
+  bubble(A, [{ t: "txt", s: `my secret: ${t.a}` }, op("→"), { t: "txt", s: `I send ${t.A}` }]);
+  bubble(B, [{ t: "txt", s: `my secret: ${t.b}` }, op("→"), { t: "txt", s: `I send ${t.B}` }]);
   actor(null);
   await cross([
-    { from: A, c: C("MA"), onLand: () => bubble(B, [{ t: "txt", s: `secret: ${t.b}` }, { t: "txt", s: `got ${t.A}` }]) },
-    { from: B, c: C("MB"), onLand: () => bubble(A, [{ t: "txt", s: `secret: ${t.a}` }, { t: "txt", s: `got ${t.B}` }]) },
-  ], { ready: () => say("2b", "They swap. Eve copies both.", "", 1, 0.91), hold0: 300, holdMid: 400, eve: () => bubble(Ev, [{ t: "txt", s: `${t.A} and ${t.B}` }]) });
+    { from: A, c: C("MA"), onLand: () => bubble(B, [{ t: "txt", s: `my secret: ${t.b}` }, { t: "txt", s: `I got ${t.A} from Alice` }]) },
+    { from: B, c: C("MB"), onLand: () => bubble(A, [{ t: "txt", s: `my secret: ${t.a}` }, { t: "txt", s: `I got ${t.B} from Bob` }]) },
+  ], { ready: () => say("2b", "They swap. Eve copies both.", "", 1, 0.91), hold0: 300, holdMid: 400, eve: () => bubble(Ev, [{ t: "txt", s: `I copied ${t.A} and ${t.B}` }]) });
   actor(Ev, false);
-  say("2b", `You’re Eve. Hop until you land on ${t.A}.`, cls("Class: guess how many hops."), 1, 0.93);
-  await clockGate(t, t.g, (k, v) => v === t.A, (k, v, m) => m, (k, v, m) => `${m}. Found it: ${k} hops!`, "Hop");
-  say("2b", "Easy on a small clock.", "Real phones use 78‑digit numbers. Too many to try.", 1, 0.96);
+  say("2b", `You’re Eve. Hop until you land on ${t.A}. Count your tries.`, cls("Class: guess how many hops."), 1, 0.93);
+  await clockGate(t, t.g, (k, v) => v === t.A, (k, v, m) => `Try ${k}: ${m}`, (k, v, m) => `Try ${k}: ${m}. Found it!`, "Hop", "Keep trying");
+  say("2b", `Found it in ${t.a} tries. Easy on a small clock.`, "A real phone’s clock has a 78‑digit number of spots. That’s about 10⁷⁷ tries.", 1, 0.96);
   await hold(3200);
-  bubble(A, [{ t: "txt", s: `got ${t.B}` }, op("→"), { t: "txt", s: `key ${t.sA}` }]);
-  bubble(B, [{ t: "txt", s: `got ${t.A}` }, op("→"), { t: "txt", s: `key ${t.sB}` }]);
-  bubble(Ev, [{ t: "txt", s: `${t.A} and ${t.B}` }, { t: "q" }]);
+  bubble(A, [{ t: "txt", s: `${t.B}, hopped ${t.a} times` }, op("→"), { t: "txt", s: `our key: ${t.sA}` }]);
+  bubble(B, [{ t: "txt", s: `${t.A}, hopped ${t.b} times` }, op("→"), { t: "txt", s: `our key: ${t.sB}` }]);
+  bubble(Ev, [{ t: "txt", s: `I copied ${t.A} and ${t.B}` }, { t: "q" }]);
   actor(null); pulse([A, B]);
-  say("2b", `Both land on ${t.sA}. That’s their key.`, "The numbers version of the key colour.", 1, 1);
+  say("2b", `Both land on ${t.sA}. That’s their key.`, "Each hops the number they received, their own secret number of times.", 1, 1);
   await hold(3400);
 
   /* ── 3 · seal: scramble the note with the shared secret ── */
@@ -3086,7 +3104,7 @@ async function story() {
   bubble(A, [dot("S")]); bubble(Ev, [cp("MA"), cp("MB"), { t: "blk" }]); bubble(B, [dot("S"), { t: "blk" }]);
   say("5a", "You’re Eve. Unscramble it.", cls("Class: which colour should she try first?"), 4, 0.2);
   await lensPhone(Ev, { title: "Eve’s copy", sub: "Drag a colour onto the note.", noise: C("S"), targetL: "scrambled note", note: msg, need: 2,
-    lenses: [{ c: C("E"), label: "Eve’s" }, { c: C("MA"), label: "Alice’s mix" }, { c: C("MB"), label: "Bob’s mix" }, { c: C("P"), label: "yellow" }],
+    lenses: [{ c: C("E"), label: "Eve’s mix" }, { c: C("MA"), label: "Alice’s mix" }, { c: C("MB"), label: "Bob’s mix" }, { c: C("P"), label: "yellow" }],
     done: "None of her colours work.", aria: "Eve's phone: try her colours on the scrambled note" });
   await closePhone(Ev);
   bubble(Ev, [{ t: "blk", tag: "bad" }]);
