@@ -3099,7 +3099,7 @@ async function story() {
 
   /* ── 1 · encrypt: scramble it first ── */
   actor(A); bubble(Ev, []); bubble(B, []); bubble(A, [{ t: "txt", s: msg }]);
-  say("1a", "Scramble it with a shared color.", T("In real life, this is called the <b>shared key</b>: the secret that scrambles and unscrambles."), 0, 0.3);
+  say("1a", "Scramble it with a shared color (shared key).", T("In real life, this is called the <b>shared key</b>: the secret that scrambles and unscrambles."), 0, 0.3);
   await mixPhone(A, { mix: TEAL, scramble: true, title: "Scramble the note", sub: "Drag the color onto the note.", top: TEAL, bottom: NOTE, mover: "top", topL: "shared color", botL: "note", resL: "scrambled", note: msg, done: "Scrambled. Just noise now.", aria: "Alice's phone: scramble her note with a shared color" });
   await closePhone(A);
   bubble(A, [{ t: "cov", c: TEAL }]);
@@ -3119,7 +3119,7 @@ async function story() {
   say("2a", "Everyone can see yellow.", T("Something everyone can see is <b>public</b>."), 1, 0.05);
   await hold(2200);
   actor(A);
-  say("2a", "Pick Alice’s secret color.", T("A secret that never leaves the phone is called a <b>private key</b>."), 1, 0.12);
+  say("2a", "Pick Alice’s secret color (private key).", T("A secret that never leaves the phone is called a <b>private key</b>."), 1, 0.12);
   await choosePhone();
   await closePhone(A);
   bubble(A, [dot("P"), pv("A", true)]); has("A", "A");
@@ -3271,7 +3271,7 @@ async function story() {
   actor(B);
   say("5a", "Now Bob.", "", 4, 0.5);
   await lensPhone(B, { title: "Bob’s copy", sub: "Drag the shared color onto the note.", noise: C("S"), targetL: "scrambled note", note: msg,
-    lenses: [{ c: C("S"), label: "key color", ok: true }], done: "It unscrambles.", aria: "Bob's phone: unscramble the note with the shared color" });
+    lenses: [{ c: C("S"), label: "shared key", ok: true }], done: "It unscrambles.", aria: "Bob's phone: unscramble the note with the shared color" });
   await closePhone(B);
   S.bobRead = await openWith(S.KB); S.eveOpened = await openWith(crypto.getRandomValues(new Uint8Array(32)));
   bubble(B, [dot("S"), { t: "txt", s: S.bobRead }]);
