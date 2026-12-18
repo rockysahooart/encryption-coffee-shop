@@ -27,7 +27,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seg span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seg.on{color:var(--ink)}
 .top{flex-wrap:wrap}
-/* the colour key: every colour so far, and who has it. It stays put so nothing is lost between steps. */
+/* the color key: every color so far, and who has it. It stays put so nothing is lost between steps. */
 .key{flex-basis:100%;display:flex;flex-wrap:wrap;gap:5px 6px;margin-top:1px}
 .kc{display:inline-flex;align-items:center;gap:5px;padding:3px 5px 3px 4px;border-radius:999px;background:rgba(22,18,16,.82);border:1px solid rgba(255,255,255,.09);font:500 12px/1 var(--sans);color:var(--ink);white-space:nowrap}
 .kc.wait{visibility:hidden}
@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kc .sh{display:none}
 .kc .kt{font:600 9.5px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--faint);padding:2px 3px}
 @media (max-width:559px) and (max-height:640px){.key.c3{display:none}}
-/* very short phones: in the maths chapter the bubbles carry the same names, so the key steps aside for them */
+/* very short phones: in the math chapter the bubbles carry the same names, so the key steps aside for them */
 
 @media (max-width:440px){.top{padding-left:14px;padding-right:14px}.kc{font-size:11px;gap:4px;padding:2px 3px 2px 3px}.kc .ks{width:12px;height:12px}.key{gap:4px 4px}
   .kc em{gap:2px;padding-left:4px}.kc u,.kc s{font-size:9.5px}}
@@ -90,7 +90,7 @@ html.labels .ref{display:block}
 .bub .d.big{width:calc(var(--dot)*1.45);height:calc(var(--dot)*1.45)}.bub .blk i{width:10px;height:var(--dot);border-radius:2px;background:var(--c)}
 .bub .msg{display:flex;gap:4px;padding:0 2px}.bub .msg i{width:7px;height:7px;border-radius:50%;background:#8a8178;animation:typing 1.2s infinite}
 .bub .msg i:nth-child(2){animation-delay:.2s}.bub .msg i:nth-child(3){animation-delay:.4s}
-/* Eve's bubble is hers alone: dark, red‑edged, the colour of what she is doing */
+/* Eve's bubble is hers alone: dark, red‑edged, the color of what she is doing */
 .bub.eve{box-shadow:0 0 0 2px var(--eve), 0 8px 22px rgba(0,0,0,.45)}
 .bub.eve::after{filter:drop-shadow(0 2px 0 var(--eve))}
 .bub.eve .nm{color:#c4302f;border-right-color:rgba(255,107,94,.3)}
@@ -117,7 +117,8 @@ html.labels .ref{display:block}
 /* the spotlight: what needs attention stays lit, everything else steps back */
 #art-room,#art-bar,#art-router,#cafe .netg{transition:filter .5s,opacity .5s}
 .bub{transition:opacity .45s}
-.lit #art-room,.lit #art-bar,.lit #art-router,.sendlit #art-room,.sendlit #art-bar,.sendlit #art-router{filter:brightness(.55) saturate(.75)}
+#art-room,#art-bar,#art-router{filter:brightness(.68) saturate(.8)}
+.lit #art-room,.lit #art-bar,.lit #art-router,.sendlit #art-room,.sendlit #art-bar,.sendlit #art-router{filter:brightness(.46) saturate(.7)}
 .lit:not(.sendlit) .bub:not(.cur){opacity:.42}
 .lit:not(.sendlit) #cafe .netg{opacity:.5}
 .cardlit #cafe{filter:brightness(.5) saturate(.7);transition:filter .5s}
@@ -193,7 +194,6 @@ html.labels .ref{display:block}
 .nudge{animation:nudge 1.8s ease-in-out infinite}
 @keyframes nudge{0%,55%,100%{transform:translateY(0)}25%{transform:translateY(var(--dy))}}
 .rim.mine{stroke:#f3ead8;stroke-width:3}
-.hand{font-size:30px;text-anchor:middle}
 @media (prefers-reduced-motion:reduce){.nudge,.guide .g-ln{animation:none}}
 .iphone{outline:3px solid var(--own,transparent);outline-offset:3px}
 .own{flex:none;padding:8px 24px 0;font:700 13px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--c)}
@@ -223,7 +223,7 @@ html.labels .ref{display:block}
 .pal{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:32px 18px}
 .pal button{aspect-ratio:1;border-radius:50%;border:0;background:var(--c);box-shadow:inset -6px -9px 14px rgba(0,0,0,.3), inset 6px 6px 12px rgba(255,255,255,.3);min-width:44px;transition:transform .15s}
 .pal button:hover{transform:scale(1.06)}
-.grab{cursor:grab}.grab:active{cursor:grabbing}.grab:focus{outline:none}.grab.kb .rim{stroke:var(--act);stroke-width:3}
+.grab,.lens{cursor:grab}.grab:active,.lens:active,html.dragging,html.dragging *{cursor:grabbing!important}.grab:focus{outline:none}.grab.kb .rim{stroke:var(--act);stroke-width:3}
 .plate-l{font:500 8px var(--sans);fill:#98989d;text-anchor:middle}
 .bub.hx{padding-top:8px;padding-bottom:8px;border-radius:22px}
 .bub .dw{display:inline-flex;flex-direction:column;align-items:center;gap:4px;flex:none}
@@ -275,7 +275,7 @@ html.labels .ref{display:block}
 .kb-b{display:flex;justify-content:space-between;padding:6px 26px 0;font-size:22px;opacity:.75}
 @keyframes sendr{0%{box-shadow:0 0 0 0 rgba(10,132,255,.7)}70%{box-shadow:0 0 0 12px rgba(10,132,255,0)}}
 
-/* the real maths, optional */
+/* the real math, optional */
 .maths{position:fixed;inset:0;z-index:7;display:grid;place-items:center;background:rgba(10,7,6,.7);padding:16px}
 .maths .sheet{background:#1c1714;border-radius:18px;max-width:560px;width:100%;max-height:calc(100dvh - 32px);overflow:auto;padding:22px 22px 18px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
 .maths h2{margin:0 0 4px;font-size:var(--t1);font-weight:600}
@@ -321,7 +321,7 @@ html.labels .ref{display:block}
 <body>
 <div class="app">
   <div id="adv" aria-hidden="true">›</div><a class="pres" href="?present" title="Presentation mode: you set the pace with → or a clicker">Present</a>
-  <div class="top"><div class="seg" aria-hidden="true"><span>Encrypt</span><i><b></b></i></div><div class="seg" aria-hidden="true"><span>Meet</span><i><b></b></i></div><div class="seg" aria-hidden="true"><span>Seal</span><i><b></b></i></div><div class="seg" aria-hidden="true"><span>Send</span><i><b></b></i></div><div class="seg" aria-hidden="true"><span>Open</span><i><b></b></i></div><div id="key" class="key" role="list" aria-label="Colours so far, and who has each" hidden></div></div>
+  <div class="top"><div class="seg" aria-hidden="true"><span>Encrypt</span><i><b></b></i></div><div class="seg" aria-hidden="true"><span>Meet</span><i><b></b></i></div><div class="seg" aria-hidden="true"><span>Seal</span><i><b></b></i></div><div class="seg" aria-hidden="true"><span>Send</span><i><b></b></i></div><div class="seg" aria-hidden="true"><span>Open</span><i><b></b></i></div><div id="key" class="key" role="list" aria-label="Colors so far, and who has each" hidden></div></div>
   <div class="stage" id="stage">
     <svg id="cafe" fill="none" role="img" aria-label="A café, seen from above at an angle. Alice sits on the left with her laptop, Bob on the right. Behind the counter a barista works; the café Wi‑Fi router sits on a shelf by the window. Eve sits at the front with a red laptop wired into that router, copying everything that passes through it." preserveAspectRatio="xMidYMid meet"><defs>
 
@@ -1985,7 +1985,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, RM ? Math.min(ms, 500) : ms));
 /* Presentation mode (?present): the presenter sets the pace. Story beats hold until advanced; a clicker or the keyboard
-   (→, Page Down, Space) also performs the step in front of it: it completes a drag, picks a colour, or presses the
+   (→, Page Down, Space) also performs the step in front of it: it completes a drag, picks a color, or presses the
    forward button. F goes fullscreen. */
 const PRESENT = new URLSearchParams(location.search).has("present");
 /* on a projector the bubbles grow with the screen (1 at 1280 wide, up to 1.6) */
@@ -2009,7 +2009,7 @@ if (PRESENT) {
 const enc = new TextEncoder(), dec = new TextDecoder();
 if (/[?&]labels/.test(location.search)) document.documentElement.classList.add("labels");
 
-/* ───────── paint: a picture of the idea, not cryptography. A pot is a multiset of ingredients; its colour is the
+/* ───────── paint: a picture of the idea, not cryptography. A pot is a multiset of ingredients; its color is the
    geometric mean, which looks like paint (yellow + blue → green) and does not depend on order, so
    (yellow + Alice) + Bob and (yellow + Bob) + Alice are the same pot. ───────── */
 const INGC = { P: [232, 201, 58], X: [138, 90, 216], A: null, B: null };
@@ -2028,7 +2028,7 @@ const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);
 const ING = { P: { P: 1 }, X: { X: 1 }, A: { A: 1 }, B: { B: 1 }, MA: { P: 1, A: 1 }, MB: { P: 1, B: 1 }, S: { P: 1, A: 1, B: 1 }, E: { P: 2, A: 1, B: 1 } };
 const C = (k) => col(ING[k]);
 function pickBob() {
-  /* Bob chooses his own: never Alice's colour, never one whose results would be hard to tell apart */
+  /* Bob chooses his own: never Alice's color, never one whose results would be hard to tell apart */
   const ok = SW.filter(([, h]) => {
     if (rgbOf(h).join() === INGC.A.join() || h === "#ece8e0") return false;
     INGC.B = rgbOf(h);
@@ -2040,7 +2040,7 @@ function pickBob() {
   const [name, h] = pool[S.toy.b % pool.length]; INGC.B = rgbOf(h); S.bobName = name;
 }
 
-/* ───────── the real numbers: classic Diffie‑Hellman with tiny numbers for the maths sheet, and what this browser
+/* ───────── the real numbers: classic Diffie‑Hellman with tiny numbers for the math sheet, and what this browser
    really does for the message: ECDH on P‑256 → HKDF‑SHA256 → AES‑256‑GCM. ───────── */
 const S = { msg: "meet me at six" };
 const powmod = (g, e, p) => { let r = 1, x = g % p; while (e > 0) { if (e & 1) r = (r * x) % p; x = (x * x) % p; e >>= 1; } return r; };
@@ -2106,7 +2106,7 @@ const PL = {
   B: { head: mvp("B", [874, 500]), port: [1133.5, 639.4], base: [1133.5, 789.4], g: $("#art-B"), body: $("#art-B-body") },
   E: { head: mvp("E", [698, 708]), port: mvp("E", [610, 767]), base: mvp("E", [660, 975]), g: $("#art-E"), body: $("#art-E-body") },
 };
-/* the illustration's own backdrop is a finite diamond; the stage paints that colour edge to edge instead */
+/* the illustration's own backdrop is a finite diamond; the stage paints that color edge to edge instead */
 [...$("#art-room").children].slice(0, 3).forEach((n) => n.remove());
 const L = { spot: E("g", {}, null), net: E("g", { class: "netg" }, null), fx: E("g", {}, svg) };
 $("#art-room").after(L.net); $("#art-bar").after(L.spot);
@@ -2156,7 +2156,7 @@ async function tapIn() {
 }
 
 /* ───────── the camera: the café is one stable world. The camera only reframes it: wide to establish, toward
-   whoever acts (always keeping Eve in frame), back to the centre when something travels. ───────── */
+   whoever acts (always keeping Eve in frame), back to the center when something travels. ───────── */
 const stage = $("#stage"), card = $("#card");
 let VB = { x: 0, y: 0, s: 1 };
 const isLand = () => innerWidth / innerHeight >= 1 && innerHeight <= 620 && innerWidth >= 560;
@@ -2222,10 +2222,10 @@ for (const k of ["A", "B", "E"]) {
   $("#bubs").appendChild(b); BUB[k] = { el: b, items: [] };
 }
 const dot = (k, fresh) => ({ t: "d", k, fresh });
-const pv = (k, fresh) => ({ t: "d", k, fresh, cls: "pv" });   /* a private colour: dashed ring */
+const pv = (k, fresh) => ({ t: "d", k, fresh, cls: "pv" });   /* a private color: dashed ring */
 const cp = (k, fresh) => ({ t: "d", k, fresh, cls: "cp" });   /* Eve's copy: red dashed ring */
 const op = (s) => ({ t: "o", s });
-const WORD = { P: "yellow", X: "a secret colour", A: "Alice's private colour", B: "Bob's private colour", MA: "Alice's mixture", MB: "Bob's mixture", S: "the shared colour", E: "the wrong colour" };
+const WORD = { P: "yellow", X: "a secret color", A: "Alice's private color", B: "Bob's private color", MA: "Alice's mixture", MB: "Bob's mixture", S: "the shared color", E: "the wrong color" };
 function dlab(o, c) {
   const who = { A: "Alice’s", B: "Bob’s" };
   if (c === "P") return "yellow";
@@ -2235,6 +2235,9 @@ function dlab(o, c) {
   if (c === "MA" || c === "MB") { const p = c[1]; return o === p ? "my mix" : `${who[p]} mix`; }
   return "";
 }
+/* the open hand over anything draggable, the closed hand while it is held */
+addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closest(".grab,.lens")) document.documentElement.classList.add("dragging"); }, true);
+["pointerup", "pointercancel"].forEach((t) => addEventListener(t, () => document.documentElement.classList.remove("dragging"), true));
 function bubble(k, items) {
   const B = BUB[k], el = B.el; B.items = items;
   el.classList.toggle("empty", !items.length); el.classList.toggle("hx", items.some((it) => it.t === "d" && it.cls !== "miss"));
@@ -2242,7 +2245,7 @@ function bubble(k, items) {
   el.innerHTML = `<span class="nm" aria-hidden="true">${NAME[k]}</span>` + items.map((it) => {
     if (it.t === "d" && it.cls === "miss") return `<i class="d miss">${it.s || "?"}</i>`;
     const g = it.g ? ` data-g="${it.g}"` : "";
-    if (it.t === "d") return `<span class="dw"${g}><i class="d ${it.cls || ""}${it.fresh ? " new" : ""}" style="--c:${it.c || C(it.k)}"></i><span class="dl">${it.c ? "" : dlab(k, it.k) + "<br>"}<code>${HEX(it.c || C(it.k))}</code></span></span>${it.v ? `<span class="v"${g}>${it.v}</span>` : ""}`;
+    if (it.t === "d") return `<span class="dw"${g}><i class="d ${it.cls || ""}${it.fresh ? " new" : ""}" style="--c:${it.c || C(it.k)}"></i><span class="dl">${it.lab ? it.lab + "<br>" : it.c ? "" : dlab(k, it.k) + "<br>"}<code>${HEX(it.c || C(it.k))}</code></span></span>${it.v ? `<span class="v"${g}>${it.v}</span>` : ""}`;
     if (it.t === "key") return `<span class="kk" style="--c:${C("S")}">K</span>`;
     if (it.t === "o") return `<span class="o${/^[ᵃᵇ]/.test(it.s) ? " sup" : ""}"${g} aria-hidden="true">${it.s}</span>`;
     if (it.t === "q") return `<span class="q" aria-hidden="true">?</span>`;
@@ -2260,8 +2263,8 @@ function bubble(k, items) {
   el.setAttribute("aria-label", items.some((i) => i.t === "tap") ? `Open ${NAME[k]}'s phone` : items.every((i) => i.t === "hi") ? NAME[k] : `${NAME[k]}: ${words.join(", ") || "typing"}`);
   placeBubbles(); if (typeof placeCard === "function") placeCard();
 }
-/* the colour key */
-const KEYDEF = [["P", "Public"], ["A", "Alice’s colour", "Alice’s"], ["B", "Bob’s colour", "Bob’s"], ["MA", "Alice’s mix"], ["MB", "Bob’s mix"], ["S", "Shared"], ["K", "Key"]];
+/* the color key */
+const KEYDEF = [["P", "Public"], ["A", "Alice’s color", "Alice’s"], ["B", "Bob’s color", "Bob’s"], ["MA", "Alice’s mix"], ["MB", "Bob’s mix"], ["S", "Shared"], ["K", "Key"]];
 const KEYTAG = { A: "#e88a6c", B: "#7fa8e6", E: "#ff6b5e" }, KH = {}; let KSYM = null, KNEW = null;
 function has(id, ...who) { KH[id] = KH[id] || new Set(); who.forEach((w) => KH[id].add(w)); KNEW = id; drawKey(); }
 function keyReset(show = true) { for (const k in KH) delete KH[k]; KSYM = null; $("#key").hidden = !show; drawKey(); }
@@ -2314,7 +2317,8 @@ let SENDING = false;
 function actor(k, cam = true) {
   CUR = k; L.spot.innerHTML = "";
   for (const j of ["A", "B", "E"]) { PL[j].g.style.transition = "filter .5s"; PL[j].g.style.filter = !k || j === k ? "none" : "brightness(.42) saturate(.55)"; }
-  if (k) { const [x, y] = PL[k].base; E("ellipse", { cx: x, cy: y - 40, rx: 190, ry: 110, fill: radial(k === "E" ? "#e5484d" : "#ffd9a0", 0.2) }, L.spot); }
+  if (k) { const [x, y] = PL[k].base; E("ellipse", { cx: x, cy: y - 40, rx: 190, ry: 110, fill: radial(k === "E" ? "#e5484d" : "#ffd9a0", 0.22) }, L.spot); }
+  else for (const j of ["A", "B", "E"]) { const [x, y] = PL[j].base; E("ellipse", { cx: x, cy: y - 40, rx: 170, ry: 100, fill: radial("#ffd9a0", 0.16) }, L.spot); }
   for (const j in BUB) BUB[j].el.classList.toggle("cur", j === k);
   document.documentElement.classList.toggle("lit", !!k);
   whoChip(k); placeCard();
@@ -2348,7 +2352,7 @@ function placeCard() {
   /* everything the panel must not cover: the bubbles, the acting person, the open phone, Eve's capture */
   /* a bubble names what someone holds: covering one costs far more than covering the line */
   const avoid = Object.values(BUB).filter((b) => !b.el.matches(".empty,.off,.away")).flatMap((b) => { const r = b.el.getBoundingClientRect(); return Array(40).fill({ left: r.left - 8, right: r.right + 8, top: r.top - 8, bottom: r.bottom + 14 }); });
-  /* the chapter bar and the colour key stay readable */
+  /* the chapter bar and the color key stay readable */
   { const t = $(".top").getBoundingClientRect(); avoid.push(t, t, t); }
   const fig = (k) => { const [hx, hy] = toClient(PL[k].head), [, sy] = toClient(PL[k].base); return { left: hx - 40 * VB.s, right: hx + 40 * VB.s, top: hy - 10, bottom: sy }; };
   if (CUR) avoid.push(fig(CUR));
@@ -2366,7 +2370,7 @@ function placeCard() {
     cands.push({ left: R.x + R.w + 26, top: y, cls: "cl", cy: 30 }, { left: R.x - 26 - w, top: y, cls: "cr", cy: 30 });
     avoid.push({ left: R.x, right: R.x + R.w, top: R.y, bottom: R.y + R.h });
   } else {
-    /* nobody acting (the establishing shots): the panel sits centred under the scene and points at no one */
+    /* nobody acting (the establishing shots): the panel sits centered under the scene and points at no one */
     if (!CUR) { const lo = Math.max(...["A", "B", "E"].flatMap((k) => (WSAMP[k] || []).map((q) => sr.top + (q[1] - VB.y) * VB.s))); cands.push({ left: innerWidth / 2 - w / 2, top: isFinite(lo) ? Math.min(lo + 28, innerHeight - h - M) : innerHeight - h - M }); }
     const k = CUR || "E", f = fig(k), [ax, ay] = toClient(PL[k].base), mid = (f.top + f.bottom) / 2;
     const left = { left: f.left - 24 - w, top: mid - h / 2, cls: "cr", cy: h / 2 }, right = { left: f.right + 24, top: mid - h / 2, cls: "cl", cy: h / 2 };
@@ -2453,6 +2457,13 @@ function drop(c, copy) {
     const rm = g.remove.bind(g); g.remove = () => { LIVE.delete(g); rm(); };
     return g;
   }
+  if (c.startsWith("plain:")) {   /* an unscrambled note: anyone on the wire can read the words */
+    const t = c.slice(6), w = r * 4.6, h = r * 1.7;
+    E("rect", { x: -w / 2, y: -h / 2, width: w, height: h, rx: 4, fill: "#f6f1e8", stroke: copy ? "#e5484d" : "rgba(0,0,0,.5)", "stroke-width": copy ? 2 : 1.2, "stroke-dasharray": copy ? "3 3" : "" }, g);
+    const tx = E("text", { x: 0, y: r * 0.32, "text-anchor": "middle", "font-size": r * 0.95, "font-weight": 600, fill: "#2a2420", "font-family": "Inter, system-ui, sans-serif" }, g); tx.textContent = t;
+    const rm = g.remove.bind(g); g.remove = () => { LIVE.delete(g); rm(); };
+    return g;
+  }
   if (c.startsWith("note:")) {
     const pc = c.slice(5), w = r * 2.3, h = r * 1.7, f = r * 0.55;
     E("circle", { r: r * 2, fill: radial(pc, copy ? 0.3 : 0.5) }, g);
@@ -2479,6 +2490,7 @@ const absorb = (g) => new Promise((res) => {
 const fade = (beam) => { beam.animate([{ opacity: 0.9 }, { opacity: 0 }], { duration: RM ? 1 : 900, fill: "forwards" }).onfinish = () => beam.remove(); };
 /* carry a drop along a wire from fraction u0 to u1 of the way (back = travel the wire end to start).
    Resolves with the beam; it fades on its own unless keep is set. */
+const beamC = (c) => (c === "bytes" ? "#8fb6ff" : c.startsWith("plain:") ? "#f6f1e8" : c.replace("note:", ""));
 function fly(g, wire, back, ms, c, u0 = 0, u1 = 1, keep = false) {
   const Lw = wire.getTotalLength(), len = (u) => (back ? Lw * (1 - u) : Lw * u);
   const beam = E("path", { d: wire.getAttribute("d"), fill: "none", stroke: c, "stroke-width": 3.4 / Math.min(VB.s, 1.5), "stroke-linecap": "round", "stroke-dasharray": `0 ${3 * Lw}`, opacity: 0.9 }, L.fx);
@@ -2508,7 +2520,7 @@ async function cross(items, o = {}) {
   o.ready && o.ready(); placeCard();
   const eb = BUB.E.el; eb.style.transition = "opacity .3s"; eb.style.opacity = 0;
   await wait(o.hold0 ?? 500);
-  const beams = await Promise.all(items.map((it, i) => fly(gs[i], NET[it.from], false, ms, it.c === "bytes" ? "#8fb6ff" : it.c.replace("note:", ""), 0, stop[i], true)));
+  const beams = await Promise.all(items.map((it, i) => fly(gs[i], NET[it.from], false, ms, beamC(it.c), 0, stop[i], true)));
   /* the middle: the drops wait either side of Eve's clamp */
   await tapIn();
   o.mid && o.mid();
@@ -2523,8 +2535,8 @@ async function cross(items, o = {}) {
   });
   await Promise.all(items.map((it, i) => {
     const to = it.from === "A" ? "B" : "A";
-    return fly(gs[i], NET[it.from], false, 200, it.c, stop[i], 1)
-      .then(() => fly(gs[i], NET[to], true, ms, it.c))
+    return fly(gs[i], NET[it.from], false, 200, beamC(it.c), stop[i], 1)
+      .then(() => fly(gs[i], NET[to], true, ms, beamC(it.c)))
       .then(() => { it.onLand && it.onLand(); return absorb(gs[i]); });
   }));
   await eve;
@@ -2535,7 +2547,7 @@ const send = (from, c, onEve, onLand, o = {}) => cross([{ from, c, onLand }], { 
 
 /* Eve tries to take a mixture apart. Her copy swells beside her laptop; next to it an empty dashed ring stands for
    the ingredient she is missing. Guesses come out of the copy, try the ring and fall away. None fits; the copy is
-   unchanged. The guesses are random and kept away from both private colours, so the attempt can never land on one. */
+   unchanged. The guesses are random and kept away from both private colors, so the attempt can never land on one. */
 async function eveUnmix(key, n = 8) {
   const r = 19 / VB.s, [x, y] = [PL.E.port[0] - 4.4 * r - 6 / VB.s, PL.E.port[1] - 2.6 * r];
   const g = E("g", { transform: `translate(${x} ${y})` }, L.fx);
@@ -2644,11 +2656,11 @@ function gate(k, label) {
   });
 }
 
-/* the phone's colour palette */
+/* the phone's color palette */
 function choosePhone() {
   return new Promise(async (res) => {
-    await openPhone("A", `<div class="ph-head"><b>Secret colour</b><span>Pick one. It stays on this phone.</span></div>
-      <div class="ph-body"><div class="pal">${SW.map(([n, h], i) => `<button data-i="${i}" ${i ? "" : "data-first"} style="--c:${h}" aria-label="${n}"></button>`).join("")}</div></div>`, "Alice's phone: choose a private colour");
+    await openPhone("A", `<div class="ph-head"><b>Secret color</b><span>Pick one. It stays on this phone.</span></div>
+      <div class="ph-body"><div class="pal">${SW.map(([n, h], i) => `<button data-i="${i}" ${i ? "" : "data-first"} style="--c:${h}" aria-label="${n}"></button>`).join("")}</div></div>`, "Alice's phone: choose a private color");
     scr.querySelectorAll(".pal button").forEach((b) => (b.onclick = async () => {
       const [n, h] = SW[+b.dataset.i]; INGC.A = rgbOf(h); S.aliceName = n; pickBob();
       b.animate([{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 300 });
@@ -2678,6 +2690,9 @@ function mixPhone(who, o) {
     E("circle", { cx: tP.x, cy: tP.y, r: R }, E("clipPath", { id: "tc" }, d));
     const hint = E("circle", { cx: tP.x, cy: tP.y, r: R + 5, class: "hint pulse" }, s);
     const tgt = plate(tP, o.mover === "top" ? o.bottom : o.top, o.mover === "top" ? o.botL : o.topL);
+    if (o.from) { const fc = WHO[o.from][1];
+      tgt.c1.setAttribute("style", `stroke:${fc};stroke-width:3.5`); tgt.t.setAttribute("style", `fill:${fc};font-weight:700`);
+      tgt.fr = E("text", { x: tP.x, y: tP.y + R + 22, class: "plate-l", style: `fill:${fc}` }, tgt.g); tgt.fr.textContent = `arrived from ${WHO[o.from][0]}`; }
     const noteT = (g, txt) => { const t = E("text", { x: tP.x, y: tP.y - 4, class: "note-t" }, g); const w = txt.split(" "), h = Math.ceil(w.length / 2);
       [w.slice(0, h).join(" "), w.slice(h).join(" ")].forEach((l, i) => { const sp = E("tspan", { x: tP.x, dy: i ? 16 : 0 }, t); sp.textContent = l; }); return t; };
     if (o.note) tgt.n = noteT(tgt.g, o.note);
@@ -2685,15 +2700,14 @@ function mixPhone(who, o) {
     const lens = E("g", { "clip-path": "url(#mv)", opacity: 0, "pointer-events": "none" }, s);
     if (o.scramble) noise(lens, tP, R, o.mix, "tc"); else E("circle", { cx: tP.x, cy: tP.y, r: R, fill: o.mix }, lens);
     if (o.reveal) noteT(lens, o.reveal);
-    /* show what to drag and where: a dashed arrow, a hand on the plate, the plate nudging toward its target until grabbed */
+    /* show what to drag and where: a dashed arrow and the plate nudging toward its target until grabbed; the pointer turns to an open hand over it */
     const dir = Math.sign(tP.y - mP.y), guide = E("g", { class: "guide", "pointer-events": "none" }, s);
     const mk = E("marker", { id: "ah", viewBox: "0 0 10 10", refX: 5, refY: 5, markerWidth: 5, markerHeight: 5, orient: "auto-start-reverse" }, d);
     E("path", { d: "M0 0L10 5L0 10z", fill: "#f3ead8" }, mk);
     E("line", { x1: mP.x + 64, y1: mP.y, x2: tP.x + 64, y2: tP.y - dir * 14, class: "g-ln", "marker-end": "url(#ah)" }, guide);
     mv.g.classList.add("nudge"); mv.g.style.setProperty("--dy", dir * 16 + "px");
     mv.c1.classList.add("mine");
-    const hand = E("text", { x: mP.x + 22, y: mP.y + 30, class: "hand", "pointer-events": "none" }, mv.g); hand.textContent = "👆";
-    const grabbed = () => { guide.remove(); hand.remove(); mv.g.classList.remove("nudge"); };
+    const grabbed = () => { guide.remove(); mv.g.classList.remove("nudge"); };
     const st = { x: mP.x, y: mP.y }, eq = scr.querySelector("#eq");
     const set = (x, y, quiet) => {
       st.x = x; st.y = y;
@@ -2713,7 +2727,7 @@ function mixPhone(who, o) {
       await new Promise((r) => { const f = (t) => { const q = Math.max(0, Math.min(1, (t - t0) / D)), e = 1 - Math.pow(1 - q, 3); set(x0 + (tP.x - x0) * e, y0 + (tP.y - y0) * e); q < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); });
       mv.g.remove(); lens.remove(); hint.remove();
       if (o.scramble) { noise(tgt.g, tP, R, o.mix, "tc"); tgt.g.appendChild(tgt.t); } else tgt.c1.setAttribute("fill", o.mix);
-      tgt.t.textContent = o.scramble ? o.resL : `${o.resL} · ${HEX(o.mix)}`; tgt.t.setAttribute("opacity", 1);
+      tgt.t.textContent = o.scramble ? o.resL : `${o.resL} · ${HEX(o.mix)}`; tgt.t.setAttribute("opacity", 1); if (tgt.fr) { tgt.fr.remove(); tgt.c1.removeAttribute("style"); tgt.t.removeAttribute("style"); }
       if (tgt.n) tgt.n.remove();
       if (o.reveal) noteT(tgt.g, o.reveal);
       if (o.compare) {
@@ -2745,14 +2759,14 @@ function mixPhone(who, o) {
   });
 }
 
-/* scrambled noise: a grid of byte-coloured cells, tinted by the colour that scrambled it */
+/* scrambled noise: a grid of byte-colored cells, tinted by the color that scrambled it */
 function noise(parent, p, R, c, clip) {
   const g = E("g", clip ? { "clip-path": `url(#${clip})` } : {}, parent), N = 8, cell = (2 * R) / N, rnd = crypto.getRandomValues(new Uint8Array(N * N));
   for (let i = 0; i < N * N; i++) E("rect", { x: p.x - R + (i % N) * cell, y: p.y - R + Math.floor(i / N) * cell, width: cell + 0.4, height: cell + 0.4, fill: byteCol(rnd[i]) }, g);
   E("circle", { cx: p.x, cy: p.y, r: R, fill: c, opacity: 0.45, "pointer-events": "none" }, g);
   return g;
 }
-/* try colours on a scrambled note: a wrong one leaves noise and the note shakes; the right one shows the words through it */
+/* try colors on a scrambled note: a wrong one leaves noise and the note shakes; the right one shows the words through it */
 function lensPhone(who, o) {
   return new Promise(async (res) => {
     const W = 200, H = 260, R = 50, LR = 30, tP = { x: 100, y: 176 };
@@ -2768,7 +2782,7 @@ function lensPhone(who, o) {
     const n = o.lenses.length;
     let busy = false, done = false, fails = 0;
     const lenses = o.lenses.map((L, i) => {
-      const p = { x: (W / (n + 1)) * (i + 1), y: 46 }, g = E("g", { tabindex: "0", role: "button", "aria-label": `Try ${L.label}` }, s);
+      const p = { x: (W / (n + 1)) * (i + 1), y: 46 }, g = E("g", { class: "lens", tabindex: "0", role: "button", "aria-label": `Try ${L.label}` }, s);
       const ring = E("circle", { cx: p.x, cy: p.y, r: n > 3 ? 17 : 24, fill: L.c, class: "rim" }, g);
       const t = E("text", { x: p.x, y: p.y + (n > 3 ? 29 : 36), class: "plate-l" }, g);
       L.label.split(/ (?=mix)/).forEach((w, j) => { const sp = E("tspan", { x: p.x, dy: j ? 10 : 0 }, t); sp.textContent = w; });
@@ -2816,7 +2830,7 @@ function lensPhone(who, o) {
       L.g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); attempt(L); } });
     }
     const pt = (e) => { const m = s.getScreenCTM().inverse(), p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(m); return [q.x, q.y]; };
-    eq.textContent = n > 1 ? "Drag a colour onto the note." : "Drag it onto the note.";
+    eq.textContent = n > 1 ? "Drag a color onto the note." : "Drag it onto the note.";
     await opened;
     next();
   });
@@ -2974,34 +2988,34 @@ async function story() {
   actor(A); bubble(A, [{ t: "txt", s: "Hi Bob!" }]);
   say("0", "Send Bob a note.", "", 0, 0.08);
   await button("Send");
-  await send(A, NOTE, () => bubble(Ev, [{ t: "txt", s: "Hi Bob!" }]), () => bubble(B, [{ t: "txt", s: "Hi Bob!" }]), { hold0: 200, holdMid: 600 });
+  await send(A, "plain:Hi Bob!", () => bubble(Ev, [{ t: "txt", s: "Hi Bob!" }]), () => bubble(B, [{ t: "txt", s: "Hi Bob!" }]), { hold0: 200, holdMid: 600 });
   actor(Ev, false);
   say("0", "Eve read it too.", "", 0, 0.12);
   await hold(2600);
 
   /* ── 1 · encrypt: scramble it first ── */
   actor(A); bubble(Ev, []); bubble(B, []); bubble(A, [{ t: "txt", s: msg }]);
-  say("1a", "Scramble it with a key colour.", "", 0, 0.3);
-  await mixPhone(A, { mix: TEAL, scramble: true, title: "Scramble the note", sub: "Drag the colour onto the note.", top: TEAL, bottom: NOTE, mover: "top", topL: "key colour", botL: "note", resL: "scrambled", note: msg, done: "Scrambled. Just noise now.", aria: "Alice's phone: scramble her note with a key colour" });
+  say("1a", "Scramble it with a key color.", "", 0, 0.3);
+  await mixPhone(A, { mix: TEAL, scramble: true, title: "Scramble the note", sub: "Drag the color onto the note.", top: TEAL, bottom: NOTE, mover: "top", topL: "key color", botL: "note", resL: "scrambled", note: msg, done: "Scrambled. Just noise now.", aria: "Alice's phone: scramble her note with a key color" });
   await closePhone(A);
   bubble(A, [{ t: "cov", c: TEAL }]);
   await send(A, "note:" + TEAL, () => bubble(Ev, [{ t: "cov", c: TEAL, cls: "cp" }, { t: "q" }]), () => bubble(B, [{ t: "cov", c: TEAL }, { t: "q" }]), {
     hold0: 200, holdMid: 500, ready: () => say("1a", "That’s encryption. Eve only gets scrambled noise.", "", 0, 0.5) });
   await hold(2000);
   actor(B);
-  say("1b", "Bob can’t read it either.", "He needs the same key colour.", 0, 0.8);
+  say("1b", "Bob can’t read it either.", "He needs the same key color.", 0, 0.8);
   await hold(3000);
   actor(null);
-  say("1b", "They need the same key colour,", "without sending it.", 0, 1);
+  say("1b", "They need the same key color,", "without sending it.", 0, 1);
   await hold(2800);
 
-  /* ── 2 · meet: make the same colour without sending it ── */
+  /* ── 2 · meet: make the same color without sending it ── */
   keyReset();
   for (const k of [A, B, Ev]) { bubble(k, [dot("P", true)]); has("P", k); }
   say("2a", "Everyone can see yellow.", "", 1, 0.05);
   await hold(2200);
   actor(A);
-  say("2a", "Pick Alice’s secret colour.", "", 1, 0.12);
+  say("2a", "Pick Alice’s secret color.", "", 1, 0.12);
   await choosePhone();
   await closePhone(A);
   bubble(A, [dot("P"), pv("A", true)]); has("A", "A");
@@ -3016,15 +3030,15 @@ async function story() {
     bubble(Ev, [dot("P")]); bubble(B, [dot("P")]); bubble(A, [dot("P"), pv("A")]);
   }
   actor(A);
-  say("2a", "Mixing is easy. Unmixing is hard.", "Paint is just the picture. The phone’s maths truly can’t be undone.", 1, 0.25, owPaint(C("P"), C("A"), C("MA")));
+  say("2a", "Mixing is easy. Unmixing is hard.", "Paint is just the picture. The phone’s math truly can’t be undone.", 1, 0.25, owPaint(C("P"), C("A"), C("MA")));
   await hold(3600);
   say("2a", "Mix in the yellow.", "", 1, 0.3);
-  await mixPhone(A, { mix: C("MA"), title: "Mix in yellow", sub: "Drag the yellow onto your colour.", top: C("P"), bottom: C("A"), mover: "top", topL: "yellow", botL: "your colour", resL: "your mix", done: "Mixed. Safe to send.", aria: "Alice's phone: mix yellow into her colour" });
+  await mixPhone(A, { mix: C("MA"), title: "Mix in yellow", sub: "Drag the yellow onto your color.", top: C("P"), bottom: C("A"), mover: "top", topL: "yellow", botL: "your color", resL: "your mix", done: "Mixed. Safe to send.", aria: "Alice's phone: mix yellow into her color" });
   await closePhone(A);
   bubble(A, [pv("A"), dot("MA", true)]); has("MA", "A");
   actor(B);
   bubble(B, [dot("P"), pv("B", true)]); has("B", "B");
-  say("2a", "Bob picks a secret colour and mixes in yellow too.", "", 1, 0.4);
+  say("2a", "Bob picks a secret color and mixes in yellow too.", "", 1, 0.4);
   await hold(1100); bubble(B, [pv("B"), dot("MB", true)]); has("MB", "B");
   await hold(1400);
   actor(null);
@@ -3037,23 +3051,29 @@ async function story() {
     eve: () => { bubble(Ev, [dot("P"), cp("MA", true), cp("MB", true)]); has("MA", "E"); has("MB", "E"); },
   });
   actor(A);
-  say("2a", "Add Alice’s colour to Bob’s mix.", "", 1, 0.55);
-  await mixPhone(A, { mix: C("S"), title: "Add your colour", sub: "Drag your colour onto Bob’s mix.", top: C("MB"), bottom: C("A"), mover: "bottom", topL: "Bob’s mix", botL: "your colour", resL: "yellow + Bob’s + yours", done: "All three paints are in it.", aria: "Alice's phone: add her colour to Bob's mix" });
+  say("2a", "Add Alice’s color to Bob’s mix.", "", 1, 0.55);
+  await mixPhone(A, { mix: C("S"), title: "Add your color", sub: "Bob sent you his mix. Drag your color onto it.", top: C("MB"), bottom: C("A"), mover: "bottom", from: "B", topL: "Bob’s mix", botL: "your color", resL: "yellow + Bob’s + yours", done: "All three paints are in it.", aria: "Alice's phone: add her color to Bob's mix" });
   await closePhone(A);
   bubble(A, [pv("A"), dot("S", true)]); has("S", "A");
-  actor(B); say("2a", "Bob adds his colour to Alice’s mix.", "", 1, 0.6);
+  actor(B); say("2a", "Bob adds his color to Alice’s mix.", "", 1, 0.6);
   await hold(900); bubble(B, [dot("MA"), op("+"), pv("B"), op("="), dot("S", true)]); has("S", "B");
   await hold(1500);
   bubble(A, [cp("MB"), op("+"), pv("A"), op("="), { ...dot("S"), cls: "big" }]); bubble(B, [cp("MA"), op("+"), pv("B"), op("="), { ...dot("S"), cls: "big" }]);
   actor(null); pulse([A, B]);
-  say("2a", "Same colour. That’s their key.", "It never crossed.", 1, 0.65);
+  say("2a", "Same color. That’s their key.", "It never crossed.", 1, 0.65);
   await hold(3400);
+  /* the real names, once the picture has done its work */
+  bubble(A, [{ ...pv("A"), lab: "private key" }, { ...dot("MA"), lab: "public key" }, { ...dot("S"), lab: "shared key" }]);
+  bubble(B, [{ ...pv("B"), lab: "private key" }, { ...dot("MB"), lab: "public key" }, { ...dot("S"), lab: "shared key" }]);
+  actor(null);
+  say("2a", "Real names: a secret color is a private key.", "The mix you send is a public key. The color both make is the shared key.", 1, 0.7);
+  await hold(4200);
   actor(Ev, false);
-  say("2a", "Now you’re Eve. Make their colour.", cls("Class: will it work?"), 1, 0.75);
-  await mixPhone(Ev, { mix: C("E"), title: "Eve’s copies", sub: "Drag one onto the other.", top: C("MA"), bottom: C("MB"), mover: "top", topL: "Alice’s mix", botL: "Bob’s mix", resL: "Eve’s mix", compare: C("S"), done: "Not their colour.", aria: "Eve's phone: mix her two copies" });
+  say("2a", "Now you’re Eve. Make their color.", cls("Class: will it work?"), 1, 0.75);
+  await mixPhone(Ev, { mix: C("E"), title: "Eve’s copies", sub: "Drag one onto the other.", top: C("MA"), bottom: C("MB"), mover: "top", topL: "Alice’s mix", botL: "Bob’s mix", resL: "Eve’s mix", compare: C("S"), done: "Not their color.", aria: "Eve's phone: mix her two copies" });
   await closePhone(Ev);
   bubble(Ev, [cp("MA"), op("+"), cp("MB"), op("="), { ...dot("E", true), cls: "big" }, { t: "ne" }, { ...dot("S"), cls: "big" }]);
-  say("2a", "Not the key. Her mix has yellow twice.", "With only 6 colours she could just guess. So phones use numbers.", 1, 0.85);
+  say("2a", "Not the key. Her mix has yellow twice.", "With only 6 colors she could just guess. So phones use numbers.", 1, 0.85);
   await hold(3600);
 
   /* the real version: hops around a clock instead of paint. You do the hops, then you guess them as Eve */
@@ -3079,11 +3099,16 @@ async function story() {
   actor(null); pulse([A, B]);
   say("2b", `Both land on ${t.sA}. That’s their key.`, "Each hops the number they received, their own secret number of times.", 1, 1);
   await hold(3400);
+  bubble(A, [{ t: "txt", s: `private key: ${t.a}` }, { t: "txt", s: `public key: ${t.A}` }, { t: "txt", s: `shared key: ${t.sA}` }]);
+  bubble(B, [{ t: "txt", s: `private key: ${t.b}` }, { t: "txt", s: `public key: ${t.B}` }, { t: "txt", s: `shared key: ${t.sB}` }]);
+  bubble(Ev, [{ t: "txt", s: `public keys: ${t.A}, ${t.B}` }, { t: "q" }]);
+  say("2b", "Same names here.", "Private keys never leave the phone. Public keys cross. The shared key is made on each side.", 1, 1);
+  await hold(4200);
 
   /* ── 3 · seal: scramble the note with the shared secret ── */
   actor(A);
   bubble(A, [{ t: "txt", s: msg }]); bubble(B, [dot("S")]); bubble(Ev, [cp("MA"), cp("MB")]);
-  say("3a", "Alice scrambles her note with the key colour.", "", 2, 0.3);
+  say("3a", "Alice scrambles her note with the key color.", "", 2, 0.3);
   await hold(1200);
   bubble(A, [{ t: "txt", s: msg }, op("+"), dot("S"), op("→"), { t: "cov", c: C("S") }]);
   await hold(2600);
@@ -3099,21 +3124,21 @@ async function story() {
   await send(A, "bytes", () => bubble(Ev, [{ t: "blk" }, { t: "q" }]), () => bubble(B, [dot("S"), { t: "blk" }]), { hold0: 300, holdMid: 600, mid: () => { actor(Ev, false); say("4a", "Eve copies them.", "", 3, 0.7); } });
   await eveCapture();
 
-  /* ── 5 · open: only the shared colour unscrambles it ── */
+  /* ── 5 · open: only the shared color unscrambles it ── */
   actor(Ev, false);
   bubble(A, [dot("S")]); bubble(Ev, [cp("MA"), cp("MB"), { t: "blk" }]); bubble(B, [dot("S"), { t: "blk" }]);
-  say("5a", "You’re Eve. Unscramble it.", cls("Class: which colour should she try first?"), 4, 0.2);
-  await lensPhone(Ev, { title: "Eve’s copy", sub: "Drag a colour onto the note.", noise: C("S"), targetL: "scrambled note", note: msg, need: 2,
+  say("5a", "You’re Eve. Unscramble it.", cls("Class: which color should she try first?"), 4, 0.2);
+  await lensPhone(Ev, { title: "Eve’s copy", sub: "Drag a color onto the note.", noise: C("S"), targetL: "scrambled note", note: msg, need: 2,
     lenses: [{ c: C("E"), label: "Eve’s mix" }, { c: C("MA"), label: "Alice’s mix" }, { c: C("MB"), label: "Bob’s mix" }, { c: C("P"), label: "yellow" }],
-    done: "None of her colours work.", aria: "Eve's phone: try her colours on the scrambled note" });
+    done: "None of her colors work.", aria: "Eve's phone: try her colors on the scrambled note" });
   await closePhone(Ev);
   bubble(Ev, [{ t: "blk", tag: "bad" }]);
   say("5a", "Nothing works for Eve.", "", 4, 0.4);
   await hold(2200);
   actor(B);
   say("5a", "Now Bob.", "", 4, 0.5);
-  await lensPhone(B, { title: "Bob’s copy", sub: "Drag the key colour onto the note.", noise: C("S"), targetL: "scrambled note", note: msg,
-    lenses: [{ c: C("S"), label: "key colour", ok: true }], done: "It unscrambles.", aria: "Bob's phone: unscramble the note with the shared colour" });
+  await lensPhone(B, { title: "Bob’s copy", sub: "Drag the key color onto the note.", noise: C("S"), targetL: "scrambled note", note: msg,
+    lenses: [{ c: C("S"), label: "key color", ok: true }], done: "It unscrambles.", aria: "Bob's phone: unscramble the note with the shared color" });
   await closePhone(B);
   S.bobRead = await openWith(S.KB); S.eveOpened = await openWith(crypto.getRandomValues(new Uint8Array(32)));
   bubble(B, [dot("S"), { t: "txt", s: S.bobRead }]);
@@ -3132,7 +3157,7 @@ async function story() {
   bubble(Ev, [cp("P"), cp("MA"), cp("MB"), { t: "blk", tag: "bad" }]);
   say("5c", "Eve copied everything. She still can’t read it.", "", 4, 1);
   const r = document.createElement("button"); r.className = "btn"; r.textContent = "Start over"; r.id = "restart"; r.onclick = () => location.reload(); K.act.appendChild(r);
-  const m = document.createElement("button"); m.className = "link"; m.textContent = "All the maths"; m.id = "mathsb"; m.onclick = showMaths; K.act.appendChild(m);
+  const m = document.createElement("button"); m.className = "link"; m.textContent = "All the math"; m.id = "mathsb"; m.onclick = showMaths; K.act.appendChild(m);
   placeCard();
   K.cap.focus({ preventScroll: true });
   window.__done = true;
@@ -3141,8 +3166,8 @@ async function story() {
 function showMaths() {
   const t = S.toy, m = $("#maths"), sh = $("#msheet");
   const row = (c, sym, val, tag) => `<tr><td><i class="d" style="--c:${c}"></i></td><td><code>${sym}</code></td><td><code>${val}</code></td><td class="tag">${tag}</td></tr>`;
-  sh.innerHTML = `<h2 id="mh">The real maths behind the paint</h2>
-    <p>Each colour stands for a number. These are tiny ones, so every step fits on screen.</p>
+  sh.innerHTML = `<h2 id="mh">The real math behind the paint</h2>
+    <p>Each color stands for a number. These are tiny ones, so every step fits on screen.</p>
     <table>
       ${row(C("P"), "g, p", `g = ${t.g}, p = ${t.p}`, "public")}
       ${row(C("A"), "a", `a = ${t.a}`, "Alice only")}
@@ -3152,7 +3177,7 @@ function showMaths() {
       ${row(C("S"), "B<sup>a</sup> = A<sup>b</sup> mod p", `${t.B}<sup>${t.a}</sup> ≡ ${t.A}<sup>${t.b}</sup> ≡ ${t.sA}`, "never sent")}
     </table>
     <p>Going forward is quick. Going back, finding <code>a</code> from <code>A</code>, is the discrete logarithm problem. With p = 23 Eve could simply try every value. Real systems use standard groups with numbers hundreds of digits long, or elliptic curves like P‑256 (what your browser just used for the message), where trying them all would take longer than the age of the universe.</p>
-    <p>Paint is only a picture: real paint can be unmixed, and colours are not secure. The exchange itself locks nothing; it gives both sides the same key, and a cipher (AES‑GCM here) locks the message.</p>
+    <p>Paint is only a picture: real paint can be unmixed, and colors are not secure. The exchange itself locks nothing; it gives both sides the same key, and a cipher (AES‑GCM here) locks the message.</p>
     <button class="btn" id="mclose">Back to the café</button>`;
   m.hidden = false; $(".app").setAttribute("inert", ""); $("#mclose").focus();
   const close = () => { m.hidden = true; $(".app").removeAttribute("inert"); $("#mathsb").focus(); document.removeEventListener("keydown", key); };
