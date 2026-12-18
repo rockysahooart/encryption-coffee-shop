@@ -203,6 +203,9 @@ html.labels .ref{display:block}
 @media (max-width:559px){.kc .kt{display:none}}
 .ntag{position:absolute;padding:3px 9px;border-radius:999px;background:rgba(20,16,14,.82);border:1px solid var(--nc);color:var(--nc);font:700 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;pointer-events:none;z-index:0;white-space:nowrap}
 .ic{display:inline-block;width:.9em;height:.9em;border-radius:50%;vertical-align:-.08em;margin:0 .15em;box-shadow:0 0 0 1.5px rgba(246,241,232,.55)}
+#mbox{position:fixed;right:16px;bottom:16px;z-index:40;width:290px;background:rgba(22,18,16,.92);border:1px solid rgba(233,223,200,.16);border-radius:12px;padding:10px 12px;font:500 12px/1.35 var(--sans);color:#cfc6b8;pointer-events:none}#mbox .mbh{font-weight:700;color:#f6f1e8;margin-bottom:6px;font-size:12.5px}#mbox .mbr{display:grid;grid-template-columns:44px 1fr auto;gap:6px;align-items:center;padding:3px 0;opacity:.45}#mbox .mbr.cur{opacity:1;color:#f6f1e8}#mbox .mbm{font-family:var(--mono);white-space:nowrap}#mbox b{color:#f6f1e8}#mbox sup{font-size:.7em}@media (max-width:999px){#mbox{position:static;width:auto;margin:0 0 8px;padding:6px 10px;background:rgba(255,255,255,.04)}#mbox .mbr:not(.cur){display:none}#mbox .mbh{margin-bottom:2px}}
+.map{max-width:100%;box-sizing:border-box}.map>span{min-width:0;overflow-wrap:anywhere;white-space:normal}.map *{white-space:normal}.map.g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.map.x4{grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr))}@media (max-width:999px){.map.x4{gap:6px 8px;font-size:12px}.map.seq .big{font-size:13px}}.map.two{grid-template-columns:auto minmax(0,1fr)}.card .fx{max-width:100%;overflow:hidden}#mbox .mbl,#mbox .mbm{min-width:0;overflow-wrap:anywhere}#mbox{box-sizing:border-box;max-width:calc(100vw - 32px)}@media (max-width:999px){#mbox .mbm{white-space:normal}}.ntag{max-width:40vw;overflow:hidden;text-overflow:ellipsis}.bub .dl{overflow-wrap:anywhere}
+@media (max-height:500px){.card .fx{padding:4px 8px;margin-top:2px}.card .fx svg{max-height:110px;width:auto;max-width:100%}.card .term{margin-top:3px;font-size:.84em;line-height:1.3}.card .map{gap:1px 8px;line-height:1.2}.card #cap{font-size:16px;line-height:1.2}.card #sub{font-size:12.5px;line-height:1.3}}@media (max-width:999px) and (max-height:700px){#mbox{display:none}}
 .gl{margin:10px 0 14px;border:1px solid rgba(233,223,200,.18);border-radius:10px;padding:8px 12px}.gl summary{cursor:pointer;font-weight:600}.gl dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 2px}.gl dt{font:600 14px var(--mono);color:#f6f1e8}.gl dd{margin:0;color:#cfc6b8;line-height:1.4}
 .cs{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:3px;vertical-align:-1px}
 .note-t{font:600 13px var(--sans);fill:#2a2420;text-anchor:middle;pointer-events:none}
@@ -244,7 +247,8 @@ html.labels .ref{display:block}
 .pal button:hover{transform:scale(1.06)}
 .pal .sw{display:grid;justify-items:center;gap:7px}.pal .sw button{width:100%}.pal .sw code{font:600 12px var(--mono);color:#cfc6b8;letter-spacing:.02em}
 .ph-foot{flex-direction:column;gap:8px}.ph-foot .hx{font:600 15px var(--mono);color:#cfc6b8;white-space:nowrap}.ph-foot code{font:inherit;color:#f6f1e8}.ph-foot code.live{display:inline-block;min-width:7ch;text-align:left}
-.map{font-family:var(--sans);display:grid;grid-template-columns:auto auto;gap:6px 14px;margin-top:10px;font-size:13px;line-height:1.3}.map b{font-weight:600;color:var(--ink,#f6f1e8)}.map span{color:#cfc6b8}.map .h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9b9186}.map.two .h{align-self:center}.map.g{gap:10px 16px}.map.seq .old{opacity:.38}.map.seq .nw{animation:mapIn .5s ease both}.map.seq small{font-size:.82em;color:#cfc6b8}@keyframes mapIn{from{opacity:0;transform:translateY(6px)}}.map.g > span{line-height:1.35}.map b{font-weight:700}.mp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.mp i{width:13px;height:13px;border-radius:50%;display:inline-block}
+.map{font-family:var(--sans);display:grid;grid-template-columns:auto auto;gap:6px 14px;margin-top:10px;font-size:13px;line-height:1.3}.map b{font-weight:600;color:var(--ink,#f6f1e8)}.map span{color:#cfc6b8}.map .h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9b9186}.map.two .h{align-self:center}.map.g{gap:10px 16px}.p2c{display:block;width:100%;max-width:320px;margin-top:10px}.p2c .pt{animation:p2cIn 1.4s cubic-bezier(.5,0,.3,1) both}.p2c .sp circle{fill:#f6f1e8;opacity:0;animation:p2cDot .3s ease both}.p2c text{font:600 13px var(--sans);fill:#cfc6b8;opacity:0;animation:p2cDot .4s 2.3s both}@keyframes p2cIn{60%{transform:translateX(var(--dx)) scale(.9);opacity:1}to{transform:translateX(var(--dx)) scale(0);opacity:0}}@keyframes p2cDot{to{opacity:1}}.p2c .pt{transform-box:fill-box;transform-origin:center}
+.map.seq .old{opacity:.38}.map.seq .big{font-size:15px}.map.seq .big .ic,.map.seq .big .mp i{width:1.2em;height:1.2em}.map.x4{align-items:center}.map.x4 .st{color:#f6f1e8}.map.x4 .ic{width:1.05em;height:1.05em}.map.seq .mnew{animation:mapIn .5s ease both}.map.seq small{font-size:.82em;color:#cfc6b8}@keyframes mapIn{from{opacity:0}}.map.g > span{line-height:1.35}.map b{font-weight:700}.mp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.mp i{width:13px;height:13px;border-radius:50%;display:inline-block}
 @media (max-height:500px){.map{font-size:11px;gap:2px 10px;margin-top:4px}}
 .grab,.lens{cursor:grab}.grab:active,.lens:active,html.dragging,html.dragging *{cursor:grabbing!important}.grab:focus{outline:none}.grab.kb .rim{stroke:var(--act);stroke-width:3}
 .plate-l{font:500 8px var(--sans);fill:#98989d;text-anchor:middle}
@@ -2365,6 +2369,14 @@ function placeBubbles() {
         const top = Math.min(...hit.map((q) => q.y)) - 10, room = top - minY;
         if (e.h > room && room > 24) { const k2 = room / e.h, cx = e.x + e.w / 2; e.f *= k2; e.w *= k2; e.h *= k2; e.x = Math.max(8, Math.min(r.width - e.w - 8, cx - e.w / 2)); }   /* no room above them: Eve's shrinks to fit rather than overlap */
         e.y = Math.max(minY, top - e.h);
+        /* still no room (short close-ups on the smallest phones): shrink Alice's and Bob's toward their owners and fit Eve's in the gap between them */
+        for (let n = 0; n < 4 && [a, b].some((q) => q && hit.includes(q) && ov(e, q)); n++) {
+          for (const q of [a, b]) if (q && hit.includes(q)) { const k3 = 0.85; q.y += q.h * (1 - k3); q.f *= k3; q.w *= k3; q.h *= k3; }
+          if (a) a.x = 8; if (b) b.x = r.width - b.w - 8;
+          const L = a && hit.includes(a) ? a.x + a.w + 14 : 8, Rr = b && hit.includes(b) ? b.x - 14 : r.width - 8, gap = Rr - L;
+          if (gap > 40 && e.w > gap) { const k4 = gap / e.w; e.f *= k4; e.w *= k4; e.h *= k4; }
+          if (gap > 40) e.x = L + Math.max(0, (gap - e.w) / 2);
+        }
       }
     }
   } else {
@@ -2434,6 +2446,7 @@ function placeCard() {
   const avoid = Object.values(BUB).filter((b) => !b.el.matches(".empty,.off,.away")).flatMap((b) => { const r = b.el.getBoundingClientRect(); return Array(40).fill({ left: r.left - 8, right: r.right + 8, top: r.top - 8, bottom: r.bottom + 14 }); });
   /* the chapter bar and the color key stay readable */
   { const t = $(".top").getBoundingClientRect(); avoid.push(t, t, t); }
+  { const mb = $("#mbox"); if (mb && !mb.hidden && mb.parentNode === document.body) { const t = mb.getBoundingClientRect(); avoid.push(t, t, t, t, t); } }
   const fig = (k) => { const [hx, hy] = toClient(PL[k].head), [, sy] = toClient(PL[k].base); return { left: hx - 40 * VB.s, right: hx + 40 * VB.s, top: hy - 10, bottom: sy }; };
   if (CUR) avoid.push(fig(CUR));
   /* the line: sampled along each wire. While something is crossing, covering it costs far more than anything else */
@@ -2497,6 +2510,32 @@ function xorRow() {
   const lt = `<b></b>` + [...S.msg.slice(0, 6)].map((c) => `<span class="lt">${c === " " ? "␣" : c}</span>`).join("");
   return `<span class="xr" aria-label="Note bytes mixed with key bytes give scrambled bytes; scrambled plus the same key gives the note back">` +
     lt + row("note", P) + row("+ key", Kx) + `<i class="t"></i>` + row("scrambled", Cx, "z") + row("+ key", P) + `</span>`;
+}
+/* the live math box: the six steps of the exchange, paint beside the real math, filled in as it happens */
+const MB_STEPS = ["Start with yellow", "Each adds a secret color", "That makes a mix", "They swap mixes", "Each adds their own secret again", "Result: the same color"];
+const MB_SEEN = new Set();
+function mbox(st, key) {
+  let el = $("#mbox");
+  if (!el) { el = document.createElement("aside"); el.id = "mbox"; el.setAttribute("aria-live", "polite"); }
+  const narrow = innerWidth < 1000, home = narrow ? $(".card") : document.body;
+  if (el.parentNode !== home) home.insertBefore(el, narrow ? home.firstChild : null);
+  if (!st) { el.hidden = true; MB_SEEN.clear(); return; }
+  if (st === 1) MB_SEEN.clear();
+  if (key) MB_SEEN.add(key);
+  const t = S.toy, d = (k) => `<i class="ic" style="background:${C(k)}"></i>`;
+  const rows = [
+    [1, d("P"), "public value", `g = ${t.g}, p = ${t.p}`, "g"],
+    [2, d("A"), "Alice’s private key", `a = ${t.a}`, "a"],
+    [2, d("B"), "Bob’s private key", `b = ${t.b}`, "b"],
+    [3, d("MA"), "Alice’s public key", `A = ${t.g}<sup>${t.a}</sup> mod ${t.p} = <b>${t.A}</b>`, "A"],
+    [3, d("MB"), "Bob’s public key", `B = ${t.g}<sup>${t.b}</sup> mod ${t.p} = <b>${t.B}</b>`, "B"],
+    [4, "", "Eve copies", `A = ${t.A}, B = ${t.B}`, "E"],
+    [5, d("MB") + "+" + d("A"), "Alice", `${t.B}<sup>${t.a}</sup> mod ${t.p}`, "Ka"],
+    [5, d("MA") + "+" + d("B"), "Bob", `${t.A}<sup>${t.b}</sup> mod ${t.p}`, "Kb"],
+    [6, d("S"), "shared key", `both = <b>${t.sA}</b>`, "S"],
+  ].filter((x) => MB_SEEN.has(x[4]));
+  el.innerHTML = `<div class="mbh">Step ${st} of 6 · ${MB_STEPS[st - 1]}</div>` + rows.map(([n, sw, lab, m, k]) => `<div class="mbr${k === key ? " cur" : ""}"><span class="mbs">${sw}</span><span class="mbl">${lab}</span><span class="mbm">${m}</span></div>`).join("");
+  el.hidden = false;
 }
 /* every analogy word carries its real name in parentheses */
 const REAL = [
@@ -3126,13 +3165,14 @@ async function story() {
   /* ── 2 · meet: make the same color without sending it ── */
   keyReset();
   for (const k of [A, B, Ev]) { bubble(k, [dot("P", true)]); has("P", k); }
+  mbox(1, "g");
   say("2a", "Everyone can see yellow (public color).", T("Something everyone can see is <b>public</b>."), 1, 0.05);
   await hold(2200);
   actor(A);
   say("2a", "Pick Alice’s secret color (private key).", T("A secret that never leaves the phone is called a <b>private key</b>."), 1, 0.12);
   await choosePhone();
   await closePhone(A);
-  bubble(A, [dot("P"), pv("A", true)]); has("A", "A");
+  bubble(A, [dot("P"), pv("A", true)]); has("A", "A"); mbox(2, "a");
   say("2a", "What if Alice just sent her secret color?", cls("Class: what will Eve do?"), 1, 0.18);
   {
     await button("Try it");
@@ -3146,15 +3186,18 @@ async function story() {
   actor(A);
   say("2a", "Mixing is easy. Unmixing is hard.", "Paint is just the picture. The phone’s math truly can’t be undone.", 1, 0.25, owPaint(C("P"), C("A"), C("MA")));
   await hold(3600);
+  mbox(3, "A");
   say("2a", "Mix in the yellow to make a mix (public key).", T("The mix she’ll send is called a <b>public key</b>."), 1, 0.3);
   await mixPhone(A, { mix: C("MA"), title: "Mix in yellow", sub: "Drag the yellow onto your color.", top: C("P"), bottom: C("A"), mover: "top", topL: "yellow", botL: "your color", resL: "your mix", done: "Mixed. Safe to send.", aria: "Alice's phone: mix yellow into her color" });
   await closePhone(A);
   bubble(A, [pv("A"), dot("MA", true)]); has("MA", "A");
   actor(B);
   bubble(B, [dot("P"), pv("B", true)]); has("B", "B");
+  mbox(2, "b");
   say("2a", "Bob picks his own secret color.", "Then he mixes in yellow, just like Alice did.", 1, 0.4);
   await hold(1600);
   bubble(B, [dot("P"), op("+"), pv("B"), op("="), dot("MB", true)]); has("MB", "B");
+  mbox(3, "B");
   say("2a", "Bob makes his mix.", "Yellow + Bob’s secret color = Bob’s mix. His secret stays on his phone.", 1, 0.42);
   await hold(3200);
   bubble(B, [pv("B"), dot("MB")]);
@@ -3163,7 +3206,7 @@ async function story() {
     { from: A, c: C("MA"), onLand: () => { bubble(B, [pv("B"), dot("MA", true)]); has("MA", "B"); } },
     { from: B, c: C("MB"), onLand: () => { bubble(A, [pv("A"), dot("MB", true)]); has("MB", "A"); } },
   ], {
-    ready: () => { bubble(A, [pv("A"), dot("MA")]); bubble(B, [pv("B"), dot("MB")]); say("2a", "They swap. Eve copies both.", T("Copying what crosses a network is called <b>eavesdropping</b>."), 1, 0.45); },
+    ready: () => { bubble(A, [pv("A"), dot("MA")]); bubble(B, [pv("B"), dot("MB")]); mbox(4, "E"); say("2a", "They swap. Eve copies both.", T("Copying what crosses a network is called <b>eavesdropping</b>."), 1, 0.45); },
     hold0: 400, holdMid: 600,
     eve: () => { bubble(Ev, [dot("P"), cp("MA", true), cp("MB", true)]); has("MA", "E"); has("MB", "E"); },
   });
@@ -3171,17 +3214,37 @@ async function story() {
   say("2a", "Eve received both mixes.", "She copied Alice’s mix and Bob’s mix as they crossed. Neither secret color crossed.", 1, 0.5);
   await hold(2800);
   actor(A);
+  mbox(5, "Ka");
   say("2a", "Add Alice’s color to Bob’s mix.", "", 1, 0.55);
   await mixPhone(A, { mix: C("S"), title: "Add your color", sub: "Bob sent you his mix. Drag your color onto it.", top: C("MB"), bottom: C("A"), mover: "bottom", from: "B", topL: "Bob’s mix", botL: "your color", resL: "yellow + Bob’s + yours", done: "All three paints are in it.", aria: "Alice's phone: add her color to Bob's mix" });
   await closePhone(A);
   bubble(A, [pv("A"), dot("S", true)]); has("S", "A");
-  actor(B); say("2a", "Bob adds his color to Alice’s mix.", "", 1, 0.6);
+  actor(B); mbox(5, "Kb"); say("2a", "Bob adds his color to Alice’s mix.", "", 1, 0.6);
   await hold(900); bubble(B, [dot("MA"), op("+"), pv("B"), op("="), dot("S", true)]); has("S", "B");
   await hold(1500);
   bubble(A, [cp("MB"), op("+"), pv("A"), op("="), { ...dot("S"), cls: "big" }]); bubble(B, [cp("MA"), op("+"), pv("B"), op("="), { ...dot("S"), cls: "big" }]);
   actor(null); pulse([A, B]);
+  mbox(6, "S");
   say("2a", "Same color. That’s their shared color (shared key).", "Both need it: Alice to scramble the note, Bob to unscramble it. Each has yellow + Alice’s + Bob’s. It never crossed." + T("This is called the <b>shared key</b>."), 1, 0.65);
   await hold(3400);
+  /* how both landed on the same color, row by row, in this session's paints */
+  {
+    const d = (k) => `<i class="ic" style="background:${C(k)}"></i>`, pl = " + ";
+    const R6 = [
+      ["Start with yellow", d("P"), d("P"), `${d("P")} everyone has it`],
+      ["Each adds a secret color", d("P") + pl + d("A"), d("P") + pl + d("B"), "nothing"],
+      ["That makes a mix", d("MA") + " Alice’s mix", d("MB") + " Bob’s mix", "nothing yet"],
+      ["They swap mixes", "gets " + d("MB"), "gets " + d("MA"), d("MA") + " and " + d("MB")],
+      ["Each adds their own secret again", d("MB") + pl + d("A"), d("MA") + pl + d("B"), "no secret to add"],
+      ["Result", d("P") + d("B") + d("A") + " = " + d("S"), d("P") + d("A") + d("B") + " = " + d("S"), "✕ can’t make it"],
+    ];
+    for (let i = 0; i < R6.length; i++) {
+      const rows = R6[i].map((c, n) => `<span class="mnew big${n === 0 ? " st" : ""}">${c}</span>`).join("");
+      say("2a", i < R6.length - 1 ? `How they got the same color: step ${i + 1} of 6.` : "Same three paints, so the same color.", i === R6.length - 1 ? "Alice has yellow + Bob’s + hers. Bob has yellow + Alice’s + his. Eve only has the mixes, and can’t pull a secret color back out." : "", 1, 0.65 + i * 0.004,
+        `<div class="map g seq x4"><span class="h">step</span><span class="h">Alice</span><span class="h">Bob</span><span class="h">Eve sees</span>${rows}</div>`);
+      await hold(i === R6.length - 1 ? 5200 : 3000);
+    }
+  }
   /* the real names, once the picture has done its work */
   bubble(A, [{ ...pv("A"), lab: "private key" }, { ...dot("MA"), lab: "public key" }, { ...dot("S"), lab: "shared key" }]);
   bubble(B, [{ ...pv("B"), lab: "private key" }, { ...dot("MB"), lab: "public key" }, { ...dot("S"), lab: "shared key" }]);
@@ -3199,10 +3262,18 @@ async function story() {
   const t = S.toy;
   /* from paint to the clock: show the hop, show it is one-way like mixing, then match the parts */
   const sw = (c, l) => `<span class="mp"><i style="background:${c}"></i>${l}</span>`;
-  say("2b", "Phones swap paint for a clock.", "The clock has spots 0 to 22. One hop: multiply by 5. If the answer is bigger than 22, take away 23 until it fits, like going past 12 on a normal clock." + T("Wrapping around is called <b>modular arithmetic</b>."), 1, 0.86,
+  {
+    /* paint turns into the clock: the three paints slide to the middle and become its spots */
+    const spots = Array.from({ length: 23 }, (_, i) => { const an = (i / 23) * Math.PI * 2 - Math.PI / 2; return `<circle cx="${(150 + 46 * Math.cos(an)).toFixed(1)}" cy="${(60 + 46 * Math.sin(an)).toFixed(1)}" r="3.2" style="animation-delay:${(1.5 + i * 0.03).toFixed(2)}s"/>`; }).join("");
+    const pd = (k, x, dl) => `<circle class="pt" cx="${x}" cy="60" r="16" fill="${C(k)}" style="--dx:${150 - x}px;animation-delay:${dl}s"/>`;
+    say("2b", "Phones swap paint for a clock.", "Real phones can’t mix paint. They use numbers on a clock instead. Same idea, different ingredients.", 1, 0.858,
+      `<svg class="p2c" viewBox="0 0 300 120" role="img" aria-label="Three paint colors turn into a clock with 23 spots">${pd("P", 40, 0.2)}${pd("A", 80, 0.35)}${pd("MA", 120, 0.5)}<g class="sp">${spots}</g><text x="150" y="64" text-anchor="middle">0–22</text></svg>`);
+    await hold(3600);
+  }
+  say("2b", "A hop means: multiply by 5, and move there.", "Start at 1. One hop: 1 × 5 = 5. Another: 5 × 5 = 25, but the clock stops at 22, so keep going around: 25 − 23 = 2." + T("Going around the clock is called <b>modular arithmetic</b>."), 1, 0.86,
     clockRun(t, t.g, (k) => k >= 3, (k, v, m) => `Hop ${k}: ${m}`, (k, v, m) => `Hop ${k}: ${m}. 3 hops land on ${v}.`));
   await hold(5200);
-  say("2b", "One way, like paint.", "Hopping forward is quick. But from where you land, nobody can tell how many hops it took without trying them one by one." + T("Easy forward, hard back: a <b>one‑way function</b>."), 1, 0.865,
+  say("2b", "Hopping is how phones mix paint.", "Mixing yellow with your secret color = hopping your secret number of times. The color you get = the spot you land on. Easy to do, impossible to undo." + T("Easy forward, hard back: a <b>one‑way function</b>."), 1, 0.865,
     `<div class="map two"><span class="h">paint</span><span>${sw(C("P"), "yellow")} + ${sw(C("A"), "secret")} → ${sw(C("MA"), "mix")}</span>
       <span class="h">clock</span><span><b>1</b>, hop × 5, <b>3</b> times → <b>10</b></span>
       <span class="h">easy</span><span>mix it · hop it</span>
@@ -3219,7 +3290,7 @@ async function story() {
     ["Both end with the same color", sw(C("S"), "shared color"), "Both land on the same spot: the shared key", `both land on <b>${t.sA}</b>`],
   ];
   for (let i = 0; i < ROWS.length; i++) {
-    const rows = ROWS.slice(0, i + 1).map(([pt, pd, ct, cd], j) => `<span class="${j < i ? "old" : "nw"}">${pd}<br><small>${pt}</small></span><span class="${j < i ? "old" : "nw"}">${cd}<br><small>${ct}</small></span>`).join("");
+    const [pt, pd, ct, cd] = ROWS[i], rows = `<span class="mnew big">${pd}<br><small>${pt}</small></span><span class="mnew big">${cd}<br><small>${ct}</small></span>`;
     say("2b", `Paint → clock, step ${i + 1} of ${ROWS.length}.`, "", 1, 0.87 + i * 0.002, `<div class="map g seq"><span class="h">paint</span><span class="h">clock</span>${rows}</div>`);
     await hold(i === ROWS.length - 1 ? 4200 : 3400);
   }
@@ -3252,6 +3323,7 @@ async function story() {
   say("2b", "Same names here.", "Private keys never leave the phone. Public keys cross. The shared key is made on each side." + T("The whole trick is called <b>Diffie–Hellman key exchange</b>."), 1, 1);
   await hold(4200);
 
+  mbox(0);
   /* ── 3 · seal: scramble the note with the shared secret ── */
   actor(A);
   bubble(A, [{ t: "txt", s: msg }]); bubble(B, [dot("S")]); bubble(Ev, [cp("MA"), cp("MB")]);
