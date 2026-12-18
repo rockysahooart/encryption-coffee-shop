@@ -92,6 +92,15 @@ html.labels .ref{display:block}
 .bub .msg i:nth-child(2){animation-delay:.2s}.bub .msg i:nth-child(3){animation-delay:.4s}
 /* Eve's bubble is hers alone: dark, red‑edged, the color of what she is doing */
 .bub.eve{box-shadow:0 0 0 2px var(--eve), 0 8px 22px rgba(0,0,0,.45)}
+@media (max-width:559px){
+  .bub{flex-wrap:wrap;justify-content:center;max-width:calc(50vw - 14px);row-gap:5px;column-gap:7px;border-radius:18px;padding:8px 12px}
+  .bub.eve{max-width:calc(100vw - 28px)}
+  .bub .nm{flex-basis:100%;border-right:0;padding:0;margin:0;justify-content:center;font-size:12px}
+  .bub .tx + .tx{border-left:0;padding-left:0}
+  .bub .tx{font-size:17px;text-align:center}
+  .bub .dl{font-size:10px}.bub .dl code{font-size:8.5px}
+}
+@media (max-width:359px){.bub{--dot:22px;row-gap:3px;padding:6px 10px}.bub .dl{font-size:9.5px}.bub .dl code{display:none}.bub .o{font-size:16px}}
 .bub.eve::after{filter:drop-shadow(0 2px 0 var(--eve))}
 .bub.eve .nm{color:#c4302f;border-right-color:rgba(255,107,94,.3)}
 .bub.eve .q,.bub.eve .ne{color:#c4302f}
@@ -2292,7 +2301,8 @@ function placeBubbles() {
     const el = BUB[k].el, P = PL[k]; if (!P.head) continue;
     const [hx, hy] = toStage(P.head);
     /* a bubble wider than the screen allows (long sums on a small phone) shrinks to fit, tail and all; w, h are what you see */
-    const W0 = el.offsetWidth, H0 = el.offsetHeight, f = Math.min(PS(), (r.width - 16) / (W0 * 1.1)), w = W0 * f, h = H0 * f;
+    const narrow = r.width < 560, maxW = narrow && k !== "E" ? (r.width - 36) / 2 : r.width - 16;
+    const W0 = el.offsetWidth, H0 = el.offsetHeight, f = Math.min(PS(), maxW / (W0 * (narrow ? 1.06 : 1.1))), w = W0 * f, h = H0 * f;
     let x = hx - w / 2 + (k === "A" ? -w * 0.18 : k === "B" ? w * 0.18 : 0);
     x = Math.max(8 + w * 0.05, Math.min(r.width - w - 8 - w * 0.05, x));   /* room for the pop-in's small overshoot */
     el.classList.toggle("off", hx < -10 || hx > r.width + 10 || hy < 0 || hy > r.height);
@@ -2300,8 +2310,16 @@ function placeBubbles() {
   }
   /* on a narrow screen Alice's and Bob's bubbles can meet in the middle: lift Bob's a row, its tail stretches */
   const a = pos.A, b = pos.B, ov = (p, q) => p && q && p.x < q.x + q.w + 14 && q.x < p.x + p.w + 14 && p.y < q.y + q.h && q.y < p.y + p.h;
+  /* phones: fixed slots. Eve sits furthest back, so hers is on top; Alice's left and Bob's right below it, tails reaching down to them */
+  if (r.width < 560) {
+    const e = pos.E, eOn = e && !BUB.E.el.classList.contains("empty") && !BUB.E.el.classList.contains("off");
+    const top = eOn ? minY + e.h + 12 : minY; if (eOn) e.y = minY;
+    if (a) { a.x = 8; a.y = Math.max(a.y, top); }
+    if (b) { b.x = r.width - b.w - 8; b.y = Math.max(b.y, top); }
+  } else {
   if (ov(a, b)) { b.y = a.y - b.h - 14; if (b.y < minY) { a.y += minY - b.y; b.y = minY; } }
   if (ov(pos.E, a) || ov(pos.E, b)) pos.E.y = Math.max(pos.E.y, Math.max(a.y + a.h, b.y + b.h) + 14);
+  }
   for (const k in pos) {
     const el = BUB[k].el, p = pos[k];
     /* scaled about its tail: place the unscaled box so the scaled one lands at (x, y) */
