@@ -300,11 +300,39 @@ html.cfocus #mbox,html.cfocus #bubs{opacity:.15;transition:opacity .4s}
 @media (prefers-reduced-motion:reduce){.map.pr .prc{animation:none}}
 @media (max-width:400px) and (max-height:760px){.card{zoom:.74}}
 @media (max-height:500px){.card:has(.map.pr),.card:has(.map.r6),.card:has(.ow.big){width:auto!important}.card > *{zoom:.74}.map.pr{--D:16px;gap:4px 8px;padding:6px 8px;margin-top:6px}.map.pr small{font-size:12px;line-height:1.15}.map.pr .h{font-size:11px}.nt{width:20px;height:15px}.by i{width:5px;height:14px}.card #sub{font-size:14px}}
-@media (min-width:700px) and (max-height:820px){.card:has(.map.pr),.card:has(.map.r6){zoom:.86}}
+/* animated explainer boxes, ~18% larger on desktop */
+@media (min-width:700px){
+ .card:has(.map.pr){width:min(640px,94vw)}.card:has(.r6){width:min(620px,94vw)}.card:has(.ow.big){width:min(660px,94vw)}
+ .map.pr{--D:36px;font-size:22px;gap:12px 18px;padding:16px}.map.pr small{font-size:20px}.map.pr .h,.map.r6 .h{font-size:19px}
+ .nt{width:40px;height:30px}.nt::before{top:8px;box-shadow:0 7px 0 currentColor}.by i{width:9px;height:28px}
+ .map.r6{--D:40px;font-size:25px}.map.r6 small{font-size:20px}
+ .mixa,.unmix{width:178px;height:84px}.mixa i,.unmix i{width:76px;height:76px}.mixa .m3,.unmix i{left:51px}
+ @keyframes mL{0%,12%{transform:none;opacity:1}38%{transform:translateX(51px);opacity:1}46%,100%{transform:translateX(51px);opacity:0}}
+ @keyframes mR{0%,12%{transform:none;opacity:1}38%{transform:translateX(-51px);opacity:1}46%,100%{transform:translateX(-51px);opacity:0}}
+ @keyframes uL{0%,15%{transform:none}35%,70%{transform:translateX(-40px)}88%,100%{transform:none}}
+ @keyframes uR{0%,15%{transform:none}35%,70%{transform:translateX(40px)}88%,100%{transform:none}}
+ .owb b{font-size:25px}.owb b small{font-size:22px}
+ .owc.ht svg{width:200px;height:200px}.hl{font-size:24px}.hf{font-size:28px}
+}
+@media (min-width:700px) and (max-height:820px){}
 @media (max-width:400px) and (max-height:660px){.card:has(.map.pr){zoom:.66}}
 @media (max-width:400px) and (min-height:761px){.card{zoom:.9}}
 @media (max-height:500px){.owc.ht{flex-direction:column;align-items:flex-start;gap:8px}.owc.ht svg{width:96px;height:96px}.hl{font-size:15px}.hf{font-size:16px}.map.r6,.map.pr{--D:20px;font-size:14px}.map.r6 small,.map.pr small{font-size:13px}.ow.big .mixa,.ow.big .unmix{transform:scale(.8);transform-origin:left center}}
 @media (min-width:1000px){#mbox{width:390px}#mbox .mbr{grid-template-columns:26px minmax(120px,1fr) auto}#mbox .mbl{overflow-wrap:normal}}
+.pt{display:flex;align-items:center;gap:10px;align-self:flex-start;margin-bottom:4px;padding:5px 12px 5px 5px;border-radius:999px;background:rgba(255,217,160,.1);border:1px solid rgba(255,217,160,.35);color:#ffd9a0;font:700 17px/1.2 var(--sans)}
+.pt b,.pti b,.pn{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:#ffd9a0;color:#1a1512;font:800 15px/1 var(--sans)}
+.pts{display:flex;flex-direction:column;gap:8px;margin:10px 0 4px}
+.pti{display:flex;align-items:center;gap:10px;font:700 20px/1.25 var(--sans);color:#f6f1e8;animation:hlIn .5s var(--d) both}
+@media (max-width:560px){.pt{font-size:14px}.pti{font-size:16px}.pt b,.pti b,.pn{width:22px;height:22px;font-size:13px}}
+@media (max-height:500px){.pts{gap:4px;margin:4px 0}.pti{font-size:14px}}
+/* short desktop windows: a big explainer box takes the middle of the screen over a dimmed café, like ME-19 */
+@media (min-width:700px) and (min-height:501px) and (max-height:860px){
+ html.boxed .stage::after{content:"";position:absolute;inset:0;background:rgba(8,6,5,.66);z-index:40;animation:cfIn .4s both}
+ html.boxed #bubs,html.boxed #mbox{opacity:.15;transition:opacity .4s}
+ html.boxed .card{position:fixed!important;inset:0 0 46px 0!important;margin:auto!important;height:fit-content;max-height:calc(100dvh - 70px);z-index:60}
+ html.boxed .card::before{display:none}}
+@media (max-height:500px){.owb{flex-wrap:wrap;gap:6px}.ow.big .mixa,.ow.big .unmix{width:116px;height:56px;transform:none}.ow.big .mixa i,.ow.big .unmix i{width:50px;height:50px}.ow.big .mixa .m3,.ow.big .unmix i{left:33px}.owb b{font-size:13px}.owb b small{font-size:12px}}
+@media (max-height:500px){.map.pr .prc.old small{display:none}.map.pr .prc.old{min-height:0}}
 .gl{margin:10px 0 14px;border:1px solid rgba(233,223,200,.18);border-radius:10px;padding:8px 12px}.gl summary{cursor:pointer;font-weight:600}.gl dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 2px}.gl dt{font:600 20px var(--mono);color:#f6f1e8}.gl dd{margin:0;color:#cfc6b8;line-height:1.4}
 .cs{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:3px;vertical-align:-1px}
 .note-t{font:600 17px var(--sans);fill:#2a2420;text-anchor:middle;pointer-events:none}
@@ -2092,6 +2120,7 @@ html.cfocus #mbox,html.cfocus #bubs{opacity:.15;transition:opacity .4s}
     <div class="scrim" id="scrim"></div>
   </div>
   <div class="card" id="card">
+    <div class="pt" id="pt" hidden></div>
     <div class="who none" id="who"><i></i><span></span></div>
     <h1 id="cap" tabindex="-1"></h1>
     <p id="sub"></p>
@@ -2661,12 +2690,18 @@ const REAL = [
   [/\b((?:Alice’s|Bob’s|her|his|their|your|a|the|both|Eve’s|copied) mix(?:es)?)\b(?! \(| in\b)/gi, "$1 (public key)"],
   [/\b(yellow)\b(?! \()/g, "$1 (public value)"],
 ];
+/* the three ideas the whole story turns on; the panel shows which one each moment belongs to */
+const POINTS = ["", "Keep a secret, send a mix", "Add your secret to theirs", "Eve has every mix, but no secret"];
+let PT = 0; const pt = (n) => { PT = n; };
+const ptList = () => `<span class="pts">${[1, 2, 3].map((n) => `<span class="pti" style="--d:${0.3 + n * 0.5}s"><b>${n}</b>${POINTS[n]}</span>`).join("")}</span>`;
 const realize = (h) => h.split(/(<[^>]*>)/).map((p) => p.startsWith("<") ? p : REAL.reduce((x, [re, to]) => x.replace(re, to), p)).join("");
 function say(ref, cap, sub = "", ch, f, fx = "") {
   navFrame(ref);
-  if (!/class="ic"/.test(cap + sub)) { cap = realize(cap); sub = realize(sub); }
+  if (!/class="ic"|class="pts"/.test(cap + sub)) { cap = realize(cap); sub = realize(sub); }
+  { const p = $("#pt"); p.hidden = !PT; if (PT) p.innerHTML = `<b>${PT}</b>${POINTS[PT]}`; }
   K.ref.textContent = ref; K.cap.innerHTML = cap; K.sub.innerHTML = sub; K.fx.innerHTML = fx; K.act.innerHTML = "";
   document.documentElement.classList.toggle("cardlit", /class="ow/.test(fx));
+  document.documentElement.classList.toggle("boxed", /class="(?:map (?:g seq x4 r6|pr)|ow big)/.test(fx));
   if (ch != null) progress(ch, f);
   K.sr.textContent = (CUR ? WHO[CUR][0].split(" ·")[0] + ". " : "") + cap + " " + K.sub.textContent + " " + K.fx.textContent;
   card.animate([{ opacity: 0.75 }, { opacity: 1 }], { duration: (RM || FF) ? 1 : 300 });
@@ -3413,14 +3448,15 @@ async function story() {
   say("EN-07", "Bob can’t read it either.", "He needs the same shared color." + T("Unscrambling is called <b>decryption</b>."), 0, 0.8);
   await hold(3000);
   actor(null);
-  say("EN-08", "They need the same shared color,", "without sending it." + T("Agreeing on a key like this is called a <b>key exchange</b>."), 0, 1);
+  say("EN-08", "They need the same shared color, without ever sending it.", "Three ideas make that work. Hold on to them:" + ptList() + T("Agreeing on a key like this is called a <b>key exchange</b>."), 0, 1);
   await hold(2800);
 
   /* ── 2 · meet: make the same color without sending it ── */
   keyReset();
   for (const k of [A, B, Ev]) { bubble(k, [dot("P", true)]); has("P", k); }
   mbox(1, "g");
-  say("ME-01", "Everyone can see yellow (public color).", T("Something everyone can see is <b>public</b>."), 1, 0.05);
+  pt(1);
+  say("ME-01", "Everyone can see yellow.", T("Something everyone can see is <b>public</b>."), 1, 0.05);
   await hold(2200);
   actor(A);
   say("ME-02", "Pick Alice’s secret color (private key).", T("A secret that never leaves the phone is called a <b>private key</b>."), 1, 0.12);
@@ -3433,12 +3469,12 @@ async function story() {
     actor(null);
     await send(A, C("A"), () => bubble(Ev, [dot("P"), cp("A", true)]), () => bubble(B, [dot("P"), dot("A", true)]), { hold0: 200, holdMid: 500 });
     actor(Ev, false);
-    say("ME-04", "Eve copied it.", "That’s why the secret color stays on the phone. Only a mix crosses. Let’s undo that.", 1, 0.2);
+    say("ME-04", "Eve copied it.", "So the secret color stays on the phone, and only a mix travels. Let’s undo that.", 1, 0.2);
     await hold(2400);
     bubble(Ev, [dot("P")]); bubble(B, [dot("P")]); bubble(A, [dot("P"), pv("A")]);
   }
   actor(A);
-  say("ME-05", "Mixing is easy. Unmixing is hard.", "Paint is just the picture. The phone’s math truly can’t be undone.", 1, 0.25, owBig(C("P"), C("A"), C("MA")));
+  say("ME-05", "Mixing is easy. Unmixing is hard.", "That’s why a mix is safe to send: no one can pull the secret back out. (Paint is only the picture; the phone’s math truly can’t be undone.)", 1, 0.25, owBig(C("P"), C("A"), C("MA")));
   await hold(3600);
   mbox(3, "A");
   say("ME-06", "Mix in the yellow to make a mix (public key).", T("The mix she’ll send is called a <b>public key</b>."), 1, 0.3);
@@ -3448,11 +3484,11 @@ async function story() {
   actor(B);
   bubble(B, [dot("P"), pv("B", true)]); has("B", "B");
   mbox(2, "b");
-  say("ME-07", "Bob picks his own secret color.", "Then he mixes in yellow, just like Alice did.", 1, 0.4);
+  say("ME-07", "Bob keeps a secret color of his own.", "He’ll mix in yellow too, just like Alice.", 1, 0.4);
   await hold(1600);
   bubble(B, [dot("P"), op("+"), pv("B"), op("="), dot("MB", true)]); has("MB", "B");
   mbox(3, "B");
-  say("ME-08", "Bob makes his mix.", "Yellow + Bob’s secret color = Bob’s mix. His secret stays on his phone.", 1, 0.42);
+  say("ME-08", "Bob makes his mix.", "Yellow + his secret color = his mix. The secret stays here; only the mix will travel.", 1, 0.42);
   await hold(3200);
   bubble(B, [pv("B"), dot("MB")]);
   actor(null);
@@ -3460,26 +3496,27 @@ async function story() {
     { from: A, c: C("MA"), onLand: () => { bubble(B, [pv("B"), dot("MA", true)]); has("MA", "B"); } },
     { from: B, c: C("MB"), onLand: () => { bubble(A, [pv("A"), dot("MB", true)]); has("MB", "A"); } },
   ], {
-    ready: () => { bubble(A, [pv("A"), dot("MA")]); bubble(B, [pv("B"), dot("MB")]); mbox(4, "E"); say("ME-09", "They swap. Eve copies both.", T("Copying what crosses a network is called <b>eavesdropping</b>."), 1, 0.45); },
+    ready: () => { bubble(A, [pv("A"), dot("MA")]); bubble(B, [pv("B"), dot("MB")]); mbox(4, "E"); say("ME-09", "They send only their mixes. Eve copies both.", T("Copying what crosses a network is called <b>eavesdropping</b>."), 1, 0.45); },
     hold0: 400, holdMid: 600,
     eve: () => { bubble(Ev, [dot("P"), cp("MA", true), cp("MB", true)]); has("MA", "E"); has("MB", "E"); },
   });
   actor(Ev, false);
-  say("ME-10", "Eve received both mixes.", "She copied Alice’s mix and Bob’s mix as they crossed. Neither secret color crossed.", 1, 0.5);
+  say("ME-10", "Eve now has both mixes.", "But neither secret color crossed. Keep a secret, send a mix.", 1, 0.5);
   await hold(2800);
   actor(A);
   mbox(5, "Ka");
-  say("ME-11", "Add Alice’s color to Bob’s mix.", "", 1, 0.55);
+  pt(2);
+  say("ME-11", "Add Alice’s secret color to Bob’s mix.", "", 1, 0.55);
   await mixPhone(A, { mix: C("S"), title: "Add your color", sub: "Bob sent you his mix. Drag your color onto it.", top: C("MB"), bottom: C("A"), mover: "bottom", from: "B", topL: "Bob’s mix", botL: "your color", resL: "yellow + Bob’s + yours", done: "All three paints are in it.", aria: "Alice's phone: add her color to Bob's mix" });
   await closePhone(A);
   bubble(A, [pv("A"), dot("S", true)]); has("S", "A");
-  actor(B); mbox(5, "Kb"); say("ME-12", "Bob adds his color to Alice’s mix.", "", 1, 0.6);
+  actor(B); mbox(5, "Kb"); say("ME-12", "Bob adds his secret color to Alice’s mix.", "", 1, 0.6);
   await hold(900); bubble(B, [dot("MA"), op("+"), pv("B"), op("="), dot("S", true)]); has("S", "B");
   await hold(1500);
   bubble(A, [cp("MB"), op("+"), pv("A"), op("="), { ...dot("S"), cls: "big" }]); bubble(B, [cp("MA"), op("+"), pv("B"), op("="), { ...dot("S"), cls: "big" }]);
   actor(null); pulse([A, B]);
   mbox(6, "S");
-  say("ME-13", "Same color. That’s their shared color (shared key).", "Both need it: Alice to scramble the note, Bob to unscramble it. Each has yellow + Alice’s + Bob’s. It never crossed." + T("This is called the <b>shared key</b>."), 1, 0.65);
+  say("ME-13", "Same color on both phones: their shared color.", "Each added their own secret to the other’s mix, so both hold yellow + Alice’s + Bob’s. It never crossed." + T("This is called the <b>shared key</b>."), 1, 0.65);
   await hold(3400);
   /* how both landed on the same color, row by row, in this session's paints */
   {
@@ -3499,7 +3536,7 @@ async function story() {
     for (let i = 0; i < R6.length; i++) {
       const [cap, ...cells] = R6[i];
       const rows = cells.map((c, n) => `<span class="mnew big${n === 0 ? " st" : ""}">${c}</span>`).join("");
-      say("ME-14", `Step ${i + 1} of 6: ${cap}`, i === R6.length - 1 ? "Alice: yellow + Bob’s + hers. Bob: yellow + Alice’s + his. Eve only has the mixes (public key), and can’t pull a secret color (private key) back out." : "", 1, 0.65 + i * 0.004,
+      say("ME-14", `Step ${i + 1} of 6: ${cap}`, i === R6.length - 1 ? "Add your secret to theirs, and you both get the same color. Eve has every mix, but no secret." : "", 1, 0.65 + i * 0.004,
         `<div class="map g seq x4 r6"><span class="h">step</span><span class="h">Alice</span><span class="h">Bob</span><span class="h">Eve sees</span>${rows}</div>`);
       await hold(i === R6.length - 1 ? 5600 : 3400);
     }
@@ -3511,11 +3548,12 @@ async function story() {
   say("ME-15", `Real names: a secret color <i class="ic" style="background:${C("A")}"></i> is a private key.`, `The mix <i class="ic" style="background:${C("MA")}"></i> you send is a public key. The color both make <i class="ic" style="background:${C("S")}"></i> is the shared key.`, 1, 0.7);
   await hold(4200);
   actor(Ev, false);
+  pt(3);
   say("ME-16", "Now you’re Eve. Make their color.", cls("Class: will it work?"), 1, 0.75);
   await mixPhone(Ev, { mix: C("E"), title: "Eve’s copies", sub: "Drag one onto the other.", top: C("MA"), bottom: C("MB"), mover: "top", topL: "Alice’s mix", botL: "Bob’s mix", resL: "Eve’s mix", compare: C("S"), done: "Not their color.", aria: "Eve's phone: mix her two copies" });
   await closePhone(Ev);
   bubble(Ev, [cp("MA"), op("+"), cp("MB"), op("="), { ...dot("E", true), cls: "big" }, { t: "ne" }, { ...dot("S"), cls: "big" }]);
-  say("ME-17", "Not the key. Her mix has yellow twice.", "With only 6 colors she could just guess. So phones use numbers.", 1, 0.85);
+  say("ME-17", "Wrong color. Eve has every mix, but no secret.", "Her mix has yellow twice and no secret color. With only 6 colors she could still guess, so phones use numbers.", 1, 0.85);
   await hold(3600);
   actor(null); bubble(Ev, []); bubble(A, []); bubble(B, []);
   const t = S.toy;
@@ -3525,14 +3563,16 @@ async function story() {
     /* paint turns into the clock: the three paints slide to the middle and become its spots */
     const spots = Array.from({ length: 23 }, (_, i) => { const an = (i / 23) * Math.PI * 2 - Math.PI / 2; return `<circle cx="${(150 + 46 * Math.cos(an)).toFixed(1)}" cy="${(60 + 46 * Math.sin(an)).toFixed(1)}" r="3.2" style="animation-delay:${(1.5 + i * 0.03).toFixed(2)}s"/>`; }).join("");
     const pd = (k, x, dl) => `<circle class="pt" cx="${x}" cy="60" r="16" fill="${C(k)}" style="--dx:${150 - x}px;animation-delay:${dl}s"/>`;
-    say("ME-18", "Phones swap paint for a clock.", "Real phones can’t mix paint. They use numbers on a clock instead. Same idea, different ingredients.", 1, 0.858,
+    say("ME-18", "Phones swap paint for a clock.", "Same three ideas, with numbers instead of colors. The secret is a number of hops.", 1, 0.858,
       `<svg class="p2c" viewBox="0 0 300 120" role="img" aria-label="Three paint colors turn into a clock with 23 spots">${pd("P", 40, 0.2)}${pd("A", 80, 0.35)}${pd("MA", 120, 0.5)}<g class="sp">${spots}</g><text x="150" y="64" text-anchor="middle">0–22</text></svg>`);
     await hold(3600);
   }
   spot(true);
+  pt(0);
   say("ME-19", "What’s a hop? Multiply by 5.", "Watch the dot." + T("Going around the clock is called <b>modular arithmetic</b>."), 1, 0.86, hopTeach(t));
   await hold(11500);
   spot(false);
+  pt(1);
   say("ME-20", "Hopping is how phones mix paint.", "Mixing yellow with your secret color = hopping your secret number of times. The color you get = the spot you land on. Easy to do, impossible to undo." + T("Easy forward, hard back: a <b>one‑way function</b>."), 1, 0.865,
     `<div class="map two"><span class="h">paint</span><span>${sw(C("P"), "yellow")} + ${sw(C("A"), "secret")} → ${sw(C("MA"), "mix")}</span>
       <span class="h">clock</span><span><b>1</b>, hop × 5, <b>3</b> times → <b>10</b></span>
@@ -3557,7 +3597,7 @@ async function story() {
 
   /* the real version: hops around a clock instead of paint. You do the hops, then you guess them as Eve */
   actor(A); bubble(A, [{ ...pv("A"), lab: `secret number <b>${t.a}</b>` }]); bubble(B, []); bubble(Ev, []);
-  say("ME-22", `Alice’s secret number is ${t.a}, so she hops ${t.a} times.`, `Each hop: multiply the number you’re on by 5. Bigger than 22? Take away 23 until it fits on the clock. Where she lands is the number she sends.`, 1, 0.88);
+  say("ME-22", `Alice keeps her secret number, ${t.a}, and hops ${t.a} times.`, `Each hop: multiply by 5; past 22, take away 23. Where she lands is the mix she sends.`, 1, 0.88);
   await clockGate(t, t.g, (k) => k >= t.a, (k, v, m) => m, (k, v, m) => `${m}. Alice sends ${v}.`, "Hop", "Hop the rest");
   bubble(A, [{ ...pv("A"), lab: `secret <b>${t.a}</b>` }, op("→"), { ...dot("MA"), lab: `I send <b>${t.A}</b>` }]);
   bubble(B, [{ ...pv("B"), lab: `secret <b>${t.b}</b>` }, op("→"), { ...dot("MB"), lab: `I send <b>${t.B}</b>` }]);
@@ -3565,8 +3605,9 @@ async function story() {
   await cross([
     { from: A, c: `num:${C("MA")}|${t.A}`, onLand: () => bubble(B, [{ ...pv("B"), lab: `secret <b>${t.b}</b>` }, { ...dot("MA"), lab: `from Alice <b>${t.A}</b>` }]) },
     { from: B, c: `num:${C("MB")}|${t.B}`, onLand: () => bubble(A, [{ ...pv("A"), lab: `secret <b>${t.a}</b>` }, { ...dot("MB"), lab: `from Bob <b>${t.B}</b>` }]) },
-  ], { ready: () => say("ME-23", "They swap numbers, just like they swapped mixes. Eve copies both.", `${t.A} is Alice’s mix as a number, ${t.B} is Bob’s.`, 1, 0.91), hold0: 300, holdMid: 400, eve: () => bubble(Ev, [{ ...cp("MA"), lab: `copied <b>${t.A}</b>` }, { ...cp("MB"), lab: `copied <b>${t.B}</b>` }]) });
+  ], { ready: () => say("ME-23", "They send only where they landed. Eve copies both.", `${t.A} is Alice’s mix as a number, ${t.B} is Bob’s.`, 1, 0.91), hold0: 300, holdMid: 400, eve: () => bubble(Ev, [{ ...cp("MA"), lab: `copied <b>${t.A}</b>` }, { ...cp("MB"), lab: `copied <b>${t.B}</b>` }]) });
   actor(Ev, false);
+  pt(3);
   say("ME-24", `You’re Eve. Hop until you land on ${t.A}. Count your tries.`, cls("Class: guess how many hops."), 1, 0.93);
   await clockGate(t, t.g, (k, v) => v === t.A, (k, v, m) => `Try ${k}: ${m}`, (k, v, m) => `Try ${k}: ${m}. Found it!`, "Hop", "Keep trying");
   say("ME-25", `Eve found Alice’s secret number: ${t.a} hops.`, "That was easy only because this clock has 23 spots. A real phone’s clock has so many spots (a number 78 digits long) that trying them all would take longer than the universe has existed." + T("Trying every answer is called a <b>brute‑force</b> attack."), 1, 0.96);
@@ -3575,7 +3616,8 @@ async function story() {
   bubble(B, [{ ...dot("MA"), lab: `Alice’s <b>${t.A}</b>` }, op("+"), { ...pv("B"), lab: `hop ${t.b} times` }, op("="), { ...dot("S"), lab: `our key <b>${t.sB}</b>` }]);
   bubble(Ev, [{ ...cp("MA"), lab: `copied <b>${t.A}</b>` }, { ...cp("MB"), lab: `copied <b>${t.B}</b>` }, { t: "q" }]);
   actor(null); pulse([A, B]);
-  say("ME-26", `Both land on ${t.sA}: the shared key.`, "Same as the paint: each adds their own secret to what they received.", 1, 1,
+  pt(2);
+  say("ME-26", `Add your secret to theirs: both land on ${t.sA}.`, "Each hops its own secret number of times from the other’s spot. That spot is the shared key.", 1, 1,
     PR([pmg(["MB", "A"], "S", 0.4) + sm("Alice: Bob’s mix + her secret color"), sm(`Alice: start at ${t.B}, hop ${t.a} times → <b>${t.sA}</b>`)],
        [pmg(["MA", "B"], "S", 0.4) + sm("Bob: Alice’s mix + his secret color"), sm(`Bob: start at ${t.A}, hop ${t.b} times → <b>${t.sB}</b>`)],
        [pd("S") + sm("the same color"), sm(`the same spot: <b>${t.sA}</b>`)]).replace("In paint", "Paint").replace("On the phone", "Clock"));
@@ -3583,14 +3625,16 @@ async function story() {
   bubble(A, [{ ...pv("A"), lab: `private key <b>${t.a}</b>` }, { ...dot("MA"), lab: `public key <b>${t.A}</b>` }, { ...dot("S"), lab: `shared key <b>${t.sA}</b>` }]);
   bubble(B, [{ ...pv("B"), lab: `private key <b>${t.b}</b>` }, { ...dot("MB"), lab: `public key <b>${t.B}</b>` }, { ...dot("S"), lab: `shared key <b>${t.sB}</b>` }]);
   bubble(Ev, [{ ...cp("MA"), lab: `public key <b>${t.A}</b>` }, { ...cp("MB"), lab: `public key <b>${t.B}</b>` }, { t: "q" }]);
-  say("ME-27", "Same names here.", "Private keys never leave the phone. Public keys cross. The shared key is made on each side." + T("The whole trick is called <b>Diffie–Hellman key exchange</b>."), 1, 1);
+  pt(0);
+  say("ME-27", "The same three ideas, with their real names.", ptList().replace(POINTS[1], "Keep your private key, send your public key").replace(POINTS[2], "Add your private key to their public key: the same shared key").replace(POINTS[3], "Eve has both public keys, but no private key") + T("The whole trick is called <b>Diffie–Hellman key exchange</b>."), 1, 1);
   await hold(4200);
 
   mbox(0);
   /* ── 3 · seal: scramble the note with the shared secret ── */
   actor(A);
   bubble(A, [{ t: "txt", s: msg }]); bubble(B, [dot("S")]); bubble(Ev, [cp("MA"), cp("MB")]);
-  say("SE-01", "Alice scrambles her note with the shared key.", "", 2, 0.3);
+  pt(0);
+  say("SE-01", "Now they use what they made.", "Alice scrambles her note with the shared key.", 2, 0.3);
   await hold(1200);
   bubble(A, [{ t: "txt", s: msg }, op("+"), dot("S"), op("→"), { t: "cov", c: C("S") }]);
   await hold(2600);
@@ -3602,11 +3646,13 @@ async function story() {
   /* ── 4 · send: the covered note crosses, and Eve copies it the way she copied the mixes ── */
   actor(A);
   bubble(A, [{ t: "blk" }]); bubble(B, [dot("S")]); bubble(Ev, [cp("MA"), cp("MB")]);
+  pt(0);
   say("SD-01", "Alice sends the covered note across the café.", T("A chunk of data sent over a network is called a <b>packet</b>."), 3, 0.3,
     PR([nt() + `<b class="pl">+</b>` + pd("S") + ar + nt(1), sm("message + shared key →") + by()], [nt(1) + sm("the covered note travels"), by() + sm("the scrambled bytes travel")]));
-  await send(A, "bytes", () => bubble(Ev, [cp("MA"), cp("MB"), { t: "blk" }, { t: "q" }]), () => bubble(B, [dot("S"), { t: "blk" }]), { hold0: 300, holdMid: 600, mid: () => { actor(Ev, false); say("SD-02", "Eve copies it, the same way she copied the mixes.", "", 3, 0.6,
+  await send(A, "bytes", () => bubble(Ev, [cp("MA"), cp("MB"), { t: "blk" }, { t: "q" }]), () => bubble(B, [dot("S"), { t: "blk" }]), { hold0: 300, holdMid: 600, mid: () => { actor(Ev, false); pt(3); say("SD-02", "Eve copies it, the same way she copied the mixes.", "Eve has every mix and the covered note, but no secret.", 3, 0.6,
     PR([pd("P") + pd("MA", "cp") + pd("MB", "cp") + nt(1), sm("public value, both public keys, the scrambled bytes")], [`<span class="no">${pd("S")}</span>` + sm("no shared color"), sm("no shared key: it never crossed")])); } });
   actor(B);
+  pt(2);
   {
     const ROWS = [
       ["Bob gets the same covered note.", [nt(1) + sm("the covered note arrives"), by() + sm("the scrambled bytes arrive")]],
@@ -3625,17 +3671,19 @@ async function story() {
   /* ── 5 · open: only the shared color unscrambles it ── */
   actor(Ev, false);
   bubble(A, [dot("S")]); bubble(Ev, [cp("MA"), cp("MB"), { t: "blk" }]); bubble(B, [dot("S"), { t: "blk" }]);
+  pt(3);
   say("OP-01", "You’re Eve. Unscramble it.", cls("Class: which color should she try first?"), 4, 0.2);
   await lensPhone(Ev, { title: "Eve’s copy", sub: "Drag a color onto the note.", noise: C("S"), targetL: "scrambled note", note: msg, need: 2,
     lenses: [{ c: C("E"), label: "Eve’s mix" }, { c: C("MA"), label: "Alice’s mix" }, { c: C("MB"), label: "Bob’s mix" }, { c: C("P"), label: "yellow" }],
     done: "None of her colors work.", aria: "Eve's phone: try her colors on the scrambled note" });
   await closePhone(Ev);
   bubble(Ev, [{ t: "blk", tag: "bad" }]);
-  say("OP-02", "Nothing works for Eve.", "", 4, 0.4,
+  say("OP-02", "Nothing works. Eve has every mix, but no secret.", "", 4, 0.4,
     PR([pd("E") + `<b class="pl">≠</b>` + pd("S") + sm("none of her colors is the shared color"), sm("none of her keys is the shared key")], [nt(1) + sm("the paint stays on"), sm("wrong key → the phone gives back nothing at all")]));
   await hold(4400);
   actor(B);
-  say("OP-03", "Now Bob.", "", 4, 0.5,
+  pt(2);
+  say("OP-03", "Now Bob, with the shared color he made himself.", "", 4, 0.5,
     PR([pd("S") + ar + nt(1) + sm("the matching color lifts the paint"), sm("shared key + scrambled bytes → the message")]));
   await lensPhone(B, { title: "Bob’s copy", sub: "Drag the shared color onto the note.", noise: C("S"), targetL: "scrambled note", note: msg,
     lenses: [{ c: C("S"), label: "shared key", ok: true }], done: "It unscrambles.", aria: "Bob's phone: unscramble the note with the shared color" });
@@ -3657,11 +3705,11 @@ async function story() {
   actor(null);
   bubble(A, [pv("A"), dot("S"), { t: "ns" }]); bubble(B, [pv("B"), dot("S"), { t: "ns" }]);
   bubble(Ev, [cp("P"), cp("MA"), cp("MB"), { t: "blk", tag: "bad" }]);
-  say("OP-06", "Eve copied everything. She still can’t read it.", "", 4, 1,
-    PR([pd("A") + sm("secret color: never left the phone"), sm("private key: never sent")],
-       [pd("MA") + sm("mix: crossed, Eve copied it"), sm("public key: sent in the open")],
-       [pd("S") + sm("shared color: made on each phone"), sm("shared key: never sent")],
-       [nt(1) + sm("covered note: crossed, still unreadable"), sm("ciphertext: useless without the key")]));
+  pt(0);
+  say("OP-06", "Eve copied everything. She still can’t read it.", "The whole trick, in three ideas:", 4, 1,
+    PR([`<b class="pn">1</b>` + pd("A") + ar + pd("MA") + sm("Keep a secret color, send a mix"), sm("Keep your private key, send your public key")],
+       [`<b class="pn">2</b>` + pmg(["MB", "A"], "S", 3.2) + sm("Add your secret to their mix: the same color"), sm("Your private key + their public key = the same shared key")],
+       [`<b class="pn">3</b>` + pd("MA", "cp") + pd("MB", "cp") + `<span class="no">${pd("A")}</span>` + sm("Eve has every mix, but no secret"), sm("Eve has both public keys, but no private key, so no shared key")]));
   const r = document.createElement("button"); r.className = "btn"; r.textContent = "Start over"; r.id = "restart"; r.onclick = () => { sessionStorage.removeItem(NAVKEY); location.reload(); }; K.act.appendChild(r);
   const m = document.createElement("button"); m.className = "link"; m.textContent = "All the math"; m.id = "mathsb"; m.onclick = showMaths; K.act.appendChild(m);
   placeCard();
