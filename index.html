@@ -202,6 +202,7 @@ html.labels .ref{display:block}
 .ph-body:has(> .pal){display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}
 @media (max-width:559px){.kc .kt{display:none}}
 .ntag{position:absolute;padding:3px 9px;border-radius:999px;background:rgba(20,16,14,.82);border:1px solid var(--nc);color:var(--nc);font:700 11px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;pointer-events:none;z-index:0;white-space:nowrap}
+.ic{display:inline-block;width:.9em;height:.9em;border-radius:50%;vertical-align:-.08em;margin:0 .15em;box-shadow:0 0 0 1.5px rgba(246,241,232,.55)}
 .gl{margin:10px 0 14px;border:1px solid rgba(233,223,200,.18);border-radius:10px;padding:8px 12px}.gl summary{cursor:pointer;font-weight:600}.gl dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0 2px}.gl dt{font:600 14px var(--mono);color:#f6f1e8}.gl dd{margin:0;color:#cfc6b8;line-height:1.4}
 .cs{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:3px;vertical-align:-1px}
 .note-t{font:600 13px var(--sans);fill:#2a2420;text-anchor:middle;pointer-events:none}
@@ -243,7 +244,7 @@ html.labels .ref{display:block}
 .pal button:hover{transform:scale(1.06)}
 .pal .sw{display:grid;justify-items:center;gap:7px}.pal .sw button{width:100%}.pal .sw code{font:600 12px var(--mono);color:#cfc6b8;letter-spacing:.02em}
 .ph-foot{flex-direction:column;gap:8px}.ph-foot .hx{font:600 15px var(--mono);color:#cfc6b8;white-space:nowrap}.ph-foot code{font:inherit;color:#f6f1e8}.ph-foot code.live{display:inline-block;min-width:7ch;text-align:left}
-.map{font-family:var(--sans);display:grid;grid-template-columns:auto auto;gap:6px 14px;margin-top:10px;font-size:13px;line-height:1.3}.map b{font-weight:600;color:var(--ink,#f6f1e8)}.map span{color:#cfc6b8}.map .h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9b9186}.map.two .h{align-self:center}.map.g{gap:10px 16px}.map.g > span{line-height:1.35}.map b{font-weight:700}.mp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.mp i{width:13px;height:13px;border-radius:50%;display:inline-block}
+.map{font-family:var(--sans);display:grid;grid-template-columns:auto auto;gap:6px 14px;margin-top:10px;font-size:13px;line-height:1.3}.map b{font-weight:600;color:var(--ink,#f6f1e8)}.map span{color:#cfc6b8}.map .h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9b9186}.map.two .h{align-self:center}.map.g{gap:10px 16px}.map.seq .old{opacity:.38}.map.seq .nw{animation:mapIn .5s ease both}.map.seq small{font-size:.82em;color:#cfc6b8}@keyframes mapIn{from{opacity:0;transform:translateY(6px)}}.map.g > span{line-height:1.35}.map b{font-weight:700}.mp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.mp i{width:13px;height:13px;border-radius:50%;display:inline-block}
 @media (max-height:500px){.map{font-size:11px;gap:2px 10px;margin-top:4px}}
 .grab,.lens{cursor:grab}.grab:active,.lens:active,html.dragging,html.dragging *{cursor:grabbing!important}.grab:focus{outline:none}.grab.kb .rim{stroke:var(--act);stroke-width:3}
 .plate-l{font:500 8px var(--sans);fill:#98989d;text-anchor:middle}
@@ -2497,8 +2498,17 @@ function xorRow() {
   return `<span class="xr" aria-label="Note bytes mixed with key bytes give scrambled bytes; scrambled plus the same key gives the note back">` +
     lt + row("note", P) + row("+ key", Kx) + `<i class="t"></i>` + row("scrambled", Cx, "z") + row("+ key", P) + `</span>`;
 }
+/* every analogy word carries its real name in parentheses */
+const REAL = [
+  [/\b(secret colors?)\b(?! \()/g, "$1 (private key)"],
+  [/\b(shared colors?)\b(?! \()/g, "$1 (shared key)"],
+  [/\b((?:Alice’s|Bob’s|her|his|their|your|a|the|both|Eve’s|copied) mix(?:es)?)\b(?! \(| in\b)/gi, "$1 (public key)"],
+  [/\b(yellow)\b(?! \()/g, "$1 (public value)"],
+];
+const realize = (h) => h.split(/(<[^>]*>)/).map((p) => p.startsWith("<") ? p : REAL.reduce((x, [re, to]) => x.replace(re, to), p)).join("");
 function say(ref, cap, sub = "", ch, f, fx = "") {
-  K.ref.textContent = ref; K.cap.textContent = cap; K.sub.innerHTML = sub; K.fx.innerHTML = fx; K.act.innerHTML = "";
+  if (!/class="ic"/.test(cap + sub)) { cap = realize(cap); sub = realize(sub); }
+  K.ref.textContent = ref; K.cap.innerHTML = cap; K.sub.innerHTML = sub; K.fx.innerHTML = fx; K.act.innerHTML = "";
   document.documentElement.classList.toggle("cardlit", /class="ow/.test(fx));
   if (ch != null) progress(ch, f);
   K.sr.textContent = (CUR ? WHO[CUR][0].split(" ·")[0] + ". " : "") + cap + " " + K.sub.textContent + " " + K.fx.textContent;
@@ -3116,7 +3126,7 @@ async function story() {
   /* ── 2 · meet: make the same color without sending it ── */
   keyReset();
   for (const k of [A, B, Ev]) { bubble(k, [dot("P", true)]); has("P", k); }
-  say("2a", "Everyone can see yellow.", T("Something everyone can see is <b>public</b>."), 1, 0.05);
+  say("2a", "Everyone can see yellow (public color).", T("Something everyone can see is <b>public</b>."), 1, 0.05);
   await hold(2200);
   actor(A);
   say("2a", "Pick Alice’s secret color (private key).", T("A secret that never leaves the phone is called a <b>private key</b>."), 1, 0.12);
@@ -3136,7 +3146,7 @@ async function story() {
   actor(A);
   say("2a", "Mixing is easy. Unmixing is hard.", "Paint is just the picture. The phone’s math truly can’t be undone.", 1, 0.25, owPaint(C("P"), C("A"), C("MA")));
   await hold(3600);
-  say("2a", "Mix in the yellow.", T("The mix she’ll send is called a <b>public key</b>."), 1, 0.3);
+  say("2a", "Mix in the yellow to make a mix (public key).", T("The mix she’ll send is called a <b>public key</b>."), 1, 0.3);
   await mixPhone(A, { mix: C("MA"), title: "Mix in yellow", sub: "Drag the yellow onto your color.", top: C("P"), bottom: C("A"), mover: "top", topL: "yellow", botL: "your color", resL: "your mix", done: "Mixed. Safe to send.", aria: "Alice's phone: mix yellow into her color" });
   await closePhone(A);
   bubble(A, [pv("A"), dot("MA", true)]); has("MA", "A");
@@ -3170,13 +3180,13 @@ async function story() {
   await hold(1500);
   bubble(A, [cp("MB"), op("+"), pv("A"), op("="), { ...dot("S"), cls: "big" }]); bubble(B, [cp("MA"), op("+"), pv("B"), op("="), { ...dot("S"), cls: "big" }]);
   actor(null); pulse([A, B]);
-  say("2a", "Same color. That’s their key.", "Both need it: Alice to scramble the note, Bob to unscramble it. Each has yellow + Alice’s + Bob’s. It never crossed." + T("This is called the <b>shared key</b>."), 1, 0.65);
+  say("2a", "Same color. That’s their shared color (shared key).", "Both need it: Alice to scramble the note, Bob to unscramble it. Each has yellow + Alice’s + Bob’s. It never crossed." + T("This is called the <b>shared key</b>."), 1, 0.65);
   await hold(3400);
   /* the real names, once the picture has done its work */
   bubble(A, [{ ...pv("A"), lab: "private key" }, { ...dot("MA"), lab: "public key" }, { ...dot("S"), lab: "shared key" }]);
   bubble(B, [{ ...pv("B"), lab: "private key" }, { ...dot("MB"), lab: "public key" }, { ...dot("S"), lab: "shared key" }]);
   actor(null);
-  say("2a", "Real names: a secret color is a private key.", "The mix you send is a public key. The color both make is the shared key.", 1, 0.7);
+  say("2a", `Real names: a secret color <i class="ic" style="background:${C("A")}"></i> is a private key.`, `The mix <i class="ic" style="background:${C("MA")}"></i> you send is a public key. The color both make <i class="ic" style="background:${C("S")}"></i> is the shared key.`, 1, 0.7);
   await hold(4200);
   actor(Ev, false);
   say("2a", "Now you’re Eve. Make their color.", cls("Class: will it work?"), 1, 0.75);
@@ -3198,13 +3208,21 @@ async function story() {
       <span class="h">easy</span><span>mix it · hop it</span>
       <span class="h">hard</span><span>unmix it · un‑hop it</span></div>`);
   await hold(5200);
-  say("2b", "Here’s how each paint step turns into a number step.", "", 1, 0.87,
-    `<div class="map g"><span class="h">paint</span><span class="h">numbers</span>
-      <span>${sw(C("P"), "yellow")}<br>everyone can see it</span><span>start at <b>1</b>, hop by <b>× 5</b><br>everyone knows this</span>
-      <span>${sw(C("A"), "Alice’s secret color")}<br>never leaves her phone</span><span>Alice’s secret number: <b>${t.a}</b><br>she hops ${t.a} times</span>
-      <span>${sw(C("MA"), "Alice’s mix")}<br>she sends this</span><span>where she lands: <b>${t.A}</b><br>she sends this</span>
-      <span>${sw(C("S"), "the shared color")}<br>both make it</span><span>the number both land on<br>you’ll see it soon</span></div>`);
-  await hold(5200);
+  /* the map, one pair at a time: paint on the left, the clock on the right */
+  const ROWS = [
+    ["Yellow, which everyone has", sw(C("P"), "yellow"), "The clock and the × 5 hop, which everyone knows", `spots <b>0–${t.p - 1}</b>, hop <b>× ${t.g}</b>`],
+    ["Your secret color", sw(C("A"), "secret color"), "Your secret number of hops", `a = <b>${t.a}</b>: hop ${t.a} times`],
+    ["Mixing yellow with your secret", `${sw(C("P"), "")} + ${sw(C("A"), "")} → ${sw(C("MA"), "")}`, `Hopping ${t.a} times from 1`, `<b>1</b> → hop × ${t.g}, ${t.a} times`],
+    ["The mix you send", sw(C("MA"), "mix"), "The spot you land on", `A = <b>${t.A}</b>`],
+    ["You can’t unmix paint to get the secret color", `${sw(C("MA"), "")} → ? `, "You can’t tell from the landing spot how many hops it took", `<b>${t.A}</b> → ? hops`],
+    ["Adding your secret color to the other person’s mix", `${sw(C("MB"), "")} + ${sw(C("A"), "")} → ${sw(C("S"), "")}`, "Starting from their landing spot, hopping your own secret number of times", `start at B = <b>${t.B}</b>, hop ${t.a} times`],
+    ["Both end with the same color", sw(C("S"), "shared color"), "Both land on the same spot: the shared key", `both land on <b>${t.sA}</b>`],
+  ];
+  for (let i = 0; i < ROWS.length; i++) {
+    const rows = ROWS.slice(0, i + 1).map(([pt, pd, ct, cd], j) => `<span class="${j < i ? "old" : "nw"}">${pd}<br><small>${pt}</small></span><span class="${j < i ? "old" : "nw"}">${cd}<br><small>${ct}</small></span>`).join("");
+    say("2b", `Paint → clock, step ${i + 1} of ${ROWS.length}.`, "", 1, 0.87 + i * 0.002, `<div class="map g seq"><span class="h">paint</span><span class="h">clock</span>${rows}</div>`);
+    await hold(i === ROWS.length - 1 ? 4200 : 3400);
+  }
 
   /* the real version: hops around a clock instead of paint. You do the hops, then you guess them as Eve */
   actor(A); bubble(A, [{ ...pv("A"), lab: `secret number <b>${t.a}</b>` }]); bubble(B, []); bubble(Ev, []);
