@@ -97,10 +97,13 @@ html.labels .ref{display:block}
   .bub.eve{max-width:calc(100vw - 28px)}
   .bub .nm{flex-basis:100%;border-right:0;padding:0;margin:0;justify-content:center;font-size:12px}
   .bub .tx + .tx{border-left:0;padding-left:0}
-  .bub .tx{font-size:17px;text-align:center}
-  .bub .dl{font-size:10px}.bub .dl code{font-size:8.5px}
+  .bub{--dot:24px}.bub .tx{font-size:15px;text-align:center}.bub .o{font-size:16px}
+  .bub .dl{font-size:9.5px}.bub .dl code{font-size:8px}
 }
-@media (max-width:359px){.bub{--dot:22px;row-gap:3px;padding:6px 10px}.bub .dl{font-size:9.5px}.bub .dl code{display:none}.bub .o{font-size:16px}}
+@media (max-width:359px){.bub{--dot:20px;row-gap:3px;column-gap:5px;padding:6px 9px}.bub .dl{font-size:8.5px}.bub .dl code{font-size:7.5px}.bub .tx{font-size:14px}}
+.bub.lt::after{display:none}
+.bub > svg.tail{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;z-index:-1;pointer-events:none}
+.bub > svg.tail path{fill:var(--paper)}.bub.eve > svg.tail path{stroke:var(--eve);stroke-width:2}
 .bub.eve::after{filter:drop-shadow(0 2px 0 var(--eve))}
 .bub.eve .nm{color:#c4302f;border-right-color:rgba(255,107,94,.3)}
 .bub.eve .q,.bub.eve .ne{color:#c4302f}
@@ -127,8 +130,8 @@ html.labels .ref{display:block}
 #art-room,#art-bar,#art-router,#cafe .netg{transition:filter .5s,opacity .5s}
 .bub{transition:opacity .45s}
 #art-room,#art-bar,#art-router{filter:brightness(.68) saturate(.8)}
-.lit #art-room,.lit #art-bar,.lit #art-router,.sendlit #art-room,.sendlit #art-bar,.sendlit #art-router{filter:brightness(.46) saturate(.7)}
-.lit:not(.sendlit) .bub:not(.cur){opacity:.42}
+.lit #art-room,.lit #art-bar,.lit #art-router,.sendlit #art-room,.sendlit #art-bar,.sendlit #art-router{filter:brightness(.3) saturate(.55)}
+.lit:not(.sendlit) .bub:not(.cur){opacity:.28}
 .lit:not(.sendlit) #cafe .netg{opacity:.5}
 .cardlit #cafe{filter:brightness(.5) saturate(.7);transition:filter .5s}
 .cardlit .bub{opacity:.35}
@@ -197,6 +200,7 @@ html.labels .ref{display:block}
 .ph-body:has(> .pal){display:flex;flex-direction:column;justify-content:center;padding-bottom:40px}
 @media (max-width:559px){.kc .kt{display:none}}
 .note-t{font:600 13px var(--sans);fill:#2a2420;text-anchor:middle;pointer-events:none}
+.note-t.scr{font-family:var(--mono);paint-order:stroke;stroke:#f6f1e8;stroke-width:3px;stroke-linejoin:round}
 .cmp-ne{font:600 22px var(--sans);fill:#ff6b5e;text-anchor:middle}
 .guide .g-ln{stroke:#f3ead8;stroke-width:2.4;stroke-dasharray:5 6;opacity:.85;animation:gflow 1s linear infinite}
 @keyframes gflow{to{stroke-dashoffset:-11}}
@@ -224,7 +228,7 @@ html.labels .ref{display:block}
   .present .owc span{font-size:1.35em}
   .present .owc svg{width:11em;height:11em}
   .present #cafe{filter:brightness(1.3) contrast(1.06)}
-  .present.lit .bub:not(.cur){opacity:.72}
+  .present.lit .bub:not(.cur){opacity:.55}
   .present.cardlit #cafe{filter:brightness(.8)}
   .present #adv{width:64px;height:64px;font-size:42px;right:30px;top:30px}
 }
@@ -232,6 +236,10 @@ html.labels .ref{display:block}
 .pal{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:32px 18px}
 .pal button{aspect-ratio:1;border-radius:50%;border:0;background:var(--c);box-shadow:inset -6px -9px 14px rgba(0,0,0,.3), inset 6px 6px 12px rgba(255,255,255,.3);min-width:44px;transition:transform .15s}
 .pal button:hover{transform:scale(1.06)}
+.pal .sw{display:grid;justify-items:center;gap:7px}.pal .sw button{width:100%}.pal .sw code{font:600 12px var(--mono);color:#cfc6b8;letter-spacing:.02em}
+.ph-foot{flex-direction:column;gap:8px}.ph-foot .hx{font:600 15px var(--mono);color:#cfc6b8;white-space:nowrap}.ph-foot code{font:inherit;color:#f6f1e8}.ph-foot code.live{display:inline-block;min-width:7ch;text-align:left}
+.map{font-family:var(--sans);display:grid;grid-template-columns:auto auto;gap:6px 14px;margin-top:10px;font-size:13px;line-height:1.3}.map b{font-weight:600;color:var(--ink,#f6f1e8)}.map span{color:#cfc6b8}.map .h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#9b9186}.map.two .h{align-self:center}.map b{font-weight:700}.mp{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.mp i{width:13px;height:13px;border-radius:50%;display:inline-block}
+@media (max-height:500px){.map{font-size:11px;gap:2px 10px;margin-top:4px}}
 .grab,.lens{cursor:grab}.grab:active,.lens:active,html.dragging,html.dragging *{cursor:grabbing!important}.grab:focus{outline:none}.grab.kb .rim{stroke:var(--act);stroke-width:3}
 .plate-l{font:500 8px var(--sans);fill:#98989d;text-anchor:middle}
 .bub.hx{padding-top:8px;padding-bottom:8px;border-radius:22px}
@@ -2310,12 +2318,16 @@ function placeBubbles() {
   }
   /* on a narrow screen Alice's and Bob's bubbles can meet in the middle: lift Bob's a row, its tail stretches */
   const a = pos.A, b = pos.B, ov = (p, q) => p && q && p.x < q.x + q.w + 14 && q.x < p.x + p.w + 14 && p.y < q.y + q.h && q.y < p.y + p.h;
-  /* phones: fixed slots. Eve sits furthest back, so hers is on top; Alice's left and Bob's right below it, tails reaching down to them */
-  if (r.width < 560) {
+  /* phones: Alice's bubble sits just above Alice on the left, Bob's above Bob on the right; Eve sits furthest back,
+     so if hers would meet theirs it goes above them. Each tail reaches its owner. */
+  const narrow = r.width < 560;
+  if (narrow) {
     const e = pos.E, eOn = e && !BUB.E.el.classList.contains("empty") && !BUB.E.el.classList.contains("off");
-    const top = eOn ? minY + e.h + 12 : minY; if (eOn) e.y = minY;
-    if (a) { a.x = 8; a.y = Math.max(a.y, top); }
-    if (b) { b.x = r.width - b.w - 8; b.y = Math.max(b.y, top); }
+    if (a) a.x = 8; if (b) b.x = r.width - b.w - 8;
+    if (eOn) {
+      const hit = [a, b].filter((q) => q && !BUB[q === a ? "A" : "B"].el.classList.contains("empty") && ov(e, q));
+      if (hit.length) { e.y = Math.min(...hit.map((q) => q.y)) - e.h - 10; if (e.y < minY) { const d = minY - e.y; e.y = minY; hit.forEach((q) => (q.y += d)); } }
+    }
   } else {
   if (ov(a, b)) { b.y = a.y - b.h - 14; if (b.y < minY) { a.y += minY - b.y; b.y = minY; } }
   if (ov(pos.E, a) || ov(pos.E, b)) pos.E.y = Math.max(pos.E.y, Math.max(a.y + a.h, b.y + b.h) + 14);
@@ -2327,6 +2339,14 @@ function placeBubbles() {
     el.style.scale = p.f !== 1 ? String(p.f) : "";
     el.style.left = p.x - tx * (1 - p.f) + "px"; el.style.top = p.y + p.h - p.H0 + "px";
     el.style.setProperty("--tx", tx + "px");
+    let tl = el.querySelector(":scope > svg.tail");
+    el.classList.toggle("lt", narrow);
+    if (narrow) {
+      if (!tl) { tl = document.createElementNS(NS, "svg"); tl.setAttribute("class", "tail"); tl.appendChild(document.createElementNS(NS, "path")); el.appendChild(tl); }
+      const [hx, hy] = toStage(PL[k].head), Lp = p.x - tx * (1 - p.f), Tp = p.y + p.h - p.H0;
+      const lx = tx + (hx - Lp - tx) / p.f, ly = p.H0 + (hy - 4 - Tp - p.H0) / p.f, bx = Math.max(22, Math.min(p.W0 - 22, lx));
+      tl.firstChild.setAttribute("d", ly > p.H0 + 4 ? `M${bx - 8},${p.H0 - 1} L${lx},${ly} L${bx + 8},${p.H0 - 1}` : "");
+    } else if (tl) tl.remove();
     BUB[k].vr = { left: r.left + p.x, top: r.top + p.y, right: r.left + p.x + p.w, bottom: r.top + p.y + p.h };   /* where it settles, whatever its pop-in is doing now */
   }
 }
@@ -2336,8 +2356,8 @@ let CUR = null;
 let SENDING = false;
 function actor(k, cam = true) {
   CUR = k; L.spot.innerHTML = "";
-  for (const j of ["A", "B", "E"]) { PL[j].g.style.transition = "filter .5s"; PL[j].g.style.filter = !k || j === k ? "none" : "brightness(.42) saturate(.55)"; }
-  if (k) { const [x, y] = PL[k].base; E("ellipse", { cx: x, cy: y - 40, rx: 190, ry: 110, fill: radial(k === "E" ? "#e5484d" : "#ffd9a0", 0.22) }, L.spot); }
+  for (const j of ["A", "B", "E"]) { PL[j].g.style.transition = "filter .5s"; PL[j].g.style.filter = !k || j === k ? "none" : "brightness(.26) saturate(.4)"; }
+  if (k) { const [x, y] = PL[k].base; E("ellipse", { cx: x, cy: y - 40, rx: 190, ry: 110, fill: radial(k === "E" ? "#e5484d" : "#ffd9a0", 0.32) }, L.spot); }
   else for (const j of ["A", "B", "E"]) { const [x, y] = PL[j].base; E("ellipse", { cx: x, cy: y - 40, rx: 170, ry: 100, fill: radial("#ffd9a0", 0.16) }, L.spot); }
   for (const j in BUB) BUB[j].el.classList.toggle("cur", j === k);
   document.documentElement.classList.toggle("lit", !!k);
@@ -2680,7 +2700,7 @@ function gate(k, label) {
 function choosePhone() {
   return new Promise(async (res) => {
     await openPhone("A", `<div class="ph-head"><b>Secret color</b><span>Pick one. It stays on this phone.</span></div>
-      <div class="ph-body"><div class="pal">${SW.map(([n, h], i) => `<button data-i="${i}" ${i ? "" : "data-first"} style="--c:${h}" aria-label="${n}"></button>`).join("")}</div></div>`, "Alice's phone: choose a private color");
+      <div class="ph-body"><div class="pal">${SW.map(([n, h], i) => `<div class="sw"><button data-i="${i}" ${i ? "" : "data-first"} style="--c:${h}" aria-label="${n}"></button><code>${h.toUpperCase()}</code></div>`).join("")}</div></div>`, "Alice's phone: choose a private color");
     scr.querySelectorAll(".pal button").forEach((b) => (b.onclick = async () => {
       const [n, h] = SW[+b.dataset.i]; INGC.A = rgbOf(h); S.aliceName = n; pickBob();
       b.animate([{ transform: "scale(1)" }, { transform: "scale(1.2)" }, { transform: "scale(1)" }], { duration: 300 });
@@ -2729,6 +2749,12 @@ function mixPhone(who, o) {
     mv.c1.classList.add("mine");
     const grabbed = () => { guide.remove(); mv.g.classList.remove("nudge"); };
     const st = { x: mP.x, y: mP.y }, eq = scr.querySelector("#eq");
+    /* the numbers move live: the result's hex slides from the color underneath to the mix as the overlap grows */
+    const plainMix = !o.scramble && !o.reveal && !o.note && o.top && o.bottom, tgtC = o.mover === "top" ? o.bottom : o.top;
+    const rgbA = (c) => { const h = HEX(c).slice(1); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
+    const liveHex = (f) => { const a = rgbA(tgtC), b = rgbA(o.mix), q = Math.min(1, f / 0.97); return "#" + a.map((v, i) => Math.round(v + (b[i] - v) * q).toString(16).padStart(2, "0")).join("").toUpperCase(); };
+    const hexEqF = (f) => plainMix ? `<div class="hx"><code>${HEX(o.top)}</code> + <code>${HEX(o.bottom)}</code> → <code class="live">${f >= 0.97 ? HEX(o.mix) : liveHex(f)}</code></div>` : "";
+    const hexEq = hexEqF(1);
     const set = (x, y, quiet) => {
       st.x = x; st.y = y;
       for (const c of [mv.c1, mv.c2]) { c.setAttribute("cx", x); c.setAttribute("cy", y); }
@@ -2737,8 +2763,15 @@ function mixPhone(who, o) {
       const f = overlapFrac(Math.hypot(x - tP.x, y - tP.y), R);
       lens.setAttribute("opacity", f > 0 ? 1 : 0); mv.t.setAttribute("opacity", f > 0 ? 0 : 1); tgt.t.setAttribute("opacity", f > 0.5 ? 0 : 1);
       if (!quiet) eq.textContent = f <= 0 ? "Not touching yet." : f < 0.97 ? (o.scramble || o.reveal || o.note ? "Keep dragging." : "Only the part that touches mixes.") : o.scramble ? "Fully scrambled." : o.reveal ? "Fully lifted." : o.note ? "Fully covered." : "Fully mixed.";
+      if (!quiet && plainMix && f > 0) eq.innerHTML = hexEqF(f) + eq.textContent;
+      if (o.scramble && tgt.n) { setNote(scrText(f)); if (!quiet && f > 0) eq.innerHTML = `<div class="hx"><code>${o.note}</code> → <code>${scrText(f)}</code></div>` + eq.textContent; }
       return f;
     };
+    /* while the note is scrambled its letters scramble too: each turns into a character from this session's real encrypted bytes */
+    const GL = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789#%&@$?!*", CB = S.C || [];
+    const scrText = (f) => [...(o.note || "")].map((ch, i) => ch === " " ? " " : ((i * 37) % 23) / 23 < f * 1.05 ? GL[(CB[i] ?? i * 53) % GL.length] : ch).join("");
+    const setNote = (txt) => { const w = txt.split(" "), h = Math.ceil(w.length / 2), sp = tgt.n.querySelectorAll("tspan"); sp[0].textContent = w.slice(0, h).join(" "); if (sp[1]) sp[1].textContent = w.slice(h).join(" "); };
+    if (o.scramble && tgt.n) { s.appendChild(tgt.n); tgt.n.classList.add("scr"); }
     set(st.x, st.y, true); eq.textContent = "Drag it until they touch.";
     let done = false;
     const finish = async () => {
@@ -2748,14 +2781,15 @@ function mixPhone(who, o) {
       mv.g.remove(); lens.remove(); hint.remove();
       if (o.scramble) { noise(tgt.g, tP, R, o.mix, "tc"); tgt.g.appendChild(tgt.t); } else tgt.c1.setAttribute("fill", o.mix);
       tgt.t.textContent = o.scramble ? o.resL : `${o.resL} · ${HEX(o.mix)}`; tgt.t.setAttribute("opacity", 1); if (tgt.fr) { tgt.fr.remove(); tgt.c1.removeAttribute("style"); tgt.t.removeAttribute("style"); }
-      if (tgt.n) tgt.n.remove();
+      if (tgt.n && o.scramble) { setNote(scrText(1)); s.appendChild(tgt.n); eq.innerHTML = `<div class="hx"><code>${o.note}</code> → <code>${scrText(1)}</code></div>` + o.done; }
+      else if (tgt.n) tgt.n.remove();
       if (o.reveal) noteT(tgt.g, o.reveal);
       if (o.compare) {
         const ne = E("text", { x: tP.x + R + 14, y: tP.y + 6, class: "cmp-ne" }, s); ne.textContent = "≠";
         E("circle", { cx: tP.x + R + 40, cy: tP.y, r: 18, fill: o.compare, class: "rim" }, s);
         const l = E("text", { x: tP.x + R + 40, y: tP.y + 32, class: "plate-l" }, s); l.textContent = "theirs";
       }
-      eq.textContent = o.done;
+      if (!o.scramble) eq.innerHTML = hexEq + o.done;
       await wait(1300); res();
     };
     const pt = (e) => { const m = s.getScreenCTM().inverse(), p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(m); return [q.x, q.y]; };
@@ -3095,9 +3129,28 @@ async function story() {
   bubble(Ev, [cp("MA"), op("+"), cp("MB"), op("="), { ...dot("E", true), cls: "big" }, { t: "ne" }, { ...dot("S"), cls: "big" }]);
   say("2a", "Not the key. Her mix has yellow twice.", "With only 6 colors she could just guess. So phones use numbers.", 1, 0.85);
   await hold(3600);
+  actor(null); bubble(Ev, []); bubble(A, []); bubble(B, []);
+  const t = S.toy;
+  /* from paint to the clock: show the hop, show it is one-way like mixing, then match the parts */
+  const sw = (c, l) => `<span class="mp"><i style="background:${c}"></i>${l}</span>`;
+  say("2b", "Phones swap paint for a clock.", "23 spots. One hop: multiply by 5. Past 22? Wrap around, like a clock past 12.", 1, 0.86,
+    clockRun(t, t.g, (k) => k >= 3, (k, v, m) => `Hop ${k}: ${m}`, (k, v, m) => `Hop ${k}: ${m}. 3 hops land on ${v}.`));
+  await hold(5200);
+  say("2b", "One way, like paint.", "Hopping forward is quick. But from where you land, nobody can tell how many hops it took without trying them one by one.", 1, 0.865,
+    `<div class="map two"><span class="h">paint</span><span>${sw(C("P"), "yellow")} + ${sw(C("A"), "secret")} → ${sw(C("MA"), "mix")}</span>
+      <span class="h">clock</span><span><b>1</b>, hop × 5, <b>3</b> times → <b>10</b></span>
+      <span class="h">easy</span><span>mix it · hop it</span>
+      <span class="h">hard</span><span>unmix it · un‑hop it</span></div>`);
+  await hold(5200);
+  say("2b", "Same parts, number names.", "", 1, 0.87,
+    `<div class="map"><span class="h">paint</span><span class="h">clock</span>
+      <b>yellow, everyone sees it</b><span>the clock and its × 5 hop</span>
+      <b>a secret color</b><span>a secret number of hops</span>
+      <b>the mix you send</b><span>the spot you land on</span>
+      <b>the shared color</b><span>the spot both land on</span></div>`);
+  await hold(5200);
 
   /* the real version: hops around a clock instead of paint. You do the hops, then you guess them as Eve */
-  const t = S.toy;
   actor(A); bubble(A, [{ t: "txt", s: `my secret: ${t.a}` }]); bubble(B, []); bubble(Ev, []);
   say("2b", `Alice’s secret: ${t.a}. Hop ${t.a} times.`, "", 1, 0.88);
   await clockGate(t, t.g, (k) => k >= t.a, (k, v, m) => m, (k, v, m) => `${m}. Alice sends ${v}.`, "Hop", "Hop the rest");
