@@ -3130,9 +3130,12 @@ async function story() {
   bubble(A, [pv("A"), dot("MA", true)]); has("MA", "A");
   actor(B);
   bubble(B, [dot("P"), pv("B", true)]); has("B", "B");
-  say("2a", "Bob picks a secret color and mixes in yellow too.", "", 1, 0.4);
-  await hold(1100); bubble(B, [pv("B"), dot("MB", true)]); has("MB", "B");
-  await hold(1400);
+  say("2a", "Bob picks his own secret color.", "Then he mixes in yellow, just like Alice did.", 1, 0.4);
+  await hold(1600);
+  bubble(B, [dot("P"), op("+"), pv("B"), op("="), dot("MB", true)]); has("MB", "B");
+  say("2a", "Bob makes his mix.", "Yellow + Bob’s secret color = Bob’s mix. His secret stays on his phone.", 1, 0.42);
+  await hold(3200);
+  bubble(B, [pv("B"), dot("MB")]);
   actor(null);
   await cross([
     { from: A, c: C("MA"), onLand: () => { bubble(B, [pv("B"), dot("MA", true)]); has("MA", "B"); } },
@@ -3142,6 +3145,9 @@ async function story() {
     hold0: 400, holdMid: 600,
     eve: () => { bubble(Ev, [dot("P"), cp("MA", true), cp("MB", true)]); has("MA", "E"); has("MB", "E"); },
   });
+  actor(Ev, false);
+  say("2a", "Eve received both mixes.", "She copied Alice’s mix and Bob’s mix as they crossed. Neither secret color crossed.", 1, 0.5);
+  await hold(2800);
   actor(A);
   say("2a", "Add Alice’s color to Bob’s mix.", "", 1, 0.55);
   await mixPhone(A, { mix: C("S"), title: "Add your color", sub: "Bob sent you his mix. Drag your color onto it.", top: C("MB"), bottom: C("A"), mover: "bottom", from: "B", topL: "Bob’s mix", botL: "your color", resL: "yellow + Bob’s + yours", done: "All three paints are in it.", aria: "Alice's phone: add her color to Bob's mix" });
