@@ -74,6 +74,15 @@ html.labels .ref{display:block}
 .bub .d.pv,.bub .d.cp{outline:none}
 .bub .d.miss{background:transparent;outline:2px dashed #c4302f;outline-offset:-2px;display:grid;place-items:center;color:#c4302f;font:700 15px/1 var(--sans)}
 .bub .d.new{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+/* just added: the swatch lands big and settles, a ring in its own color spreads out twice, and its label lights up */
+.bub .dw.fresh{position:relative}.bub .dw.fresh .d{position:relative}
+.bub .dw.fresh .d{animation:land .7s cubic-bezier(.25,1.6,.45,1) both}
+.bub .dw.fresh .d::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3.5px solid var(--c);animation:ring 1s ease-out 3 both;pointer-events:none}
+.bub .dw.fresh .dl{animation:lblIn 2.4s ease-out both}
+@keyframes land{0%{transform:scale(.2) translateY(-10px);opacity:0}60%{transform:scale(1.45);opacity:1}100%{transform:none}}
+@keyframes ring{0%{transform:scale(1);opacity:1}100%{transform:scale(2.5);opacity:0}}
+@keyframes lblIn{0%,55%{color:var(--paper-ink);font-weight:800}100%{}}
+@media (prefers-reduced-motion:reduce){.bub .dw.fresh .d,.bub .dw.fresh .d::after,.bub .dw.fresh .dl{animation:none}.bub .dw.fresh .d{outline:2.5px solid var(--c);outline-offset:2px}}
 .bub .o small{font-size:.62em;letter-spacing:-.01em}
 .bub .o{opacity:.6;padding:0 1px}
 .bub .nm:last-child{border-right:0;padding-right:0;margin-right:0}
@@ -2441,12 +2450,16 @@ addEventListener("pointerdown", (e) => { if (e.target.closest && e.target.closes
 ["pointerup", "pointercancel"].forEach((t) => addEventListener(t, () => document.documentElement.classList.remove("dragging"), true));
 function bubble(k, items) {
   const B = BUB[k], el = B.el; B.items = items;
+  /* a swatch that wasn't in this bubble a moment ago is marked new, whether or not the caller said so */
+  const sw = (it) => (it.k || it.c || "") + "|" + (it.cls || "") + "|" + (it.lab || "");
+  const before = B.seen || new Set(); B.seen = new Set(items.filter((it) => it.t === "d").map(sw));
+  items = items.map((it) => it.t === "d" && it.cls !== "miss" && !before.has(sw(it)) && before.size + (B.shown ? 1 : 0) ? { ...it, fresh: true } : it); B.shown = true;
   el.classList.toggle("empty", !items.length); el.classList.toggle("hx", items.some((it) => it.t === "d" && it.cls !== "miss"));
   if (!items.length) { el.innerHTML = ""; if (typeof placeCard === "function") placeCard(); return; }
   el.innerHTML = `<span class="nm" aria-hidden="true">${NAME[k]}</span>` + items.map((it) => {
     if (it.t === "d" && it.cls === "miss") return `<i class="d miss">${it.s || "?"}</i>`;
     const g = it.g ? ` data-g="${it.g}"` : "";
-    if (it.t === "d") return `<span class="dw"${g}><i class="d ${it.cls || ""}${it.fresh ? " new" : ""}" style="--c:${it.c || C(it.k)}"></i><span class="dl">${it.lab ? it.lab + "<br>" : it.c ? "" : dlab(k, it.k) + "<br>"}<code>${HEX(it.c || C(it.k))}</code></span></span>${it.v ? `<span class="v"${g}>${it.v}</span>` : ""}`;
+    if (it.t === "d") return `<span class="dw${it.fresh ? " fresh" : ""}"${g}><i class="d ${it.cls || ""}${it.fresh ? " new" : ""}" style="--c:${it.c || C(it.k)}"></i><span class="dl">${it.lab ? it.lab + "<br>" : it.c ? "" : dlab(k, it.k) + "<br>"}<code>${HEX(it.c || C(it.k))}</code></span></span>${it.v ? `<span class="v"${g}>${it.v}</span>` : ""}`;
     if (it.t === "key") return `<span class="kk" style="--c:${C("S")}">K</span>`;
     if (it.t === "o") return `<span class="o${/^[ᵃᵇ]/.test(it.s) ? " sup" : ""}"${g} aria-hidden="true">${it.s}</span>`;
     if (it.t === "q") return `<span class="q" aria-hidden="true">?</span>`;
