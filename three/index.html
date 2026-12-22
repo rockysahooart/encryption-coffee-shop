@@ -227,7 +227,7 @@ html.labels .ref{display:block}
 #nav #mode button{all:unset;box-sizing:border-box;display:inline-block;width:auto;height:auto;cursor:pointer;font:600 14px/1 var(--sans);color:var(--faint);padding:7px 11px;border-radius:999px;white-space:nowrap}
 #nav #mode button[aria-pressed="true"]{background:#f6f1e8;color:#1a1512}
 @media (min-width:760px){#mode{position:fixed;top:12px;right:128px}.present #mode{right:18px}}
-@media (max-width:759px){#nav #mode button{font-size:12px;padding:6px 8px}#hint{bottom:auto;top:58px}}
+@media (max-width:759px){#nav #mode button{font-size:12px;padding:6px 8px}html #hint{bottom:auto;top:58px}}
 #dots i.opt{display:none}
 .curious .bub .dw[data-k]{pointer-events:auto;cursor:pointer}.curious .bub.eve .nm{pointer-events:auto;cursor:pointer}.curious #art-E{cursor:pointer}
 #peek{position:fixed;z-index:80;max-width:min(320px,calc(100vw - 16px));background:#f6f1e8;color:#2a2420;border-radius:14px;padding:11px 14px;font:500 15px/1.35 var(--sans);box-shadow:0 8px 28px rgba(0,0,0,.45)}
@@ -235,6 +235,23 @@ html.labels .ref{display:block}
 #peek .rl{color:#9a3b2c}#peek span{color:#5d544e;font-size:14px}#peek code{display:block;margin-top:5px;font:600 13px/1 ui-monospace,Menlo,monospace;color:#8a7d72}
 #hint{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:75;background:#f6f1e8;color:#2a2420;border-radius:999px;padding:9px 16px;font:600 15px/1.2 var(--sans);max-width:calc(100vw - 24px);text-align:center;animation:hintIn .4s ease-out}
 @keyframes hintIn{from{opacity:0;transform:translate(-50%,8px)}}
+/* Curious: cards stay open and stay lit; they hold the paints and the actions */
+.sbx .bub{pointer-events:auto}.sbx.lit:not(.sendlit) .bub:not(.cur){filter:none}
+.sbx .bub [data-g]{cursor:pointer;border-radius:10px;transition:background .2s,outline-color .2s;outline:2px solid transparent;outline-offset:2px}
+.sbx .bub [data-g]:hover{background:rgba(0,0,0,.05)}
+.sbx .bub [data-g].pick{outline-color:rgba(42,36,32,.22)}.sbx .bub [data-g].sel{outline-color:#2a2420;background:rgba(0,0,0,.07)}
+.bact{all:unset;box-sizing:border-box;cursor:pointer;flex:none;white-space:nowrap;font:700 15px/1 var(--sans);color:#f6f1e8;background:#2a2420;border-radius:999px;padding:9px 14px;margin-left:4px}
+.bact:hover{background:#3d342e}.bact:disabled{background:none;color:#8a7d72;font-weight:600;cursor:default;padding:9px 4px}
+.bub.eve .bact{background:#b3392d}
+.sbx #art-A,.sbx #art-B,.sbx #art-E,.sbx #art-router,.sbx .ntag{cursor:pointer}.sbx .ntag{pointer-events:auto}
+.sbx #dots,.sbx #navL,.sbx #navR{display:none!important}
+.goal{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 6px;counter-reset:g}
+.goal li{counter-increment:g;font:600 13px/1.2 var(--sans);color:#8a7d72;border:1px solid rgba(255,255,255,.12);border-radius:999px;padding:5px 10px 5px 7px}
+.goal li::before{content:counter(g);display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;margin-right:6px;font-size:11px;background:rgba(255,255,255,.1);color:#cfc6b8}
+.goal li.now{color:#f6f1e8;border-color:rgba(246,241,232,.55)}
+#hint{width:max-content}
+@media (max-width:559px){.goal{gap:5px}.goal li:not(.now):not(.done){display:none}.goal li.done{font-size:0;padding:3px}.goal li.done::before{margin:0}.goal li.now{font-size:13px}}.goal li.done{color:#cfc6b8}.goal li.done::before{content:"✓";background:#83e3a9;color:#1a1512}
+#peek .pk-act{display:flex;gap:8px;margin-top:10px}#peek .btn{font-size:14px;padding:8px 14px}#peek .btn.ghost{color:#2a2420;border-color:rgba(42,36,32,.4)}
 #nav{padding-left:54px!important}
 @media (max-width:560px){#nav #pp{width:30px;height:30px;left:6px}#nav{padding-left:42px!important}}
 #nav{position:fixed;left:0;right:0;bottom:0;height:46px;z-index:60;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px;background:var(--bg);border-top:1px solid rgba(255,255,255,.06)}
@@ -2481,11 +2498,12 @@ function bubble(k, items) {
     if (it.t === "q") return `<span class="q" aria-hidden="true">?</span>`;
     if (it.t === "ne") return `<span class="ne" aria-hidden="true">≠</span>`;
     if (it.t === "msg") return `<span class="msg" aria-hidden="true"><i></i><i></i><i></i></span>`;
-    if (it.t === "blk") return `<span class="dw"><span class="blk" aria-hidden="true">${[...S.C.slice(0, 6)].map((b, j) => `<i${it.flip && !j ? ' class="fl"' : ""} style="--c:${byteCol(b)}"></i>`).join("")}</span><span class="dl">scrambled<br><code>${SCR()}</code></span></span>${it.tag ? `<b class="tg${it.tag === "bad" ? " bad" : ""}">${it.tag === "bad" ? "✕" : "T"}</b>` : ""}`;
+    if (it.t === "blk") return `<span class="dw"${g}><span class="blk" aria-hidden="true">${[...S.C.slice(0, 6)].map((b, j) => `<i${it.flip && !j ? ' class="fl"' : ""} style="--c:${byteCol(b)}"></i>`).join("")}</span><span class="dl">scrambled<br><code>${SCR()}</code></span></span>${it.tag ? `<b class="tg${it.tag === "bad" ? " bad" : ""}">${it.tag === "bad" ? "✕" : "T"}</b>` : ""}`;
     if (it.t === "ns") return `<span class="ns">never sent</span>`;
     if (it.t === "hi") return "";
-    if (it.t === "cov") return `<span class="dw"><i class="cov mos ${it.cls || ""}" style="--c:${it.c}" aria-label="scrambled note">${[...S.C.slice(6, 12)].map((b) => `<i style="--c:${byteCol(b)}"></i>`).join("")}</i><span class="dl">scrambled</span></span>`;
-    if (it.t === "txt") return `<span class="tx">${it.s}</span>`;
+    if (it.t === "cov") return `<span class="dw"${g}><i class="cov mos ${it.cls || ""}" style="--c:${it.c}" aria-label="scrambled note">${[...S.C.slice(6, 12)].map((b) => `<i style="--c:${byteCol(b)}"></i>`).join("")}</i><span class="dl">scrambled</span></span>`;
+    if (it.t === "act") return `<button class="bact" data-a="${it.a}"${it.off ? " disabled" : ""}>${it.s}</button>`;
+    if (it.t === "txt") return `<span class="tx"${g}>${it.s}</span>`;
     if (it.t === "tap") return `<span class="tap" aria-hidden="true">Open</span>`;
     return "";
   }).join("");
@@ -2577,7 +2595,7 @@ function placeBubbles() {
       BUB.E.el.classList.toggle("tight", hit.length > 0);   /* crowded on a phone: Eve's bubble drops its hex lines (Alice's and Bob's still show them) */
       if (hit.length) {
         const top = Math.min(...hit.map((q) => q.y)) - 10, room = top - minY;
-        if (e.h > room) {
+        if (e.h > room || document.documentElement.classList.contains("sbx")) {   /* Curious: always on the open floor below the wire */
           /* no real room above them: Eve's bubble hangs below her instead, full size, its tail pointing up to her */
           /* below everyone's feet and name tags, and below Alice's and Bob's bubbles */
           const floor = Math.max(...["A", "B", "E"].map((j) => toStage(PL[j].base)[1])) + 34, under = Math.max(0, ...[a, b].filter(Boolean).map((q) => q.y + q.h + 10));
@@ -3318,32 +3336,18 @@ const REALK = { P: ["yellow", "public value", "a starting value everyone knows, 
   B: ["Bob’s secret color", "private key", "it never leaves his phone"], MA: ["Alice’s mix", "public key", "her secret mixed with yellow: safe to send, because it can’t be unmixed"],
   MB: ["Bob’s mix", "public key", "his secret mixed with yellow: safe to send, because it can’t be unmixed"], S: ["the shared color", "shared key", "made on both phones from a mix plus a secret, and never sent"],
   E: ["Eve’s mix", "not the key", "yellow twice and no secret, so it never matches"] };
-function peek(html, at) {
+function peek(html, at, hh) {
   let p = $("#peek"); if (!p) { p = document.createElement("div"); p.id = "peek"; p.setAttribute("role", "status"); document.body.appendChild(p); }
   p.innerHTML = html; p.hidden = false; const r = at.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
   let x = r.left + r.width / 2 - w / 2, y = r.bottom + 10; if (y + h > innerHeight - 56) y = r.top - h - 10;
   p.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px"; p.style.top = Math.max(8, y) + "px";
-  clearTimeout(peek.t); peek.t = setTimeout(() => (p.hidden = true), 7000);
+  p._h = hh; clearTimeout(peek.t); peek.t = setTimeout(() => (p.hidden = true), hh ? 12000 : 7000);
 }
-document.addEventListener("pointerdown", (e) => {
-  if (!CURIOUS) return; const p = $("#peek");
-  const dw = e.target.closest(".bub .dw[data-k]"), eve = e.target.closest("#art-E, .bub.eve .nm");
-  if (dw && dw.dataset.k && REALK[dw.dataset.k]) {
-    const [an, real, why] = REALK[dw.dataset.k], c = (dw.querySelector("code")?.textContent || "").trim() || getComputedStyle(dw.querySelector(".d")).getPropertyValue("--c").trim();
-    peek(`<i class="ic" style="background:${c}"></i><b>${dw.dataset.cp ? "Eve’s copy of " + an.replace(/^the /, "") : an[0].toUpperCase() + an.slice(1)}</b> = <b class="rl">${real}</b><br><span>${why}</span><code>${c.toUpperCase()}</code>`, dw);
-    $("#hint")?.remove(); return;
-  }
-  if (eve) {
-    const it = (BUB.E.items || []).filter((x) => x.t === "d" || x.t === "blk" || x.t === "cov");
-    const has = it.map((x) => x.t === "d" ? `<i class="ic" style="background:${x.c || C(x.k)}"></i>` : `<i class="ic nz"></i>`).join("");
-    peek(`<b>Eve has</b> ${has || "nothing yet"}<br><span>Everything that crossed the Wi‑Fi. No secret color (private key), so she can’t make the shared color.</span>`, eve.closest("#art-E") ? $("#art-E-body") || eve : eve);
-    $("#hint")?.remove(); return;
-  }
-  if (p && !e.target.closest("#peek")) p.hidden = true;
-}, true);
+document.addEventListener("pointerdown", (e) => { const p = $("#peek"); if (p && !p.hidden && !e.target.closest("#peek")) p.hidden = true; }, true);
+document.addEventListener("click", (e) => { if (CURIOUS && window.__sbxTap && window.__sbxTap(e)) { e.preventDefault(); e.stopPropagation(); } }, true);
 function curiousHint() {
   if (!CURIOUS || PRESENT || sessionStorage.getItem("cafe-hint")) return; sessionStorage.setItem("cafe-hint", 1);
-  const h = document.createElement("div"); h.id = "hint"; h.textContent = "Curious mode: tap any color, or Eve, to see what it really is."; document.body.appendChild(h);
+  const h = document.createElement("div"); h.id = "hint"; h.textContent = "Tap a person, a color, or the Wi‑Fi. Try things: see what works."; document.body.appendChild(h);
   setTimeout(() => h.remove(), 8000);
 }
 /* ───────── frame navigation: ← / → and the dots step through frames. Forward skips ahead (doing any step in between);
@@ -3421,6 +3425,7 @@ function navDraw() {
 addEventListener("keydown", (e) => {
   if (e.target.closest && e.target.closest("input, textarea, [contenteditable]")) return;
   if (e.key === " " && !PRESENT && !e.target.closest?.("button, input, textarea, [role=slider]")) { e.preventDefault(); setPaused(!PAUSED); return; }
+  if (CURIOUS) return;
   if (e.key === "ArrowLeft") { e.preventDefault(); setPaused(false); navBack(); }
   else if (e.key === "ArrowRight" && !PRESENT) { e.preventDefault(); setPaused(false); navFwd(); }
 });
@@ -3546,6 +3551,212 @@ async function story() {
     };
     let auto = 0;
   });
+
+  /* ═══════ Curious mode: one café, no script. Each person's card stays open and holds their paints. Tap a paint to
+     learn what it is or send it; tap Mix (or the person) to drag any two together on their phone. Eve copies whatever
+     crosses, live. The Diffie–Hellman steps are a checklist the viewer works through in any order that works. ═══════ */
+  async function sandbox() {
+    const P = ["A", "B", "E"], OTHER = { A: "B", B: "A" }, NM = { A: "Alice", B: "Bob", E: "Eve" };
+    const CU = (n) => "C" + "U-" + String(n).padStart(2, "0");
+    const H = { A: ["P"], B: ["P"], E: ["P"] };          /* paints each person holds */
+    const NOTE = { A: { kind: "plain" }, B: null, E: null };   /* the note: plain, or covered with a color */
+    const WIRE = [];                                      /* everything that crossed */
+    let busy = false, sel = null, won = false, last = "";
+    document.documentElement.classList.add("sbx");
+    $("#key").hidden = true;
+    const ingOf = (k) => ING[k];
+    const merge = (a, b) => { const o = { ...ingOf(a) }; for (const [k, v] of Object.entries(ingOf(b))) o[k] = (o[k] || 0) + v; return o; };
+    const same = (x, y) => { const ks = new Set([...Object.keys(x), ...Object.keys(y)]); for (const k of ks) if ((x[k] || 0) !== (y[k] || 0)) return false; return true; };
+    const kindOf = (ing) => ["P", "A", "B", "MA", "MB", "S", "E"].find((k) => same(ING[k], ing)) || null;
+    const noteItem = (k) => { const n = NOTE[k]; if (!n) return null;
+      if (n.kind === "plain") return { t: "txt", s: k === "B" && n.read ? S.bobRead : msg, nk: 1 };
+      return n.real ? { t: "blk", nk: 1, ...(k === "E" ? { tag: n.bad ? "bad" : "" } : {}) } : { t: "cov", c: n.c, nk: 1, ...(k === "E" ? { cls: "cp" } : {}) }; };
+    const sw = (k, key) => { const d = key === k ? pv(key) : k === "E" && key !== "P" && key !== "E" ? cp(key) : dot(key); return key === "S" ? { ...d, lab: "shared color" } : d; };
+    /* a card shows what is still useful: yellow goes once it is in a mix, a received mix goes once the shared color is made */
+    const shown = (k) => H[k].filter((key) => !(key === "P" && H[k].some((x) => x === "MA" || x === "MB")) && !(k !== "E" && key === "M" + OTHER[k] && H[k].includes("S")));
+    const canMix = (k) => shown(k).length + (NOTE[k] && !(k === "B" && NOTE.B.read) ? 1 : 0) >= 2;
+    function render() {
+      for (const k of P) {
+        const items = shown(k).map((key) => ({ ...sw(k, key), g: "s:" + key }));
+        const ni = noteItem(k); if (ni) items.push({ ...ni, g: "n" });
+        if (k !== "E" && !H[k].includes(k)) items.push(k === "B" && !H.A.includes("A") ? { t: "act", s: "Waiting for Alice", a: "", off: 1 } : { t: "act", s: "Pick a secret color", a: "pick" });
+        else if (canMix(k)) items.push({ t: "act", s: sel && sel.k === k ? "Cancel" : k === "E" ? "Mix her copies" : "Mix two colors", a: "mix" });
+        bubble(k, items);
+        BUB[k].el.querySelectorAll("[data-g]").forEach((el) => {
+          el.classList.toggle("pick", !!(sel && sel.k === k)); el.classList.toggle("sel", !!(sel && sel.k === k && sel.g.includes(el.dataset.g)));
+        });
+      }
+      placeBubbles();
+    }
+    /* the coach: what just happened, and what to try next */
+    const STEPS = [
+      ["Pick secret colors", () => H.A.includes("A") && H.B.includes("B")],
+      ["Mix each with yellow", () => H.A.includes("MA") && H.B.includes("MB")],
+      ["Swap the mixes", () => H.A.includes("MB") && H.B.includes("MA")],
+      ["Each makes the shared color", () => H.A.includes("S") && H.B.includes("S")],
+      ["Scramble the note, send it", () => NOTE.B && NOTE.B.real],
+      ["Bob unscrambles it", () => won],
+    ];
+    const NEXT = [
+      () => !H.A.includes("A") ? "Tap Alice to pick her secret color." : "Now tap Bob to pick his.",
+      () => "Mix each secret with yellow: tap Mix two colors on a card.",
+      () => "Tap a mix in a card to send it across the Wi‑Fi.",
+      () => "Each adds their own secret to the mix they got.",
+      () => NOTE.A && NOTE.A.kind === "cov" ? "Tap Alice’s scrambled note to send it." : "Mix Alice’s note with the shared color to scramble it.",
+      () => "Tap Bob and mix the note with his shared color.",
+    ];
+    const step = () => STEPS.findIndex(([, ok]) => !ok());
+    function coach(cap, sub) {
+      if (cap) last = cap;
+      const i = step(), ch = i < 0 ? 4 : [1, 1, 1, 1, 3, 4][i];
+      const list = `<ol class="goal">${STEPS.map(([t, ok], j) => `<li class="${ok() ? "done" : j === i ? "now" : ""}">${t}</li>`).join("")}</ol>`;
+      say(CU(i < 0 ? 7 : i + 1), last || "Alice wants to send Bob a note only he can read.", sub ?? (i < 0 ? "" : NEXT[i]()), ch, i < 0 ? 1 : i / 6, list);
+      $("#flab") && ($("#flab").textContent = K.ref.textContent);
+    }
+    const act = async (fn) => { if (busy) return; busy = true; $("#peek") && ($("#peek").hidden = true); try { await fn(); } finally { busy = false; render(); coach(); if (won) finish(); } };
+
+    /* ── picking ── */
+    const bobPool = () => SW.filter(([, h]) => {
+      if (rgbOf(h).join() === INGC.A.join() || h === "#ece8e0") return false;
+      const keep = INGC.B; INGC.B = rgbOf(h);
+      const ma = mixRGB(ING.MA), mb = mixRGB(ING.MB), z = mixRGB(ING.S), e = mixRGB(ING.E), gr = (c) => c[1] > c[0] + 12 && c[1] > c[2] + 12;
+      const ok = !gr(mb) && dist(mb, mixRGB(ING.P)) > 45 && dist(ma, mb) > 50 && dist(z, ma) > 45 && dist(z, mb) > 45 && dist(z, e) > 28 && Math.max(...z) - Math.min(...z) > 40;
+      INGC.B = keep; return ok;
+    });
+    const pick = (k) => act(async () => {
+      actor(k);
+      if (k === "A") { await choosePhone(); await closePhone("A"); H.A.push("A"); coach("Alice picked a secret color (private key).", "It stays on her phone. Nobody else ever sees it."); return; }
+      const pool = bobPool().length ? bobPool() : SW.filter(([, h]) => rgbOf(h).join() !== INGC.A.join());
+      await new Promise(async (res) => {
+        await openPhone("B", `<div class="ph-head"><b>Secret color</b><span>Pick one. It stays on Bob’s phone.</span></div>
+          <div class="ph-body"><div class="pal">${pool.map(([n, h], i) => `<div class="sw"><button data-i="${i}" ${i ? "" : "data-first"} style="--c:${h}" aria-label="${n}"></button><code>${h.toUpperCase()}</code></div>`).join("")}</div></div>`, "Bob's phone: choose his secret color");
+        scr.querySelectorAll(".pal button").forEach((b) => (b.onclick = async () => { const [n, h] = pool[+b.dataset.i]; INGC.B = rgbOf(h); S.bobName = n; await wait(350); res(); }));
+      });
+      await closePhone("B"); H.B.push("B"); coach("Bob picked his own secret color (private key).", "It stays on his phone too.");
+    });
+
+    /* ── mixing: any two things a person holds ── */
+    const startMix = (k) => { if (busy) return; if (!canMix(k)) return; sel = sel && sel.k === k ? null : { k, g: [] }; render(); coach(sel ? `Pick two of ${NM[k]}’s things to mix.` : "", sel ? "Tap them in the card." : undefined); };
+    const choose = (k, g) => { if (!sel || sel.k !== k || busy) return; if (sel.g.includes(g)) sel.g = sel.g.filter((x) => x !== g); else sel.g.push(g); render(); if (sel.g.length === 2) { const pair = sel.g; sel = null; runMix(k, pair); } };
+    const lab = (k, key) => key === "S" ? "shared color" : dlab(k, key);
+    const runMix = (k, [g1, g2]) => act(async () => {
+      actor(k);
+      const hasNote = g1 === "n" || g2 === "n", key = (hasNote ? (g1 === "n" ? g2 : g1) : g1).slice(2), k2 = hasNote ? null : g2.slice(2);
+      if (hasNote) return noteMix(k, key);
+      const ing = merge(key, k2), res = kindOf(ing), c = col(ing);
+      const good = (k === "A" && ((res === "MA" && !H.A.includes("MA")) || (res === "S" && !H.A.includes("S")))) || (k === "B" && ((res === "MB" && !H.B.includes("MB")) || (res === "S" && !H.B.includes("S"))));
+      const resL = res === "MA" || res === "MB" ? (res[1] === k ? "your mix" : `${NM[res[1]]}’s mix`) : res === "S" ? "the shared color" : res === "E" ? "Eve’s mix" : "a new color";
+      const from = k === "E" ? undefined : ["MA", "MB"].includes(key) && key[1] !== k ? key[1] : ["MA", "MB"].includes(k2) && k2[1] !== k ? k2[1] : undefined;
+      const top = from && key[1] !== from ? k2 : key, bot = top === key ? k2 : key;
+      await mixPhone(k, { mix: c, title: "Mix", sub: "Drag one color onto the other.", top: C(top), bottom: C(bot), mover: from ? "bottom" : "top", from: from && top[1] === from ? from : undefined,
+        topL: lab(k, top), botL: lab(k, bot), resL, compare: k === "E" ? C("S") : undefined,
+        done: res === "S" && k !== "E" ? "All three paints are in it." : good ? "Mixed. Safe to send." : res === "E" ? "Yellow twice: not their color." : "A new color, but nobody else can make it.",
+        aria: `${NM[k]}'s phone: mix two colors` });
+      await closePhone(k);
+      if (k === "E") { if (res === "E" && !H.E.includes("E")) H.E.push("E"); coach(res === "E" ? "Eve’s mix has yellow twice. It isn’t their color." : "Eve made a new color. It isn’t theirs.", "Eve has every mix, but no secret. She can’t make the shared color."); return; }
+      if (good) { H[k].push(res);
+        if (res === "S") coach(H[OTHER[k]].includes("S") ? "Same color on both phones: the shared color (shared key)!" : `${NM[k]} made the shared color (shared key).`, H[OTHER[k]].includes("S") ? "It never crossed the Wi‑Fi. Eve doesn’t have it." : `Yellow + Alice’s + Bob’s. Now ${NM[OTHER[k]]} can make it too.`);
+        else coach(`${NM[k]}’s mix (public key).`, "Safe to send: nobody can unmix it to find the secret.");
+        return; }
+      coach(res === "E" ? "That mix has yellow twice. It isn’t the shared color." : already(k, res) ? `${NM[k]} already has that.` : "A new color, but only one person can make it.", "Useful mixes: your secret + yellow, or your secret + the other person’s mix.");
+    });
+    const already = (k, res) => res && H[k].includes(res);
+    /* the note mixed with a color: Alice scrambles it; Bob (or Eve) tries to unscramble it */
+    const noteMix = async (k, key) => {
+      const n = NOTE[k];
+      if (n.kind === "plain" && k === "A") {
+        await mixPhone("A", { mix: C(key), scramble: true, title: "Scramble the note", sub: "Drag the color onto the note.", top: C(key), bottom: NOTE_C, mover: "top", topL: lab("A", key), botL: "note", resL: "scrambled", note: msg, inner: key === "S" ? "shared key" : lab("A", key), done: "Scrambled. Just noise now.", aria: "Alice's phone: scramble her note" });
+        await closePhone("A");
+        NOTE.A = { kind: "cov", c: C(key), key, real: key === "S" };
+        coach(key === "S" ? "Scrambled with the shared color (encryption)." : `Scrambled with ${lab("A", key)}.`, key === "S" ? "Only someone with the same color can unscramble it. Tap the note to send it." : key === "P" ? "Careful: everyone has yellow, Eve too." : "Will Bob have that color? Send it and see.");
+        return;
+      }
+      if (n.kind === "plain") return;
+      const mine = shown(k).map((x) => ({ c: C(x), label: lab(k, x), ok: x === n.key }));
+      if (!mine.length) return;
+      await lensPhone(k, { title: `${NM[k]}’s copy`, sub: "Drag a color onto the note.", noise: n.c, targetL: "scrambled note", note: msg, need: mine.length,
+        lenses: mine, done: mine.some((m) => m.ok) ? "It unscrambles." : "None of these colors work.", aria: `${NM[k]}'s phone: try colors on the scrambled note` });
+      await closePhone(k);
+      const reset = async () => { await wait(4600); NOTE.A = { kind: "plain" }; NOTE.B = null; NOTE.E = null; };
+      if (k === "B" && mine.some((m) => m.ok)) {
+        if (!n.real) { coach("Bob read it, but Eve can too.", `${lab("A", n.key)[0].toUpperCase() + lab("A", n.key).slice(1)} crossed the Wi‑Fi${n.key === "P" ? " (everyone has yellow)" : ""}, so Eve has it. Use the shared color. (Undoing that.)`); return reset(); }
+        S.bobRead = await openWith(S.KB); NOTE.B = { kind: "plain", read: 1 }; won = true;
+        coach(`“${S.bobRead}”`, "Bob read it with his shared color. Eve never had that color."); return;
+      }
+      if (k === "E" && mine.some((m) => m.ok)) { coach("Eve unscrambled it!", "She had that color: it crossed the Wi‑Fi. Only the shared color never crosses. (Undoing that.)"); return reset(); }
+      if (k === "E") { NOTE.E.bad = 1; coach("Eve can’t unscramble it.", "Every color she has crossed the Wi‑Fi. The shared color never did."); return; }
+      coach("Bob can’t unscramble it.", n.real ? "He needs the shared color. Make it first." : `It was scrambled with ${lab("A", n.key)}, and Bob doesn’t have that. Use a color both of them have.`);
+      if (!n.real) { NOTE.B = null; NOTE.A = { kind: "plain" }; }
+    };
+
+    /* ── sending: whatever crosses, Eve copies ── */
+    const sendIt = (k, g) => act(async () => {
+      const to = OTHER[k]; actor(null);
+      if (g === "n") {
+        const n = NOTE[k]; NOTE[k] = null; render();
+        if (n.kind === "plain") {
+          await send(k, "plain:" + msg, () => { NOTE.E = { kind: "plain" }; render(); }, () => { NOTE[to] = { kind: "plain" }; render(); }, { hold0: 200, holdMid: 1400 });
+          WIRE.push(["the note", NOTE_C]); actor("E", false);
+          coach("Eve read the note.", "Anything sent plainly, she can read. Scramble it first. (Undoing that.)");
+          await wait(4200); NOTE.E = null; NOTE[to] = null; NOTE[k] = { kind: "plain" }; return;
+        }
+        await send(k, n.real ? "bytes" : "note:" + n.c, () => { NOTE.E = { ...n }; render(); }, () => { NOTE[to] = { ...n }; render(); }, { hold0: 200, holdMid: 1400 });
+        WIRE.push(["the scrambled note", n.c]); actor("E", false);
+        coach("Eve copied the scrambled note.", n.real ? "To her it’s noise. Tap Bob to unscramble his copy." : "Now tap Bob: can he unscramble it?");
+        return;
+      }
+      const key = g.slice(2);
+      if (H[to].includes(key) && key !== "P") return coach(`${NM[to]} already has that.`);
+      await send(k, C(key), () => { if (!H.E.includes(key)) H.E.push(key); render(); }, () => { if (!H[to].includes(key)) H[to].push(key); render(); }, { hold0: 200, holdMid: 1400 });
+      WIRE.push([lab(k, key).replace(/^my /, `${NM[k]}’s `), C(key)]); actor("E", false);
+      if (key === k || key === "S") {
+        coach(key === "S" ? "Eve copied the shared color!" : `Eve copied ${NM[k]}’s secret color!`, (key === "S" ? "Now she can read everything." : "With it she can make their shared color.") + " That’s why secrets never travel. (Undoing that.)");
+        await wait(4600); H.E = H.E.filter((x) => x !== key); H[to] = H[to].filter((x) => x !== key); return;
+      }
+      coach(key === "P" ? "Yellow crossed. Everyone has it anyway." : `${NM[to]} got ${NM[k]}’s mix. Eve copied it.`, key === "P" ? "" : "That’s fine: a mix can’t be unmixed.");
+    });
+
+    /* ── taps: a paint (what is it, send it), a card button, a person (their phone), the Wi‑Fi (what crossed) ── */
+    const info = (k, g, el) => {
+      if (g === "n") {
+        const n = NOTE[k]; const txt = n.kind === "plain" ? (n.read ? "Bob unscrambled it." : "Readable text (plaintext). Anyone who copies it can read it.") : n.real ? "Scrambled with the shared color (ciphertext)." : `Scrambled with ${lab("A", n.key)}.`;
+        return peek(`<b>${n.kind === "plain" ? "The note" : "The scrambled note"}</b><br><span>${txt}</span>` + (k === "A" ? `<div class="pk-act"><button class="btn" data-send>Send to Bob</button>${n.kind === "plain" && canMix("A") ? `<button class="btn ghost" data-scr>Scramble it</button>` : ""}</div>` : k !== "E" && n.kind !== "plain" ? `<div class="pk-act"><button class="btn" data-scr>Unscramble it</button></div>` : k === "E" && n.kind !== "plain" ? `<div class="pk-act"><button class="btn" data-scr>Try to unscramble</button></div>` : ""), el, { send: () => sendIt(k, g), scr: () => { if (k === "A" && NOTE.A.kind === "plain") { sel = { k, g: ["n"] }; render(); coach("Now pick the color to scramble it with.", "Tap it in the card."); } else act(async () => { actor(k); await noteMix(k); }); } });
+      }
+      const key = g.slice(2), [an, real, why] = REALK[key] || ["", "", ""], c = C(key);
+      const title = k === "E" && key !== "P" && key !== "E" ? "Eve’s copy of " + an.replace(/^the /, "") : an[0].toUpperCase() + an.slice(1);
+      peek(`<i class="ic" style="background:${c}"></i><b>${title}</b> = <b class="rl">${real}</b><br><span>${why}</span><code>${HEX(c)}</code>` +
+        (k !== "E" && key !== "P" ? `<div class="pk-act"><button class="btn${key === k || key === "S" ? " ghost" : ""}" data-send>Send to ${NM[OTHER[k]]}</button></div>` : ""), el, { send: () => sendIt(k, g) });
+    };
+    const tapPerson = (k) => { if (busy || won) return; if (k !== "E" && !H[k].includes(k)) { if (k === "B" && !H.A.includes("A")) return coach("Bob is waiting for Alice.", "Tap Alice first."); return pick(k); } startMix(k); };
+    window.__sbxTap = (e) => {
+      if (!document.documentElement.classList.contains("sbx")) return false;
+      const bub = e.target.closest(".bub"), k = bub && P.find((x) => BUB[x].el === bub);
+      const pb = e.target.closest("#peek button"); if (pb) { const h = $("#peek")._h || {}; $("#peek").hidden = true; (pb.hasAttribute("data-send") ? h.send : h.scr)?.(); return true; }
+      const ab = e.target.closest(".bact"); if (ab && k) { if (ab.dataset.a === "pick") pick(k); else if (ab.dataset.a === "mix") startMix(k); return true; }
+      const it = e.target.closest("[data-g]"); if (it && k) { if (sel && sel.k === k) choose(k, it.dataset.g); else if (!busy) info(k, it.dataset.g, it); return true; }
+      if (bub && k) return true;
+      const art = e.target.closest("#art-A,#art-B,#art-E,.ntag"); if (art) { const kk = art.id ? art.id.slice(4) : P.find((x) => NTAG[x] === art); if (kk) tapPerson(kk); return true; }
+      if (e.target.closest("#art-router")) { peek(`<b>On the Wi‑Fi so far</b><br>${WIRE.length ? WIRE.map(([l, c]) => `<i class="ic" style="background:${c}"></i>${l}`).join("<br>") : "<span>Nothing yet.</span>"}<br><span>Eve copies all of it.</span>`, e.target.closest("#art-router")); return true; }
+      return false;
+    };
+    function finish() {
+      if (finish.done) return; finish.done = 1;
+      say(CU(8), "Bob read it. Eve copied everything and still can’t.", "The whole trick, in three ideas:", 4, 1,
+        PR([`<b class="pn">1</b>` + pd("A") + ar + pd("MA") + sm("Keep a secret color, send a mix"), sm("Keep your private key, send your public key")],
+           [`<b class="pn">2</b>` + pmg(["MB", "A"], "S", 3.2) + sm("Add your secret to their mix: the same color"), sm("Your private key + their public key = the same shared key")],
+           [`<b class="pn">3</b>` + pd("MA", "cp") + pd("MB", "cp") + `<span class="no">${pd("A")}</span>` + sm("Eve has every mix, but no secret"), sm("Eve has both public keys, but no private key, so no shared key")]));
+      const r = document.createElement("button"); r.className = "btn"; r.textContent = "Start over"; r.id = "restart"; r.onclick = () => location.reload(); K.act.appendChild(r);
+      const gd = document.createElement("button"); gd.className = "btn ghost"; gd.textContent = "Try Guided"; gd.onclick = () => { localStorage.setItem("cafe-mode", "guided"); location.search = "?guided"; }; K.act.appendChild(gd);
+      const m = document.createElement("button"); m.className = "link"; m.textContent = "All the math"; m.id = "mathsb"; m.onclick = showMaths; K.act.appendChild(m);
+      placeCard();
+    }
+    window.__sbx = { H, NOTE, step, tap: (k) => tapPerson(k), send: (k, g) => sendIt(k, g), mix: (k, a, b) => runMix(k, [a, b]), busy: () => busy, won: () => won };
+    actor(null);
+    render();
+    coach("Alice wants to send Bob a note only he can read.", "Eve copies everything on the Wi‑Fi. Tap Alice to start, or tap anything to explore.");
+    curiousHint();
+  }
+  if (CURIOUS) return sandbox();
 
   /* ── context: who, and what goes wrong when you just send it ── */
   bubble(A, [{ t: "msg" }]); bubble(B, [{ t: "hi" }]); bubble(Ev, [{ t: "hi" }]);
