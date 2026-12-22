@@ -533,6 +533,17 @@ html.cfocus #mbox,html.cfocus #bubs{opacity:.15;transition:opacity .4s}
   .card{padding:22px 24px 18px}
 }
 @media (prefers-reduced-motion:reduce){.kc.new{animation:none}.bub.hot::before{animation:none;opacity:1}.bub .d.new{animation:none}.pulse,.bub .msg i,.im-c .send.hot,.caret{animation:none}*{transition-duration:.01s!important}#cafe *{transition-duration:0s!important}}
+@media (max-width:559px) and (max-height:720px){.xr{gap:2px 8px;margin-top:6px;font-size:.85em}.sealv{font-size:12px;gap:1px;margin-top:4px}.sealv code{font-size:12px}}
+.bubs > .bub{z-index:2}.bubs > .bub.below{z-index:1!important}   /* Eve hanging below: her tail tucks behind Alice’s and Bob’s bubbles instead of crossing their text */
+/* mobile usability pass: 44px hit areas, readable clock and captions */
+@media (max-width:559px){
+ html #pp{overflow:visible}html #pp::after{content:"";position:absolute;inset:-8px}
+ html #navL,html #navR{position:relative}html #navL::after,html #navR::after{content:"";position:absolute;inset:-6px -14px}
+ html #nav #mode button{position:relative}html #nav #mode button::after{content:"";position:absolute;inset:-10px -2px}
+ html .btn{min-height:44px}
+ html .owc.ht svg{width:150px;height:150px}html .owc svg text{font-size:9.5px}
+ html .mnew small{font-size:12.5px}html .pti b{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -2837,6 +2848,7 @@ function choice(labels, even) {
 const DROP_R = (copy) => (innerWidth < 560 ? (copy ? 11 : 18) : (copy ? 13 : 22));
 /* the narration panel is placed again whenever it changes size (new lines, fonts), so it never hangs off the window */
 requestAnimationFrame(() => { const cd = document.querySelector(".card"); if (cd && window.ResizeObserver) { let q = 0; new ResizeObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; if (typeof placeCard === "function") placeCard(); }); }).observe(cd); } });
+
 /* the scrambled note as characters: each letter becomes one from this session's real encrypted bytes; spaces stay so the shape reads */
 const SCR_GL = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789#%+@$?!*";
 const SCR = () => [...S.msg].map((ch, i) => ch === " " ? " " : SCR_GL[(S.C[i] ?? i * 53) % SCR_GL.length]).join("");
