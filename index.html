@@ -223,6 +223,18 @@ html.labels .ref{display:block}
 #nav #pp{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:34px;height:34px;display:grid;place-items:center;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:transparent;color:#f6f1e8;cursor:pointer;padding:0}
 #pp svg{width:16px;height:16px;fill:currentColor}#pp .i-play{display:none}.paused #pp .i-play{display:inline}.paused #pp .i-pause{display:none}
 .paused #nav #pp{background:#f6f1e8;color:#1a1512;border-color:#f6f1e8}
+#mode{display:inline-flex;gap:2px;padding:2px;border-radius:999px;border:1px solid rgba(255,255,255,.14);flex:none}
+#nav #mode button{all:unset;box-sizing:border-box;display:inline-block;width:auto;height:auto;cursor:pointer;font:600 14px/1 var(--sans);color:var(--faint);padding:7px 11px;border-radius:999px;white-space:nowrap}
+#nav #mode button[aria-pressed="true"]{background:#f6f1e8;color:#1a1512}
+@media (min-width:760px){#mode{position:fixed;top:12px;right:128px}.present #mode{right:18px}}
+@media (max-width:759px){#nav #mode button{font-size:12px;padding:6px 8px}#hint{bottom:auto;top:58px}}
+#dots i.opt{display:none}
+.curious .bub .dw[data-k]{pointer-events:auto;cursor:pointer}.curious .bub.eve .nm{pointer-events:auto;cursor:pointer}.curious #art-E{cursor:pointer}
+#peek{position:fixed;z-index:80;max-width:min(320px,calc(100vw - 16px));background:#f6f1e8;color:#2a2420;border-radius:14px;padding:11px 14px;font:500 15px/1.35 var(--sans);box-shadow:0 8px 28px rgba(0,0,0,.45)}
+#peek .ic{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px}#peek .ic.nz{background:repeating-linear-gradient(45deg,#6b5e55 0 3px,#a2948a 3px 6px);border-radius:3px}
+#peek .rl{color:#9a3b2c}#peek span{color:#5d544e;font-size:14px}#peek code{display:block;margin-top:5px;font:600 13px/1 ui-monospace,Menlo,monospace;color:#8a7d72}
+#hint{position:fixed;left:50%;bottom:58px;transform:translateX(-50%);z-index:75;background:#f6f1e8;color:#2a2420;border-radius:999px;padding:9px 16px;font:600 15px/1.2 var(--sans);max-width:calc(100vw - 24px);text-align:center;animation:hintIn .4s ease-out}
+@keyframes hintIn{from{opacity:0;transform:translate(-50%,8px)}}
 #nav{padding-left:54px!important}
 @media (max-width:560px){#nav #pp{width:30px;height:30px;left:6px}#nav{padding-left:42px!important}}
 #nav{position:fixed;left:0;right:0;bottom:0;height:46px;z-index:60;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 10px;background:var(--bg);border-top:1px solid rgba(255,255,255,.06)}
@@ -2184,6 +2196,10 @@ let PAUSED = false, PAUSE_T = 0, PAUSE_SUM = 0;
    (→, Page Down, Space) also performs the step in front of it: it completes a drag, picks a color, or presses the
    forward button. F goes fullscreen. */
 const PRESENT = new URLSearchParams(location.search).has("present");
+/* Guided walks every step; Curious keeps the core path and leaves the depth to tapping and optional branches */
+const CURIOUS = (() => { const q = new URLSearchParams(location.search); if (q.has("curious")) return true; if (q.has("guided")) return false; return localStorage.getItem("cafe-mode") === "curious"; })();
+document.documentElement.classList.toggle("curious", CURIOUS);
+const OPT = new Set(["ME-03", "ME-04", "ME-14", "ME-15", "ME-18", "ME-19", "ME-20", "ME-21", "ME-22", "ME-23", "ME-24", "ME-25", "ME-26", "ME-27", "SD-03"]);
 /* on a projector the bubbles grow with the screen (1 at 1280 wide, up to 1.6) */
 const PS = () => PRESENT ? Math.max(1, Math.min(1.6, innerWidth / 1280, innerHeight / 720)) : 1;
 let ADV = null;
@@ -2459,7 +2475,7 @@ function bubble(k, items) {
   el.innerHTML = `<span class="nm" aria-hidden="true">${NAME[k]}</span>` + items.map((it) => {
     if (it.t === "d" && it.cls === "miss") return `<i class="d miss">${it.s || "?"}</i>`;
     const g = it.g ? ` data-g="${it.g}"` : "";
-    if (it.t === "d") return `<span class="dw${it.fresh ? " fresh" : ""}"${g}><i class="d ${it.cls || ""}${it.fresh ? " new" : ""}" style="--c:${it.c || C(it.k)}"></i><span class="dl">${it.lab ? it.lab + "<br>" : it.c ? "" : dlab(k, it.k) + "<br>"}<code>${HEX(it.c || C(it.k))}</code></span></span>${it.v ? `<span class="v"${g}>${it.v}</span>` : ""}`;
+    if (it.t === "d") return `<span class="dw${it.fresh ? " fresh" : ""}" data-k="${it.k || ""}" data-cp="${it.cls === "cp" ? 1 : ""}"${g}><i class="d ${it.cls || ""}${it.fresh ? " new" : ""}" style="--c:${it.c || C(it.k)}"></i><span class="dl">${it.lab ? it.lab + "<br>" : it.c ? "" : dlab(k, it.k) + "<br>"}<code>${HEX(it.c || C(it.k))}</code></span></span>${it.v ? `<span class="v"${g}>${it.v}</span>` : ""}`;
     if (it.t === "key") return `<span class="kk" style="--c:${C("S")}">K</span>`;
     if (it.t === "o") return `<span class="o${/^[ᵃᵇ]/.test(it.s) ? " sup" : ""}"${g} aria-hidden="true">${it.s}</span>`;
     if (it.t === "q") return `<span class="q" aria-hidden="true">?</span>`;
@@ -3296,6 +3312,40 @@ async function eveCapture() {
   pane.hidden = true; for (const k in BUB) BUB[k].el.classList.remove("away");
 }
 
+
+/* ───────── Curious mode: tap a color in any bubble to see what it really is; tap Eve to see what she holds ───────── */
+const REALK = { P: ["yellow", "public value", "a starting value everyone knows, Eve too"], A: ["Alice’s secret color", "private key", "it never leaves her phone"],
+  B: ["Bob’s secret color", "private key", "it never leaves his phone"], MA: ["Alice’s mix", "public key", "her secret mixed with yellow: safe to send, because it can’t be unmixed"],
+  MB: ["Bob’s mix", "public key", "his secret mixed with yellow: safe to send, because it can’t be unmixed"], S: ["the shared color", "shared key", "made on both phones from a mix plus a secret, and never sent"],
+  E: ["Eve’s mix", "not the key", "yellow twice and no secret, so it never matches"] };
+function peek(html, at) {
+  let p = $("#peek"); if (!p) { p = document.createElement("div"); p.id = "peek"; p.setAttribute("role", "status"); document.body.appendChild(p); }
+  p.innerHTML = html; p.hidden = false; const r = at.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+  let x = r.left + r.width / 2 - w / 2, y = r.bottom + 10; if (y + h > innerHeight - 56) y = r.top - h - 10;
+  p.style.left = Math.max(8, Math.min(innerWidth - w - 8, x)) + "px"; p.style.top = Math.max(8, y) + "px";
+  clearTimeout(peek.t); peek.t = setTimeout(() => (p.hidden = true), 7000);
+}
+document.addEventListener("pointerdown", (e) => {
+  if (!CURIOUS) return; const p = $("#peek");
+  const dw = e.target.closest(".bub .dw[data-k]"), eve = e.target.closest("#art-E, .bub.eve .nm");
+  if (dw && dw.dataset.k && REALK[dw.dataset.k]) {
+    const [an, real, why] = REALK[dw.dataset.k], c = (dw.querySelector("code")?.textContent || "").trim() || getComputedStyle(dw.querySelector(".d")).getPropertyValue("--c").trim();
+    peek(`<i class="ic" style="background:${c}"></i><b>${dw.dataset.cp ? "Eve’s copy of " + an.replace(/^the /, "") : an[0].toUpperCase() + an.slice(1)}</b> = <b class="rl">${real}</b><br><span>${why}</span><code>${c.toUpperCase()}</code>`, dw);
+    $("#hint")?.remove(); return;
+  }
+  if (eve) {
+    const it = (BUB.E.items || []).filter((x) => x.t === "d" || x.t === "blk" || x.t === "cov");
+    const has = it.map((x) => x.t === "d" ? `<i class="ic" style="background:${x.c || C(x.k)}"></i>` : `<i class="ic nz"></i>`).join("");
+    peek(`<b>Eve has</b> ${has || "nothing yet"}<br><span>Everything that crossed the Wi‑Fi. No secret color (private key), so she can’t make the shared color.</span>`, eve.closest("#art-E") ? $("#art-E-body") || eve : eve);
+    $("#hint")?.remove(); return;
+  }
+  if (p && !e.target.closest("#peek")) p.hidden = true;
+}, true);
+function curiousHint() {
+  if (!CURIOUS || PRESENT || sessionStorage.getItem("cafe-hint")) return; sessionStorage.setItem("cafe-hint", 1);
+  const h = document.createElement("div"); h.id = "hint"; h.textContent = "Curious mode: tap any color, or Eve, to see what it really is."; document.body.appendChild(h);
+  setTimeout(() => h.remove(), 8000);
+}
 /* ───────── frame navigation: ← / → and the dots step through frames. Forward skips ahead (doing any step in between);
    back reloads with this session's values and replays the viewer's own choices up to the previous frame. ───────── */
 const LABELS = [...new Set((story.toString().match(/say\("([A-Z]{2}-\d{2})"/g) || []).map((x) => x.slice(5, -1)))];
@@ -3353,6 +3403,9 @@ function navDraw() {
   if (!nav) {
     nav = document.createElement("nav"); nav.id = "nav"; nav.setAttribute("aria-label", "Frames");
     nav.innerHTML = `<button id="pp" aria-label="Pause" aria-pressed="false" title="Pause / play (space)"><svg viewBox="0 0 20 20" aria-hidden="true"><g class="i-pause"><rect x="5" y="4" width="3.4" height="12" rx="1"/><rect x="11.6" y="4" width="3.4" height="12" rx="1"/></g><path class="i-play" d="M6 4.2v11.6a.8.8 0 0 0 1.2.7l9.2-5.8a.8.8 0 0 0 0-1.4L7.2 3.5A.8.8 0 0 0 6 4.2z"/></svg></button><button id="navL" tabindex="-1" aria-label="Previous frame">‹</button><div id="dots"></div><span id="flab"></span><button id="navR" tabindex="-1" aria-label="Next frame">›</button>`;
+    nav.insertAdjacentHTML("beforeend", `<span id="mode" role="group" aria-label="Mode"><button data-m="guided" aria-pressed="${!CURIOUS}" title="Every step, explained">Guided</button><button data-m="curious" aria-pressed="${CURIOUS}" title="The core path; tap things to dig deeper">Curious</button></span>`);
+    nav.querySelector("#mode").onclick = (e) => { const b = e.target.closest("button"); if (!b || (b.dataset.m === "curious") === CURIOUS) return;
+      localStorage.setItem("cafe-mode", b.dataset.m); sessionStorage.removeItem(NAVKEY); location.search = PRESENT ? "?present&" + b.dataset.m : "?" + b.dataset.m; };
     document.body.appendChild(nav);
     let ch = "";
     $("#dots").innerHTML = LABELS.map((l, i) => { const c = l.slice(0, 2), gap = ch && c !== ch ? " gap" : ""; ch = c; return `<i data-i="${i}" class="${gap}" title="${l}"></i>`; }).join("");
@@ -3361,7 +3414,7 @@ function navDraw() {
     $("#dots").onclick = (e) => { const d = e.target.closest("i"); if (d) navTo(+d.dataset.i); };
   }
   const seen = new Set(HIST.map((h) => h.i));
-  $("#dots").querySelectorAll("i").forEach((d, i) => { d.classList.toggle("cur", i === FRAME.i); d.classList.toggle("seen", seen.has(i)); });
+  $("#dots").querySelectorAll("i").forEach((d, i) => { d.classList.toggle("cur", i === FRAME.i); d.classList.toggle("seen", seen.has(i)); d.classList.toggle("opt", CURIOUS && OPT.has(LABELS[i]) && !seen.has(i) && i !== FRAME.i); });
   $("#flab").textContent = FRAME.lab ? FRAME.lab + (FRAME.n > 1 ? "." + FRAME.n : "") : "";
   $("#navL").disabled = HIST.length < 2;
 }
@@ -3532,16 +3585,15 @@ async function story() {
   for (const k of [A, B, Ev]) { bubble(k, [dot("P", true)]); has("P", k); }
   mbox(1, "g");
   pt(1);
-  say("ME-01", "Everyone can see yellow.", "", 1, 0.05);
+  say("ME-01", "Everyone can see yellow.", "", 1, 0.05); curiousHint();
   await hold(2200);
   actor(A);
   say("ME-02", "Pick Alice’s secret color.", "It never leaves her phone.", 1, 0.12);
   await choosePhone();
   await closePhone(A);
   bubble(A, [dot("P"), pv("A", true)]); has("A", "A"); mbox(2, "a");
-  say("ME-03", "What if Alice just sent her secret color?", cls("Class: what will Eve do?"), 1, 0.18);
-  {
-    await button("Try it");
+  say("ME-03", "What if Alice just sent her secret color?", CURIOUS ? "Optional. Or skip ahead and keep it home." : cls("Class: what will Eve do?"), 1, 0.18);
+  if (CURIOUS ? (await choice(["Skip it", "Try it"])) === 1 : (await button("Try it"), true)) {
     actor(null);
     await send(A, C("A"), () => bubble(Ev, [dot("P"), cp("A", true)]), () => bubble(B, [dot("P"), dot("A", true)]), { hold0: 200, holdMid: 1400 });
     actor(Ev, false);
@@ -3595,7 +3647,7 @@ async function story() {
   say("ME-13", "Same color on both phones: the shared color.", "Both hold yellow + Alice’s + Bob’s. It never crossed." + T("In real terms: the <b>shared key</b>."), 1, 0.65);
   await hold(3400);
   /* how both landed on the same color, row by row, in this session's paints */
-  {
+  if (!CURIOUS) {
     const d = (k) => `<i class="ic" style="background:${C(k)}"></i>`, pl = " + ";
     /* each row animates what it says: paints pop in, blend into one, slide across, and Eve only ever gets copies */
     const rd = (k, cls = "", st = "") => `<i class="rd ${cls}" style="--c:${C(k)};${st}"></i>`;
@@ -3617,22 +3669,25 @@ async function story() {
       await hold(i === R6.length - 1 ? 5600 : 3400);
     }
   }
+  if (!CURIOUS) {
   /* the real names, once the picture has done its work */
   bubble(A, [{ ...pv("A"), lab: "private key" }, { ...dot("MA"), lab: "public key" }, { ...dot("S"), lab: "shared key" }]);
   bubble(B, [{ ...pv("B"), lab: "private key" }, { ...dot("MB"), lab: "public key" }, { ...dot("S"), lab: "shared key" }]);
   actor(null);
   say("ME-15", `Real names: a secret color <i class="ic" style="background:${C("A")}"></i> is a private key.`, `The mix <i class="ic" style="background:${C("MA")}"></i> you send is a public key. The color both make <i class="ic" style="background:${C("S")}"></i> is the shared key.`, 1, 0.7);
   await hold(4200);
+  }
   actor(Ev, false);
   pt(3);
   say("ME-16", "Now you’re Eve. Make their color.", cls("Class: will it work?"), 1, 0.75);
   await mixPhone(Ev, { mix: C("E"), title: "Eve’s copies", sub: "Drag one onto the other.", top: C("MA"), bottom: C("MB"), mover: "top", topL: "Alice’s mix", botL: "Bob’s mix", resL: "Eve’s mix", compare: C("S"), done: "Not their color.", aria: "Eve's phone: mix her two copies" });
   await closePhone(Ev);
   bubble(Ev, [cp("MA"), op("+"), cp("MB"), op("="), { ...dot("E", true), cls: "big" }, { t: "ne" }, { ...dot("S"), cls: "big" }]);
-  say("ME-17", "Wrong color. Eve has no secret.", "Her mix has yellow twice. But with 6 colors she could guess, so phones use numbers.", 1, 0.85);
+  say("ME-17", "Wrong color. Eve has no secret.", CURIOUS ? "Her mix has yellow twice. Real phones use numbers instead of paint: see how, or move on." : "Her mix has yellow twice. But with 6 colors she could guess, so phones use numbers.", 1, 0.85);
   await hold(3600);
-  actor(null); bubble(Ev, []); bubble(A, []); bubble(B, []);
   const t = S.toy;
+  if (!CURIOUS || (await choice(["Next: seal the note", "See it with numbers"])) === 1) {
+  actor(null); bubble(Ev, []); bubble(A, []); bubble(B, []);
   /* from paint to the clock: show the hop, show it is one-way like mixing, then match the parts */
   const sw = (c, l) => `<span class="mp"><i style="background:${c}"></i>${l}</span>`;
   {
@@ -3704,6 +3759,7 @@ async function story() {
   pt(0);
   say("ME-27", "The same three ideas, with their real names.", ptList().replace(POINTS[1], "Keep your private key, send your public key").replace(POINTS[2], "Add your private key to their public key: the same shared key").replace(POINTS[3], "Eve has both public keys, but no private key") + T("The whole trick is called <b>Diffie–Hellman key exchange</b>."), 1, 1);
   await hold(4200);
+  }
 
   mbox(0);
   /* ── 3 · seal: scramble the note with the shared secret ── */
@@ -3729,7 +3785,7 @@ async function story() {
     PR([pd("P") + pd("MA", "cp") + pd("MB", "cp") + nt(1), sm("public value, both public keys, the scrambled bytes")], [`<span class="no">${pd("S")}</span>` + sm("no shared color"), sm("no shared key: it never crossed")])); } });
   actor(B);
   pt(2);
-  {
+  if (!CURIOUS) {
     const ROWS = [
       ["Bob gets the same covered note.", [nt(1) + sm("the covered note arrives"), by() + sm("the scrambled bytes arrive")]],
       ["He already has Alice’s mix.", [pd("MA") + sm("Alice’s mix came earlier"), sm("her public key came earlier")]],
