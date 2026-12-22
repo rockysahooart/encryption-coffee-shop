@@ -2877,6 +2877,11 @@ function drop(c, copy) {
   E("circle", { r: num ? r * 1.35 : r, fill: c, stroke: "rgba(0,0,0,.6)", "stroke-width": 1.2 }, g);
   if (num) { const tx = E("text", { x: 0, y: r * 0.42, "text-anchor": "middle", "font-size": r * 1.15, "font-weight": 800, fill: INK(c), "font-family": "Inter, system-ui, sans-serif" }, g); tx.textContent = num; }
   if (copy) E("circle", { r: (num ? r * 1.35 : r) + 3.5, fill: "none", stroke: "#e5484d", "stroke-width": 2, "stroke-dasharray": "3 3" }, g);
+  if (!num && document.documentElement.classList.contains("sbx")) {   /* Curious: the hex rides along with the paint, and with Eve's copy */
+    const fs = Math.max(11, r * 0.72), tw = fs * 6.4, th = fs * 1.7, ty = r + 5 + th / 2;
+    E("rect", { x: -tw / 2, y: ty - th / 2, width: tw, height: th, rx: th / 2, fill: "#1b1412", stroke: copy ? "#e5484d" : "rgba(255,255,255,.4)", "stroke-width": 1 }, g);
+    const tx = E("text", { x: 0, y: ty + fs * 0.36, "text-anchor": "middle", "font-size": fs, "font-weight": 700, fill: copy ? "#ffb4ad" : "#f6f1e8", "font-family": "ui-monospace, Menlo, monospace" }, g); tx.textContent = HEX(c);
+  }
   const rm = g.remove.bind(g); g.remove = () => { LIVE.delete(g); rm(); };
   return g;
 }
@@ -3559,7 +3564,8 @@ async function story() {
     const P = ["A", "B", "E"], OTHER = { A: "B", B: "A" }, NM = { A: "Alice", B: "Bob", E: "Eve" };
     const CU = (n) => "C" + "U-" + String(n).padStart(2, "0");
     const H = { A: ["P"], B: ["P"], E: ["P"] };          /* paints each person holds */
-    const NOTE = { A: { kind: "plain" }, B: null, E: null };   /* the note: plain, or covered with a color */
+    const NOTE = { A: null, B: null, E: null };   /* paint only: the note is Guided’s */
+    let eveTried = false;   /* the note: plain, or covered with a color */
     const WIRE = [];                                      /* everything that crossed */
     let busy = false, sel = null, won = false, last = "";
     document.documentElement.classList.add("sbx");
@@ -3594,26 +3600,24 @@ async function story() {
       ["Mix each with yellow", () => H.A.includes("MA") && H.B.includes("MB")],
       ["Swap the mixes", () => H.A.includes("MB") && H.B.includes("MA")],
       ["Each makes the shared color", () => H.A.includes("S") && H.B.includes("S")],
-      ["Scramble the note, send it", () => NOTE.B && NOTE.B.real],
-      ["Bob unscrambles it", () => won],
+      ["Eve tries to make it", () => eveTried],
     ];
     const NEXT = [
       () => !H.A.includes("A") ? "Tap Alice to pick her secret color." : "Now tap Bob to pick his.",
       () => "Mix each secret with yellow: tap Mix two colors on a card.",
       () => "Tap a mix in a card to send it across the Wi‑Fi.",
       () => "Each adds their own secret to the mix they got.",
-      () => NOTE.A && NOTE.A.kind === "cov" ? "Tap Alice’s scrambled note to send it." : "Mix Alice’s note with the shared color to scramble it.",
-      () => "Tap Bob and mix the note with his shared color.",
+      () => "Tap Eve: can she make their color from her copies?",
     ];
     const step = () => STEPS.findIndex(([, ok]) => !ok());
     function coach(cap, sub) {
       if (cap) last = cap;
-      const i = step(), ch = i < 0 ? 4 : [1, 1, 1, 1, 3, 4][i];
+      const i = step(), ch = 1;
       const list = `<ol class="goal">${STEPS.map(([t, ok], j) => `<li class="${ok() ? "done" : j === i ? "now" : ""}">${t}</li>`).join("")}</ol>`;
-      say(CU(i < 0 ? 7 : i + 1), last || "Alice wants to send Bob a note only he can read.", sub ?? (i < 0 ? "" : NEXT[i]()), ch, i < 0 ? 1 : i / 6, list);
+      say(CU(i < 0 ? 6 : i + 1), last || "Alice and Bob want the same secret color, without ever sending it.", sub ?? (i < 0 ? "" : NEXT[i]()), ch, i < 0 ? 1 : i / 5, list);
       $("#flab") && ($("#flab").textContent = K.ref.textContent);
     }
-    const act = async (fn) => { if (busy) return; busy = true; $("#peek") && ($("#peek").hidden = true); try { await fn(); } finally { busy = false; render(); coach(); if (won) finish(); } };
+    const act = async (fn) => { if (busy) return; busy = true; $("#peek") && ($("#peek").hidden = true); try { await fn(); } finally { busy = false; render(); coach(); if (STEPS.every(([, ok]) => ok())) { won = true; finish(); } } };
 
     /* ── picking ── */
     const bobPool = () => SW.filter(([, h]) => {
@@ -3653,7 +3657,7 @@ async function story() {
         done: res === "S" && k !== "E" ? "All three paints are in it." : good ? "Mixed. Safe to send." : res === "E" ? "Yellow twice: not their color." : "A new color, but nobody else can make it.",
         aria: `${NM[k]}'s phone: mix two colors` });
       await closePhone(k);
-      if (k === "E") { if (res === "E" && !H.E.includes("E")) H.E.push("E"); coach(res === "E" ? "Eve’s mix has yellow twice. It isn’t their color." : "Eve made a new color. It isn’t theirs.", "Eve has every mix, but no secret. She can’t make the shared color."); return; }
+      if (k === "E") { eveTried = true; if (res === "E" && !H.E.includes("E")) H.E.push("E"); coach(res === "E" ? "Eve’s mix has yellow twice. It isn’t their color." : "Eve made a new color. It isn’t theirs.", "Eve has every mix, but no secret. She can’t make the shared color."); return; }
       if (good) { H[k].push(res);
         if (res === "S") coach(H[OTHER[k]].includes("S") ? "Same color on both phones: the shared color (shared key)!" : `${NM[k]} made the shared color (shared key).`, H[OTHER[k]].includes("S") ? "It never crossed the Wi‑Fi. Eve doesn’t have it." : `Yellow + Alice’s + Bob’s. Now ${NM[OTHER[k]]} can make it too.`);
         else coach(`${NM[k]}’s mix (public key).`, "Safe to send: nobody can unmix it to find the secret.");
@@ -3741,7 +3745,7 @@ async function story() {
     };
     function finish() {
       if (finish.done) return; finish.done = 1;
-      say(CU(8), "Bob read it. Eve copied everything and still can’t.", "The whole trick, in three ideas:", 4, 1,
+      say(CU(7), "Same color on both phones. It never crossed the Wi‑Fi.", "Eve copied every mix and still can’t make it. The whole trick, in three ideas:", 1, 1,
         PR([`<b class="pn">1</b>` + pd("A") + ar + pd("MA") + sm("Keep a secret color, send a mix"), sm("Keep your private key, send your public key")],
            [`<b class="pn">2</b>` + pmg(["MB", "A"], "S", 3.2) + sm("Add your secret to their mix: the same color"), sm("Your private key + their public key = the same shared key")],
            [`<b class="pn">3</b>` + pd("MA", "cp") + pd("MB", "cp") + `<span class="no">${pd("A")}</span>` + sm("Eve has every mix, but no secret"), sm("Eve has both public keys, but no private key, so no shared key")]));
@@ -3753,7 +3757,7 @@ async function story() {
     window.__sbx = { H, NOTE, step, tap: (k) => tapPerson(k), send: (k, g) => sendIt(k, g), mix: (k, a, b) => runMix(k, [a, b]), busy: () => busy, won: () => won };
     actor(null);
     render();
-    coach("Alice wants to send Bob a note only he can read.", "Eve copies everything on the Wi‑Fi. Tap Alice to start, or tap anything to explore.");
+    coach("Alice and Bob want the same secret color, without ever sending it.", "Eve copies everything that crosses the Wi‑Fi. Tap Alice to start, or tap anything to explore.");
     curiousHint();
   }
   if (CURIOUS) return sandbox();
