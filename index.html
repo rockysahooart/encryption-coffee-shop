@@ -3824,10 +3824,10 @@ async function story() {
   for (const k of [A, B, Ev]) { bubble(k, [dot("P", true)]); has("P", k); }
   mbox(1, "g");
   pt(1);
-  say("ME-01", "Everyone can see yellow.", "", 1, 0.05); curiousHint();
+  say("ME-01", "You play Alice. Do the key exchange yourself, with paint.", "Yellow is public: everyone sees it, Eve too.", 1, 0.05); curiousHint();
   await hold(2200);
   actor(A);
-  say("ME-02", "Pick Alice’s secret color.", "It never leaves her phone.", 1, 0.12);
+  say("ME-02", "Pick your secret color.", "It never leaves your phone.", 1, 0.12);
   await choosePhone();
   await closePhone(A);
   bubble(A, [dot("P"), pv("A", true)]); has("A", "A"); mbox(2, "a");
@@ -3844,18 +3844,18 @@ async function story() {
   say("ME-05", "Mixing is easy. Unmixing is hard.", "So a mix is safe to send: no one can pull the secret out.", 1, 0.25, owBig(C("P"), C("A"), C("MA")));
   await hold(3600);
   mbox(3, "A");
-  say("ME-06", "Mix in yellow.", "This mix is what she’ll send.", 1, 0.3);
+  say("ME-06", "Mix it into the public yellow.", "Your mix is what you’ll send to Bob.", 1, 0.3);
   await mixPhone(A, { mix: C("MA"), title: "Mix in yellow", sub: "Drag the yellow onto your color.", top: C("P"), bottom: C("A"), mover: "top", topL: "yellow", botL: "your color", resL: "your mix", done: "Mixed. Safe to send.", aria: "Alice's phone: mix yellow into her color" });
   await closePhone(A);
   bubble(A, [pv("A"), dot("MA", true)]); has("MA", "A");
   actor(B);
   bubble(B, [dot("P"), pv("B", true)]); has("B", "B");
   mbox(2, "b");
-  say("ME-07", "Bob picks his own secret color.", "It stays on his phone.", 1, 0.4);
+  say("ME-07", "Bob does the same. He picks his own secret color.", "It stays on his phone.", 1, 0.4);
   await hold(1600);
   bubble(B, [dot("P"), op("+"), pv("B"), op("="), dot("MB", true)]); has("MB", "B");
   mbox(3, "B");
-  say("ME-08", "Bob mixes in yellow too.", "His mix is what he’ll send.", 1, 0.42);
+  say("ME-08", "He mixes it into the yellow too.", "His mix is what he’ll send to you.", 1, 0.42);
   await hold(3200);
   bubble(B, [pv("B"), dot("MB")]);
   actor(null);
@@ -3863,27 +3863,27 @@ async function story() {
     { from: A, c: C("MA"), onLand: () => { bubble(B, [pv("B"), dot("MA", true)]); has("MA", "B"); } },
     { from: B, c: C("MB"), onLand: () => { bubble(A, [pv("A"), dot("MB", true)]); has("MB", "A"); } },
   ], {
-    ready: () => { bubble(A, [pv("A"), dot("MA")]); bubble(B, [pv("B"), dot("MB")]); mbox(4, "E"); say("ME-09", "They swap mixes. Eve copies both.", T("Copying traffic is called <b>eavesdropping</b>."), 1, 0.45); },
+    ready: () => { bubble(A, [pv("A"), dot("MA")]); bubble(B, [pv("B"), dot("MB")]); mbox(4, "E"); say("ME-09", "You send your mix to Bob. He sends his to you. Eve copies both as they cross.", T("Copying traffic is called <b>eavesdropping</b>."), 1, 0.45); },
     hold0: 400, holdMid: 1400,
     eve: () => { bubble(Ev, [dot("P"), cp("MA", true), cp("MB", true)]); has("MA", "E"); has("MB", "E"); },
   });
   actor(Ev, false);
-  say("ME-10", "Eve has both mixes.", "But no secret color.", 1, 0.5);
+  say("ME-10", "Eve has both mixes.", "But no secret color: those never left the phones.", 1, 0.5);
   await hold(2800);
   actor(A);
   mbox(5, "Ka");
   pt(2);
-  say("ME-11", "Add your secret color to Bob’s mix.", "", 1, 0.55);
+  say("ME-11", "Now add your secret to Bob’s mix.", "", 1, 0.55);
   await mixPhone(A, { mix: C("S"), title: "Add your color", sub: "Bob sent you his mix. Drag your color onto it.", top: C("MB"), bottom: C("A"), mover: "bottom", from: "B", topL: "Bob’s mix", botL: "your color", resL: "yellow + Bob’s + yours", done: "All three paints are in it.", aria: "Alice's phone: add her color to Bob's mix" });
   await closePhone(A);
   bubble(A, [pv("A"), dot("S", true)]); has("S", "A");
-  actor(B); mbox(5, "Kb"); say("ME-12", "Bob adds his secret color to Alice’s mix.", "", 1, 0.6);
+  actor(B); mbox(5, "Kb"); say("ME-12", "Bob adds his secret to yours.", "", 1, 0.6);
   await hold(900); bubble(B, [dot("MA"), op("+"), pv("B"), op("="), dot("S", true)]); has("S", "B");
   await hold(1500);
   bubble(A, [cp("MB"), op("+"), pv("A"), op("="), { ...dot("S"), cls: "big" }]); bubble(B, [cp("MA"), op("+"), pv("B"), op("="), { ...dot("S"), cls: "big" }]);
   actor(null); pulse([A, B]);
   mbox(6, "S");
-  say("ME-13", "Same color on both phones: the shared color.", "Both hold yellow + Alice’s + Bob’s. It never crossed." + T("In real terms: the <b>shared key</b>."), 1, 0.65);
+  say("ME-13", "Same color on both phones, because they used the same ingredients.", "Yellow + yours + Bob’s. Neither phone sends it: each finishes it on its own, so Eve has nothing to copy." + T("In real terms: the <b>shared key</b>."), 1, 0.65);
   await hold(3400);
   /* how both landed on the same color, row by row, in this session's paints */
   if (!CURIOUS) {
@@ -4005,7 +4005,7 @@ async function story() {
   actor(A);
   bubble(A, [{ t: "txt", s: msg }]); bubble(B, [dot("S")]); bubble(Ev, [cp("MA"), cp("MB")]);
   pt(0);
-  say("SE-01", "Alice writes her note.", "Type your own, or keep hers.", 2, 0.2);
+  say("SE-01", "Now type a message.", "Type your own, or keep Alice’s.", 2, 0.2);
   {
     const box = document.createElement("form"); box.className = "notein";
     box.innerHTML = `<input id="noteIn" maxlength="28" autocomplete="off" spellcheck="false" aria-label="Alice’s note" value="${msg.replace(/"/g, "&quot;")}"><button class="btn" type="submit">Scramble it</button>`;
@@ -4017,7 +4017,7 @@ async function story() {
     if (v && v !== S.msg) { S.msg = v; msg = v; await seal(); }
     K.act.innerHTML = "";
   }
-  say("SE-01", "Alice scrambles her note with the shared key.", "", 2, 0.3);
+  say("SE-01", "It’s encrypted with a key made from that color.", "Eve can’t read it.", 2, 0.3);
   bubble(A, [{ t: "txt", s: msg }]);
   await hold(1200);
   bubble(A, [{ t: "txt", s: msg }, op("+"), dot("S"), op("→"), { t: "cov", c: C("S") }]);
